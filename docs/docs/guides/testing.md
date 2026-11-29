@@ -190,11 +190,13 @@ Two iOS exceptions: a segment's accessibility element is the `UISegment` around 
 | `SelectionMenu` (embedded) | The field: the iOS menu button, or the Android dropdown's text field or `Spinner`. See [SelectionMenu testing](/components/selectionmenu#testing) |
 | Menu actions (`ContextMenu`, `Button` and `SplitButton` menus), `ActionSheet` and `Dialog` actions | The action's row or button |
 | `GlassDisclosure` | The parts: `-pill`, `-panel`, `-close`, `-backdrop` |
+| `DatePicker` (iOS modal toolbar) | Cancel gets `${testID}-cancel` and Done `${testID}-done`; the `testID` itself stays on the component's view |
 | `DatePicker`, `SelectionMenu` (modal), `ContextMenu`, `FloatingToolbar`, `LiquidGlass`, `ActionSheet`, `Dialog` | The component's own view. Give it an `accessibilityLabel` to read one there |
 
 A few platform details:
 
 - **iOS alerts.** `UIAlertController` puts an action's identifier on more than one of its views; match the first with `element(by.id(id)).atIndex(0)`.
+- **iOS 27 popovers.** An anchored `ActionSheet` and the modal `DatePicker` are glass popovers on iOS 27. Detox 20.51 finds their contents by ID but can't see them, so `toBeVisible()` and `tap()` fail there; see [Detox can't see inside a popover on iOS 27](/guides/troubleshooting#detox-cant-see-inside-a-popover-on-ios-27).
 - **Android text fields.** Detox's `toHaveLabel` reads an `EditText`'s content description, which is the `accessibilityLabel` when there is one, not the text in the field (`by.label` does match the text). Check a value with `toHaveText`. This applies to `TextField` and to the `m3` embedded `SelectionMenu`, whose placeholder is Material's floating label.
 - **Badges.** On iOS a tab's or destination's label includes its badge (`"Inbox, 3"`); on Android the badge isn't part of the label.
 - **Android before 10.** Menu rows aren't tagged (see above); find them by text.

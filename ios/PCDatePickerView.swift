@@ -11,6 +11,9 @@ public final class PCDatePickerView: UIControl,
     // MARK: - UI
     private let picker = UIDatePicker()
     private var modalVC: UIViewController?
+    /// The open modal's Cancel and Done items, while it has its toolbar
+    private weak var cancelItem: UIBarButtonItem?
+    private weak var doneItem: UIBarButtonItem?
     private var inlineConstraints: [NSLayoutConstraint] = []
     private var updatingPresentation = false
 
@@ -109,6 +112,17 @@ public final class PCDatePickerView: UIControl,
     /// Cancel/Done bar and the caller is responsible for driving dismissal
     /// via the `visible` prop; valueChanged still emits confirmed=false.
     public var confirmToolbarMode: String = "show"
+
+    /// The component's `testID`. The modal's Cancel and Done items take
+    /// `<testID>-cancel` and `<testID>-done` as their identifiers, so a UI
+    /// test can find them whatever the system draws (iOS 27 shows Cancel as
+    /// an ✕ glass button) and whatever the language.
+    public var toolbarTestID: String = "" {
+        didSet {
+            guard toolbarTestID != oldValue else { return }
+            self.applyToolbarIdentifiers()
+        }
+    }
 
     /// Called when the embedded picker's size may have changed (the text
     /// size did), so the Fabric measurement can be refreshed.
@@ -373,6 +387,9 @@ public final class PCDatePickerView: UIControl,
                 target: self, action: #selector(handleDoneTap))
             t.items = [flex, cancelItem, doneItem]
             vc.view.addSubview(t)
+            self.cancelItem = cancelItem
+            self.doneItem = doneItem
+            self.applyToolbarIdentifiers()
             return t
         }()
 
@@ -510,6 +527,12 @@ public final class PCDatePickerView: UIControl,
 
     @objc private func handleCancelTap() {
         dismissIfNeeded(emitCancel: true)
+    }
+
+    private func applyToolbarIdentifiers() {
+        let testID = toolbarTestID
+        cancelItem?.accessibilityIdentifier = testID.isEmpty ? nil : "\(testID)-cancel"
+        doneItem?.accessibilityIdentifier = testID.isEmpty ? nil : "\(testID)-done"
     }
 
     // MARK: - Apply props (avoid firing valueChanged)

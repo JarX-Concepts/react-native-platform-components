@@ -1,6 +1,13 @@
 import { execSync } from 'child_process';
 import { expect } from 'detox';
-import { expectDisabled, shardIt } from './testHelpers';
+import {
+  detoxSeesUnderGlass,
+  expectDisabled,
+  expectPopoverElement,
+  shardIt,
+  tapPopoverElement,
+  waitForPopoverElement,
+} from './testHelpers';
 
 const isAndroid = () => device.getPlatform() === 'android';
 
@@ -528,11 +535,17 @@ const swipeWheelUntilSet = async (
   }
 };
 
-// The demo's ActionField carries its testID on the pressable around the text
+// The demo's ActionField carries its testID on the pressable around the text.
+// On iOS 27 a menu can leave the page scrolled so that the field sits under
+// the scroll view's top edge effect, which Detox can't see through
+// (detoxSeesUnderGlass); the text is checked there without its visibility
 const expectFieldText = async (testID: string, text: string) => {
-  await waitFor(element(by.text(text).withAncestor(by.id(testID))))
-    .toBeVisible()
-    .withTimeout(8000);
+  const fieldText = element(by.text(text).withAncestor(by.id(testID)));
+  if (detoxSeesUnderGlass()) {
+    await waitFor(fieldText).toBeVisible().withTimeout(8000);
+  } else {
+    await waitFor(fieldText).toExist().withTimeout(8000);
+  }
 };
 
 export const ensureModalMode = async (enabled: boolean) => {
@@ -592,9 +605,14 @@ const waitForDialogToClose = async (button: string) => {
 const sheetAction = (testID: string) =>
   isAndroid() ? element(by.id(testID)) : element(by.id(testID)).atIndex(0);
 
+// Taps an action of the open sheet. On iOS 27 the anchored sheet is a glass
+// popover, whose content Detox can find but not see (see tapPopoverElement)
+const tapSheetAction = (testID: string) =>
+  tapPopoverElement(sheetAction(testID));
+
 const openSheet = async (first = 'source-library') => {
   await element(by.id('actionsheet-open')).tap();
-  await waitFor(sheetAction(first)).toBeVisible().withTimeout(6000);
+  await waitForPopoverElement(sheetAction(first));
 };
 
 const waitForSheetToClose = async () => {
@@ -615,12 +633,12 @@ const cancelSheet = async () => {
     return;
   }
   try {
-    await expect(sheetAction('source-cancel')).toBeVisible();
+    await expectPopoverElement(sheetAction('source-cancel'));
   } catch {
     await tapOutsideMenu();
     return;
   }
-  await sheetAction('source-cancel').tap();
+  await tapSheetAction('source-cancel');
 };
 
 const adbPath = () =>
@@ -763,20 +781,22 @@ describe('Platform Components Example', () => {
     // picker presents in a popover, and the Cancel item of its own confirm
     // toolbar is the only control above the overlay. A tap aimed at the demo
     // behind it never lands: the app stops answering Detox, which waits on
-    // that one tap until the test times out.
+    // that one tap until the test times out. The item takes its identifier
+    // from the picker's testID (iOS 27 draws it as an ✕ glass button, in a
+    // popover whose content Detox can find but not see: tapPopoverElement)
     const cancelControl = () =>
       isAndroid()
         ? element(by.text('Custom Cancel')).atIndex(0)
-        : element(by.label('Cancel')).atIndex(0);
+        : element(by.id('date-picker-cancel')).atIndex(0);
 
     // Opens the modal and waits for it, rather than for a fixed time
     const openModal = async () => {
       await element(by.id('picker-toggle-button')).tap();
-      await waitFor(cancelControl()).toBeVisible().withTimeout(10000);
+      await waitForPopoverElement(cancelControl(), 10000);
     };
 
     const dismissModal = async () => {
-      await cancelControl().tap();
+      await tapPopoverElement(cancelControl());
       // The Open/Close button is hittable again only once the picker has gone
       await waitFor(element(by.id('picker-toggle-button')))
         .toBeVisible()
@@ -811,6 +831,9 @@ describe('Platform Components Example', () => {
           by.type('com.google.android.material.textfield.TextInputEditText')
         ).atIndex(0)
       ).toBeVisible();
+    } else {
+      // The ✕ of iOS 27 still reads "Cancel"
+      await expectLabel(cancelControl(), 'Cancel');
     }
 
     // Dismiss it
@@ -1416,14 +1439,14 @@ describe('Platform Components Example', () => {
     // Pick a source, found by its testID with its label
     await openSheet();
     await expectLabel(sheetAction('source-document'), 'Document');
-    await sheetAction('source-document').tap();
+    await tapSheetAction('source-document');
     await expectText('actionsheet-last-event', 'select: document');
     await expectText('actionsheet-file', 'Contract.pdf');
     await waitForSheetToClose();
 
     // With a file, the destructive Remove File shows
     await openSheet();
-    await sheetAction('source-remove').tap();
+    await tapSheetAction('source-remove');
     await expectText('actionsheet-last-event', 'select: remove');
     await expectText('actionsheet-file', 'No file');
     await waitForSheetToClose();
@@ -1439,10 +1462,10 @@ describe('Platform Components Example', () => {
     await element(by.id('actionsheet-camera-switch')).tap();
     await openSheet();
     await expectDisabled('source-camera');
-    await sheetAction('source-camera').tap();
+    await tapSheetAction('source-camera');
     await pause(800);
-    await expect(sheetAction('source-library')).toBeVisible();
-    await sheetAction('source-library').tap();
+    await expectPopoverElement(sheetAction('source-library'));
+    await tapSheetAction('source-library');
     await expectText('actionsheet-last-event', 'select: library');
     await waitForSheetToClose();
     await element(by.id('actionsheet-camera-switch')).tap();
@@ -1462,7 +1485,7 @@ describe('Platform Components Example', () => {
     }
     await element(by.id('actionsheet-timer-off')).tap();
     await openSheet();
-    await sheetAction('source-document').tap();
+    await tapSheetAction('source-document');
     await expectText('actionsheet-last-event', 'select: document');
     await waitForSheetToClose();
 
@@ -1491,7 +1514,7 @@ describe('Platform Components Example', () => {
     await waitFor(element(by.text('Choose where the file comes from')))
       .not.toExist()
       .withTimeout(6000);
-    await sheetAction('source-camera').tap();
+    await tapSheetAction('source-camera');
     await expectText('actionsheet-last-event', 'select: camera');
     await waitForSheetToClose();
 
@@ -1500,9 +1523,9 @@ describe('Platform Components Example', () => {
     await waitFor(element(by.text('Choose where the file comes from')))
       .toExist()
       .withTimeout(6000);
-    await sheetAction('source-camera').tap();
+    await tapSheetAction('source-camera');
     await pause(800);
-    await expect(sheetAction('source-library')).toBeVisible();
+    await expectPopoverElement(sheetAction('source-library'));
     await cancelSheet();
     await expectText('actionsheet-last-event', 'cancel');
     await waitForSheetToClose();

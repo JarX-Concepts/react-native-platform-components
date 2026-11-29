@@ -23,6 +23,75 @@ export const shardIt = (test: jest.It): jest.It => {
 export const pause = async (ms = 500) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
+let iosMajor: number | undefined;
+
+/** The iOS major version of the simulator under test; 0 on Android. */
+export const iosMajorVersion = (): number => {
+  if (isAndroid()) return 0;
+  if (iosMajor === undefined) {
+    const { devices } = JSON.parse(
+      execFileSync('xcrun', ['simctl', 'list', 'devices', '-j']).toString()
+    ) as { devices: Record<string, { udid: string }[]> };
+    // Runtime keys read "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+    const runtime = Object.keys(devices).find((key) =>
+      devices[key]!.some(({ udid }) => udid === device.id)
+    );
+    iosMajor = Number(runtime?.match(/iOS-(\d+)/)?.[1] ?? 0);
+  }
+  return iosMajor;
+};
+
+/**
+ * Whether Detox can see what lies under iOS 27's glass. iOS 27 draws a
+ * popover (an anchored ActionSheet, the modal DatePicker) in a SwiftUI glass
+ * container whose backdrop layer renders after the content, and a scroll
+ * view's top edge effect (`ScrollEdgeEffectView`, the blur under the status
+ * bar) the same way. Detox 20.51's visibility check paints those layers
+ * opaque (wix/Detox#4982), so `toBeVisible`, `tap` and every other action
+ * fail on the elements under them, although `by.id` and `by.label` find
+ * them. On iOS 27 the helpers below wait for the element to exist and tap
+ * the middle of its frame through XCUITest (`device.tap`, a few seconds a
+ * tap). Elsewhere they are the usual `toBeVisible` and `tap`.
+ */
+export const detoxSeesUnderGlass = () => iosMajorVersion() < 27;
+
+export const waitForPopoverElement = async (
+  popoverElement: Detox.IndexableNativeElement | Detox.NativeElement,
+  timeout = 6000
+) => {
+  if (detoxSeesUnderGlass()) {
+    await waitFor(popoverElement).toBeVisible().withTimeout(timeout);
+  } else {
+    await waitFor(popoverElement).toExist().withTimeout(timeout);
+  }
+};
+
+export const expectPopoverElement = async (
+  popoverElement: Detox.IndexableNativeElement | Detox.NativeElement
+) => {
+  if (detoxSeesUnderGlass()) {
+    await expect(popoverElement).toBeVisible();
+  } else {
+    await expect(popoverElement).toExist();
+  }
+};
+
+export const tapPopoverElement = async (
+  popoverElement: Detox.IndexableNativeElement | Detox.NativeElement
+) => {
+  if (detoxSeesUnderGlass()) {
+    await popoverElement.tap();
+    return;
+  }
+  const { frame } = (await popoverElement.getAttributes()) as {
+    frame: { x: number; y: number; width: number; height: number };
+  };
+  await device.tap({
+    x: Math.round(frame.x + frame.width / 2),
+    y: Math.round(frame.y + frame.height / 2),
+  });
+};
+
 /**
  * The element with the testID (or the matcher) tells the screen reader it is
  * disabled, or that it isn't. Android: the view isn't enabled (TalkBack
