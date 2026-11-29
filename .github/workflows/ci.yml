@@ -225,17 +225,23 @@ jobs:
   # actions stalled for minutes, Detox itself crashed on a stale lock, and a
   # simulator kept up for ~45 minutes was killed with CoreSimulatorService
   # when memory ran out. The app is built once here and shared.
+  #
+  # The same flows run on iOS 26.5 (an app built with Xcode 26) and on iOS
+  # 27.2 (an app built with Xcode 27, the build-ios27-e2e and test-ios27 jobs
+  # below, which reuse these steps): UIKit keeps an app built with an older
+  # SDK on that SDK's behavior, so only an iOS 27 SDK build shows iOS 27's.
   build-ios-e2e:
     runs-on: macos-latest
     timeout-minutes: 60
 
     env:
       XCODE_VERSION: 26.6
+      IOS_E2E_ARTIFACT: ios-e2e-app
       TURBO_CACHE_DIR: .turbo/ios
       RCT_USE_RN_DEP: 1
       RCT_USE_PREBUILT_RNCORE: 1
 
-    steps:
+    steps: &ios-e2e-build-steps
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
@@ -246,9 +252,9 @@ jobs:
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ${{ env.TURBO_CACHE_DIR }}
-          key: ${{ runner.os }}-turborepo-ios-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-turborepo-ios-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-turborepo-ios-
+            ${{ runner.os }}-turborepo-ios-xcode-${{ env.XCODE_VERSION }}-
 
       - name: Check turborepo cache for iOS
         run: |
@@ -292,9 +298,22 @@ jobs:
       - name: Upload the app
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ios-e2e-app
+          name: ${{ env.IOS_E2E_ARTIFACT }}
           path: ${{ runner.temp }}/ios-e2e
           retention-days: 1
+
+  build-ios27-e2e:
+    runs-on: xcode-27
+    timeout-minutes: 60
+
+    env:
+      XCODE_VERSION: 27.2
+      IOS_E2E_ARTIFACT: ios27-e2e-app
+      TURBO_CACHE_DIR: .turbo/ios
+      RCT_USE_RN_DEP: 1
+      RCT_USE_PREBUILT_RNCORE: 1
+
+    steps: *ios-e2e-build-steps
 
   test-ios:
     name: test-ios (${{ matrix.shard }})
@@ -310,8 +329,10 @@ jobs:
     env:
       XCODE_VERSION: 26.6
       E2E_SHARD: ${{ matrix.shard }}
+      IOS_E2E_ARTIFACT: ios-e2e-app
+      SIM_TYPE: iPhone 17 Pro Max
 
-    steps:
+    steps: &ios-e2e-test-steps
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
@@ -333,7 +354,7 @@ jobs:
       - name: Boot the simulator
         run: |
           sudo mdutil -a -i off || true
-          UDID=$(applesimutils --list --byType "iPhone 17 Pro Max" --maxResults 1 | node -p 'JSON.parse(require("fs").readFileSync(0))[0].udid')
+          UDID=$(applesimutils --list --byType "$SIM_TYPE" ${SIM_OS:+--byOS "$SIM_OS"} --maxResults 1 | node -p 'JSON.parse(require("fs").readFileSync(0))[0].udid')
           echo "SIM_UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot "$UDID"
 
@@ -343,7 +364,7 @@ jobs:
       - name: Download the app
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: ios-e2e-app
+          name: ${{ env.IOS_E2E_ARTIFACT }}
           path: ${{ runner.temp }}/ios-e2e
 
       - name: Unpack the app and Detox's framework cache
@@ -375,7 +396,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: detox-ios-logs-${{ strategy.job-index }}
+          name: detox-logs-${{ env.IOS_E2E_ARTIFACT }}-${{ strategy.job-index }}
           path: |
             example/artifacts/**/*.log
             example/artifacts/**/*.json
@@ -383,6 +404,32 @@ jobs:
             /Users/runner/Library/Logs/CoreSimulator/*.log
             /Users/runner/Library/Logs/CoreSimulator/${{ env.SIM_UDID }}/*.log
           if-no-files-found: ignore
+
+  # The xcode-27 runner has no iPhone 17 Pro Max and only iOS 27 runtimes
+  test-ios27:
+    name: test-ios27 (${{ matrix.shard }})
+    needs: build-ios27-e2e
+    runs-on: xcode-27
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/3, 2/3, 3/3]
+
+    env:
+      XCODE_VERSION: 27.2
+      E2E_SHARD: ${{ matrix.shard }}
+      IOS_E2E_ARTIFACT: ios27-e2e-app
+      SIM_TYPE: iPhone 18 Pro Max
+      SIM_OS: iOS 27.2
+      DETOX_DEVICE_NAME: iPhone 18 Pro Max,iOS 27.2
+      # Taps inside iOS 27 popovers go through XCUITest, at 25 to 70 s a tap
+      # here (see tapPopoverElement in example/e2e/testHelpers.ts), and the
+      # first launch can take over two minutes; this scales hooks and tests
+      E2E_TIMEOUT_SCALE: 4
+
+    steps: *ios-e2e-test-steps
 
   # These jobs build a throwaway app against old versions, so the compatibility
   # table is verified rather than asserted: without them, upgrading our own dev
@@ -577,11 +624,13 @@ jobs:
           cd example-expo/android
           ./gradlew assembleRelease --no-daemon
 
+  # Xcode 27.1, as on EAS's sdk-58 build image (Expo SDK 58 targets iOS 27).
+  # The bare example still builds with Xcode 26 in build-ios-e2e.
   build-expo-ios:
-    runs-on: macos-latest
+    runs-on: xcode-27
 
     env:
-      XCODE_VERSION: 26.6
+      XCODE_VERSION: 27.1
 
     steps:
       - name: Checkout

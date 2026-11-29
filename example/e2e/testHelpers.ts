@@ -6,17 +6,39 @@ import { expect } from 'detox';
 export const isAndroid = () => device.getPlatform() === 'android';
 
 /**
+ * E2E_TIMEOUT_SCALE multiplies every timeout of a test and its hooks. CI's
+ * iOS 27 jobs set it: there a tap inside a popover goes through XCUITest
+ * (tapPopoverElement), at 25 to 70 seconds a tap on a CI runner, and the
+ * first launch on a newly booted simulator can take over two minutes.
+ */
+const timeoutScale = Number(process.env.E2E_TIMEOUT_SCALE ?? 1) || 1;
+if (timeoutScale !== 1) {
+  // testTimeout in e2e/jest.config.js; covers hooks and tests without a
+  // timeout of their own
+  jest.setTimeout(120000 * timeoutScale);
+}
+
+/**
  * CI splits the iOS flows across parallel jobs, each on a runner of its own:
  * with E2E_SHARD="2/3" a test file runs every third test from the second on
- * and skips the rest. Unset, every test runs.
+ * and skips the rest. Unset, every test runs. A test's own timeout is scaled
+ * by E2E_TIMEOUT_SCALE.
  */
 export const shardIt = (test: jest.It): jest.It => {
   const [index, count] = (process.env.E2E_SHARD ?? '1/1')
     .split('/')
     .map(Number);
   let next = 0;
-  const sharded = (...args: Parameters<jest.It>) =>
-    (next++ % count === index - 1 ? test : test.skip)(...args);
+  const sharded = (
+    name: Parameters<jest.It>[0],
+    fn?: Parameters<jest.It>[1],
+    timeout?: number
+  ) =>
+    (next++ % count === index - 1 ? test : test.skip)(
+      name,
+      fn,
+      timeout === undefined ? undefined : timeout * timeoutScale
+    );
   return Object.assign(sharded, test);
 };
 
