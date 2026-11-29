@@ -425,7 +425,8 @@ jobs:
       SIM_OS: iOS 27.2
       DETOX_DEVICE_NAME: iPhone 18 Pro Max,iOS 27.2
       # Taps inside iOS 27 popovers go through XCUITest, at 25 to 70 s a tap
-      # here (see tapPopoverElement in example/e2e/testHelpers.ts)
+      # here (see tapPopoverElement in example/e2e/testHelpers.ts), and the
+      # first launch can take over two minutes; this scales hooks and tests
       E2E_TIMEOUT_SCALE: 4
 
     steps: *ios-e2e-test-steps
