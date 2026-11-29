@@ -41,6 +41,34 @@ A remount resets the state inside it, so put the `key` on the `Text` itself or t
 
 `Dialog` and `ActionSheet` open in their own system windows, and Detox's synchronization doesn't reliably wait for them to appear. On Android, Espresso also sees only the dialog's window while it is up. Wait for an action with `waitFor(...).toBeVisible().withTimeout(6000)` instead of tapping it right away, and on iOS match it with `.atIndex(0)`, since the alert puts its identifier on more than one view. See [Dialog testing](/components/dialog#testing) and [ActionSheet testing](/components/actionsheet#testing).
 
+### Detox can't see inside a popover on iOS 27
+
+On iOS 27, UIKit draws a popover inside a SwiftUI glass container, and the container's backdrop layer renders after the popover's content. Detox 20.51 decides whether an element is visible by rendering what lies over it, and it paints that backdrop as opaque ([wix/Detox#4982](https://github.com/wix/Detox/issues/4982)). Inside a popover, `by.id` and `by.label` still find the element, but `toBeVisible()`, `tap()` and every other Detox action on it fail with "View does not pass visibility percent threshold" or "View is not hittable at its visible point". On iOS 26 and earlier, the same test passes.
+
+The popovers in this library are an anchored `ActionSheet` (an iPhone sheet with children, and every iPad sheet) and the iOS modal `DatePicker`. `Dialog`, a childless iPhone `ActionSheet`, the menus and the other components aren't affected. The identifiers are in place: XCUITest-based tools (XCUITest, Maestro, Appium) see them, and so does Detox's matcher.
+
+Until Detox handles it, wait for the element to exist and tap the middle of its frame through `device.tap`, which goes through XCUITest (a few seconds a tap):
+
+```ts
+// iOS 27: elements inside a popover
+const tapInPopover = async (popoverElement: Detox.NativeElement) => {
+  await waitFor(popoverElement).toExist().withTimeout(6000);
+  const { frame } = (await popoverElement.getAttributes()) as {
+    frame: { x: number; y: number; width: number; height: number };
+  };
+  await device.tap({
+    x: Math.round(frame.x + frame.width / 2),
+    y: Math.round(frame.y + frame.height / 2),
+  });
+};
+
+await tapInPopover(element(by.id('source-library')).atIndex(0));
+```
+
+Keep `toBeVisible()` and `tap()` for earlier iOS versions and for Android. The example app's end-to-end tests do this in `example/e2e/testHelpers.ts` (`waitForPopoverElement`, `tapPopoverElement`).
+
+The same goes for the blurred top edge of a scrolled `ScrollView` on iOS 27 (UIKit's `ScrollEdgeEffectView`, about 100pt under the status bar): Detox doesn't see an element that sits under it. Scroll the element further down before checking it, or check it with `toExist()` there.
+
 ### "Could not find generated setter for PC…ViewManager" in logcat
 
 Harmless. Every view manager in the library sets its props through its codegen delegate. React Native still looks for an older, reflection-based setter class the first time it uses a manager, and logs this warning when it doesn't find one.

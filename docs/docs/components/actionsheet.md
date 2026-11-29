@@ -168,4 +168,6 @@ await waitFor(library).toBeVisible().withTimeout(6000);
 await library.tap();
 ```
 
+On iOS 27 an anchored sheet (an iPhone sheet with children, and every iPad sheet) is a glass popover, and Detox 20.51 can't see inside it: `by.id` finds the actions, which carry their identifiers as on iOS 26, but `toBeVisible()` and `tap()` on them fail. Wait for them with `toExist()` and tap them through `device.tap`, as shown in [Detox can't see inside a popover on iOS 27](/guides/troubleshooting#detox-cant-see-inside-a-popover-on-ios-27). XCUITest-based tools such as Maestro and Appium see them by ID as before.
+
 While the Android sheet is up, Espresso only sees the dialog's window; check the page after the sheet has closed. In Jest, the [mock](/guides/testing) renders the actions as `Pressable`s with their `testID`s while `visible`.

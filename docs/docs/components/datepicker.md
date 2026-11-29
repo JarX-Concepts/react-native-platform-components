@@ -188,3 +188,18 @@ A common pattern is to close the modal only on a confirmed selection:
   onClosed={() => setVisible(false)}
 />
 ```
+
+### Testing
+
+The `testID` stays on the component's own view. On iOS the modal's toolbar items derive theirs from it: Cancel is `${testID}-cancel` and Done is `${testID}-done`. Cancel reads "Cancel" (localized) to VoiceOver and `by.label`, though iOS 27 draws it as an ✕ glass button. Android's dialog buttons have no IDs; match them by their titles (`negativeButtonTitle`, `positiveButtonTitle`).
+
+```ts
+// Detox, iOS
+// <DatePicker testID="birthday" presentation="modal" visible={open} … />
+await element(by.id('birthday-open')).tap(); // the app's button that opens it
+const cancel = element(by.id('birthday-cancel'));
+await waitFor(cancel).toBeVisible().withTimeout(6000);
+await cancel.tap();
+```
+
+On iOS 27 the modal is a glass popover, and Detox 20.51 can't see inside it: `toBeVisible()` and `tap()` fail on the toolbar items, though `by.id` finds them. See [Detox can't see inside a popover on iOS 27](/guides/troubleshooting#detox-cant-see-inside-a-popover-on-ios-27).
