@@ -202,4 +202,14 @@ await waitFor(cancel).toBeVisible().withTimeout(6000);
 await cancel.tap();
 ```
 
+An embedded picker drawn as wheels (`countDownTimer`, `yearAndMonth`, or `ios.preferredStyle: 'wheels'`) takes vertical drags itself, as a user would expect. Detox starts a downward `scroll` near the bottom of the screen, in the middle. When the wheels are there, they turn and the page stays put, and Detox reports "Unable to scroll down". Start the drag outside the picker, for example in the page's margin:
+
+```ts
+// Detox, iOS: drag from the right edge of the page, clear of the wheels
+await waitFor(element(by.id('timer')))
+  .toBeVisible()
+  .whileElement(by.id('page-scroll'))
+  .scroll(200, 'down', 0.97);
+```
+
 On iOS 27 the modal is a glass popover, and Detox 20.51 can't see inside it: `toBeVisible()` and `tap()` fail on the toolbar items, though `by.id` finds them. See [Detox can't see inside a popover on iOS 27](/guides/troubleshooting#detox-cant-see-inside-a-popover-on-ios-27).
