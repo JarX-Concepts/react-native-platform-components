@@ -8,6 +8,7 @@ import {
   selectDemo,
   selectMenuOption,
   shardIt,
+  waitForPopoverElement,
 } from './testHelpers';
 import { startImageServer } from './imageServer';
 import { expectImageColors } from './imageAssertions';
@@ -101,8 +102,9 @@ describe('Native regression cases', () => {
       ? element(by.text('Regression time'))
       : element(by.type('UIDatePicker'));
     // A slow CI simulator has taken over 5 s to present the picker; the wait
-    // stays under the fixture's 8 s unmount timer
-    await waitFor(picker).toBeVisible().withTimeout(7000);
+    // stays under the fixture's 8 s unmount timer. On iOS 27 the picker is in
+    // a glass popover, whose content Detox finds but can't see
+    await waitForPopoverElement(picker, 7000);
     if (!isAndroid()) {
       await expect(element(by.label('Done'))).not.toExist();
       await expect(element(by.label('Cancel'))).not.toExist();
