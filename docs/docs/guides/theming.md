@@ -25,7 +25,8 @@ Components follow the native appearance and update when it changes, including wh
 ```tsx
 import { Appearance } from 'react-native';
 
-// 'light' | 'dark', or 'unspecified' to follow the system again
+// 'light' | 'dark', or 'auto' to follow the system again
+// (React Native < 0.88: 'unspecified')
 Appearance.setColorScheme(theme.dark ? 'dark' : 'light');
 ```
 
