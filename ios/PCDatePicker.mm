@@ -206,6 +206,13 @@ using namespace facebook::react;
     }
   }
 
+  // The testID stays on this view; the modal's Cancel and Done items derive
+  // theirs from it (<testID>-cancel, <testID>-done)
+  if (oldViewProps.testId != newViewProps.testId) {
+    _datePickerView.toolbarTestID =
+        [NSString stringWithUTF8String:newViewProps.testId.c_str()];
+  }
+
   // Expecting: "show" | "hide"
   if (oldIos.confirmToolbar != newIos.confirmToolbar) {
     _datePickerView.confirmToolbarMode =
