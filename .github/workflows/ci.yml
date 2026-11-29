@@ -141,13 +141,16 @@ jobs:
       - name: Install Android SDK components
         run: |
           NDK=$(grep -oE 'ndkVersion = "[^"]+"' example/android/build.gradle | cut -d'"' -f2)
+          BUILD_TOOLS=$(grep -oE 'buildToolsVersion = "[^"]+"' example/android/build.gradle | cut -d'"' -f2)
+          COMPILE_SDK=$(grep -oE 'compileSdkVersion = [0-9]+' example/android/build.gradle | grep -oE '[0-9]+$')
           for attempt in 1 2 3; do
             $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install \
               "ndk;$NDK" \
               "cmake;3.22.1" \
               "platform-tools" \
               "emulator" \
-              "platforms;android-35" \
+              "build-tools;$BUILD_TOOLS" \
+              "platforms;android-$COMPILE_SDK.0" \
               "system-images;android-35;google_apis;x86_64" && exit 0
             echo "sdkmanager failed (attempt $attempt); retrying"
             sleep 20
