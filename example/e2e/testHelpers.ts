@@ -5,18 +5,34 @@ import { expect } from 'detox';
 
 export const isAndroid = () => device.getPlatform() === 'android';
 
+// testTimeout in e2e/jest.config.js
+const DEFAULT_TEST_TIMEOUT = 120000;
+
 /**
  * CI splits the iOS flows across parallel jobs, each on a runner of its own:
  * with E2E_SHARD="2/3" a test file runs every third test from the second on
  * and skips the rest. Unset, every test runs.
+ *
+ * E2E_TIMEOUT_SCALE multiplies each test's timeout. CI's iOS 27 jobs set it:
+ * there a tap inside a popover goes through XCUITest (tapPopoverElement),
+ * which takes 25 to 70 seconds a tap on a CI runner.
  */
 export const shardIt = (test: jest.It): jest.It => {
   const [index, count] = (process.env.E2E_SHARD ?? '1/1')
     .split('/')
     .map(Number);
+  const scale = Number(process.env.E2E_TIMEOUT_SCALE ?? 1) || 1;
   let next = 0;
-  const sharded = (...args: Parameters<jest.It>) =>
-    (next++ % count === index - 1 ? test : test.skip)(...args);
+  const sharded = (
+    name: Parameters<jest.It>[0],
+    fn?: Parameters<jest.It>[1],
+    timeout?: number
+  ) =>
+    (next++ % count === index - 1 ? test : test.skip)(
+      name,
+      fn,
+      scale === 1 ? timeout : (timeout ?? DEFAULT_TEST_TIMEOUT) * scale
+    );
   return Object.assign(sharded, test);
 };
 
