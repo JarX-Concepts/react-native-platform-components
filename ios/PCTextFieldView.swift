@@ -985,6 +985,10 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
                 input.accessibilityTraits.remove(.button)
             }
         }
+        // iOS 27 stops treating a text view that can't be edited as an
+        // accessibility element; it stays one, as on earlier versions, so
+        // the view with the testID is the one VoiceOver and UI tests reach
+        textView.isAccessibilityElement = true
         // A disabled UITextField says it is dimmed; a text view that can't
         // be edited reads as plain text, so it is told
         if interactivity == "disabled" && !actsAsButton {
