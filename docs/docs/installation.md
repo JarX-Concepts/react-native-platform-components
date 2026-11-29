@@ -117,6 +117,9 @@ React Native 0.81 / Expo SDK 54 is the supported minimum. CI builds that
 combination with both Xcode 26 and Xcode 16.4; Liquid Glass is compiled out
 when the iOS 26 SDK is unavailable. Android is also built against React
 Native 0.76 in CI to check native compatibility below the supported minimum.
+The example apps and the end-to-end suites run on the latest release, React
+Native 0.88 / Expo SDK 58, and the example uses the UIScene life cycle that
+apps built with the iOS 27 SDK require.
 
 **Requirements:**
 

@@ -4,7 +4,7 @@
 
 Install: `npm install react-native-platform-components`. iOS: `cd ios && pod install`. Android: nothing to configure; give the app a Material 3 theme to use your colors (the components fall back to Material 3 defaults otherwise). Expo: dev client or EAS Build (not Expo Go); add `["react-native-platform-components/app.plugin", { "android": { "theme": "material3" } }]` to `expo.plugins`, then `npx expo prebuild`.
 
-Requirements: React Native 0.81+ with the New Architecture, Expo SDK 54+, React 19, iOS 13+ (LiquidGlass needs iOS 26), Android API 24+.
+Requirements: React Native 0.81+ with the New Architecture, Expo SDK 54+, React 19, iOS 15.1+ (LiquidGlass needs iOS 26), Android API 24+. Tested on React Native 0.88 / Expo SDK 58.
 
 Platform-only props live under `ios={{ ... }}` and `android={{ ... }}` on every component.
 

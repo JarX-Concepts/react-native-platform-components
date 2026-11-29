@@ -11,19 +11,19 @@
     "prebuild:clean": "expo prebuild --clean"
   },
   "dependencies": {
-    "babel-preset-expo": "^57.0.11",
-    "expo": "~57.0.22",
-    "expo-dev-client": "~57.0.19",
-    "expo-status-bar": "~57.0.1",
-    "expo-system-ui": "~57.0.4",
-    "react": "19.2.3",
-    "react-native": "0.86.3",
+    "babel-preset-expo": "^58.0.27",
+    "expo": "~58.1.0",
+    "expo-dev-client": "~58.0.22",
+    "expo-status-bar": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
     "react-native-platform-components": "*",
     "react-refresh": "^0.14.2"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.7",
-    "@types/react": "~19.2.18",
+    "@babel/core": "^7.29.16",
+    "@types/react": "~19.3.3",
     "typescript": "~6.0.3"
   }
 }

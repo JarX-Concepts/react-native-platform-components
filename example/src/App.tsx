@@ -112,9 +112,7 @@ export default function App(): React.ReactElement {
   );
 
   useEffect(() => {
-    Appearance.setColorScheme(
-      appearance === 'system' ? 'unspecified' : appearance
-    );
+    Appearance.setColorScheme(appearance === 'system' ? 'auto' : appearance);
   }, [appearance]);
 
   return (
