@@ -1,5 +1,24 @@
 # Changelog
 
+# [1.14.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.13.0...v1.14.0) (2026-11-30)
+
+### Bug Fixes
+
+* **form-section:** keep iOS 26 row insets when the app keeps the iOS 18 design ([175c403](https://github.com/JarX-Concepts/react-native-platform-components/commit/175c403c5c1394e52d0bc32236163639fd17e48a))
+* **form-section:** take the iOS row inset from the section's own width ([7ff21d7](https://github.com/JarX-Concepts/react-native-platform-components/commit/7ff21d7a64df209cc96ba78ffb4150348c6ce88d))
+* **ios:** ignore UIDesignRequiresCompatibility on iOS 27 in iOS 27 SDK builds ([2be0369](https://github.com/JarX-Concepts/react-native-platform-components/commit/2be0369be97595a45fa6e8718a314c2abe1cf893))
+* **ios:** keep the read-only multiline TextField an accessibility element on iOS 27 ([199457e](https://github.com/JarX-Concepts/react-native-platform-components/commit/199457eb806209e3536dc389a6eccae413efba19))
+* **ios:** report no Liquid Glass when the app keeps the iOS 18 design ([1e89a89](https://github.com/JarX-Concepts/react-native-platform-components/commit/1e89a8954e04a9e85bf87d769538a88f343876c9)), closes [#195](https://github.com/JarX-Concepts/react-native-platform-components/issues/195)
+* **ios:** stack leading TextField labels at every accessibility size and keep the row's margins ([841a517](https://github.com/JarX-Concepts/react-native-platform-components/commit/841a517a1f5b55f133fc80e43aed80c32941f9ff)), closes [#187](https://github.com/JarX-Concepts/react-native-platform-components/issues/187) [#188](https://github.com/JarX-Concepts/react-native-platform-components/issues/188) [#187](https://github.com/JarX-Concepts/react-native-platform-components/issues/187) [#188](https://github.com/JarX-Concepts/react-native-platform-components/issues/188)
+* remount the library's own Text after a text-size change on React Native < 0.87 ([fcc98b9](https://github.com/JarX-Concepts/react-native-platform-components/commit/fcc98b9faf1fb52865e2ad6160b6600113b6657b)), closes [#57246](https://github.com/JarX-Concepts/react-native-platform-components/issues/57246)
+* **segmented-control:** size to its segments instead of filling the row ([ba3dc40](https://github.com/JarX-Concepts/react-native-platform-components/commit/ba3dc4038eefaac8e7415c7a2fd2513dff73964d)), closes [#194](https://github.com/JarX-Concepts/react-native-platform-components/issues/194) [#194](https://github.com/JarX-Concepts/react-native-platform-components/issues/194)
+
+### Features
+
+* add FormSection, the iOS inset grouped card for form rows ([ddb2fcd](https://github.com/JarX-Concepts/react-native-platform-components/commit/ddb2fcdc21b7c11120c25bbca03c6f3d68843596)), closes [#189](https://github.com/JarX-Concepts/react-native-platform-components/issues/189)
+* **glass-disclosure:** add pillStyle and maxFontSizeMultiplier ([4fcafcd](https://github.com/JarX-Concepts/react-native-platform-components/commit/4fcafcdf143d41b7ad86398e5830cbdb435953c9)), closes [#190](https://github.com/JarX-Concepts/react-native-platform-components/issues/190)
+* **ios:** give the DatePicker modal's Cancel and Done items test IDs ([e2d6178](https://github.com/JarX-Concepts/react-native-platform-components/commit/e2d61787a0026127329a70fd8895e395692106b2))
+
 # [1.13.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.12.0...v1.13.0) (2026-11-26)
 
 ### Bug Fixes
