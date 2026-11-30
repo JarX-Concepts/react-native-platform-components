@@ -27,10 +27,11 @@ const scrollToId = async (
     .scroll(200, direction, startX);
 };
 
-// iOS 26: a drag that starts on a UISegmentedControl can move its selection
-// instead of scrolling the page, so the Segmented Control demo is scrolled
-// from the page's right margin, outside the cards
-const SEGMENTED_PAGE_START_X = isAndroid() ? NaN : 0.97;
+// A drag that starts on some controls moves the control instead of the
+// page: on iOS 26 a UISegmentedControl's selection, and on every version a
+// wheel picker's wheels. Those demos are scrolled from the page's right
+// margin, outside the cards
+const PAGE_MARGIN_START_X = isAndroid() ? NaN : 0.97;
 
 // The Tab Bar demo's section titles, top to bottom. Its feeds are
 // ScrollViews of their own and its bars take drags, so a scroll of the page
@@ -890,7 +891,22 @@ describe('Platform Components Example', () => {
     // countdown wheels), reporting the duration
     await selectMenuOption('mode-menu', 'Countdown');
     await pause(800);
-    await scrollToId('date-picker');
+    // Detox starts a downward drag near the bottom of the screen, in the
+    // middle. On a 6.1–6.3" iPhone the countdown wheels are there, and they
+    // take the drag, so the page doesn't move (#207). The drag starts in the
+    // page's margin instead
+    await scrollToId('date-picker', 'down', PAGE_MARGIN_START_X);
+    // The wheels UIKit draws fill the height measured for the picker
+    const measured = await heightOf('date-picker');
+    const { frame: drawnFrame } = (await element(
+      by.type('UIDatePicker').withAncestor(by.id('date-picker'))
+    ).getAttributes()) as { frame: { height: number } };
+    const drawn = drawnFrame.height;
+    if (Math.abs(measured - drawn) > 1) {
+      throw new Error(
+        `date-picker is ${measured}pt tall, its countdown wheels ${drawn}pt`
+      );
+    }
 
     // A swiped wheel can leave a run loop block pending that Detox keeps
     // waiting on after the app has gone idle (the flow then stalled until
@@ -1702,7 +1718,7 @@ describe('Platform Components Example', () => {
     await expectText('segment-basic-value', 'week');
 
     // Icons: the same segments render SF Symbols, drawables, and a shared PNG
-    await scrollToId('segment-icons', 'down', SEGMENTED_PAGE_START_X);
+    await scrollToId('segment-icons', 'down', PAGE_MARGIN_START_X);
     await tapSegment('Grid');
     await pause(400);
     await expect(element(by.id('segment-icons-value'))).toHaveText('grid');
@@ -1730,7 +1746,7 @@ describe('Platform Components Example', () => {
     await pause(600);
 
     // Badges: bump the unread count, switch mailboxes, then clear it
-    await scrollToId('segment-badges', 'down', SEGMENTED_PAGE_START_X);
+    await scrollToId('segment-badges', 'down', PAGE_MARGIN_START_X);
     await element(by.id('badge-increment')).tap();
     await pause(400);
     await element(by.id('badge-increment')).tap();
@@ -1749,7 +1765,7 @@ describe('Platform Components Example', () => {
     await pause(400);
 
     // Styling: custom colors and font, then back to the platform defaults
-    await scrollToId('segment-styled', 'down', SEGMENTED_PAGE_START_X);
+    await scrollToId('segment-styled', 'down', PAGE_MARGIN_START_X);
     await element(by.text('High')).atIndex(0).tap();
     await pause(400);
 
@@ -1766,7 +1782,7 @@ describe('Platform Components Example', () => {
     await pause(500);
 
     // Test disabled state - toggle on and off
-    await scrollToId('disabled-switch', 'down', SEGMENTED_PAGE_START_X);
+    await scrollToId('disabled-switch', 'down', PAGE_MARGIN_START_X);
     await element(by.id('disabled-switch')).tap();
     await pause(600);
     // A disabled segment. On iOS the segment's accessibility element is
@@ -1785,12 +1801,12 @@ describe('Platform Components Example', () => {
       await scrollToId(
         'selection-required-switch',
         'down',
-        SEGMENTED_PAGE_START_X
+        PAGE_MARGIN_START_X
       );
       await element(by.id('selection-required-switch')).tap();
       await pause(400);
 
-      await scrollToId('segment-basic', 'up', SEGMENTED_PAGE_START_X);
+      await scrollToId('segment-basic', 'up', PAGE_MARGIN_START_X);
       await element(by.text('Week')).atIndex(0).tap();
       await pause(400);
       await expect(element(by.id('segment-basic-value'))).toHaveText('(none)');
@@ -1803,32 +1819,32 @@ describe('Platform Components Example', () => {
       await scrollToId(
         'selection-required-switch',
         'down',
-        SEGMENTED_PAGE_START_X
+        PAGE_MARGIN_START_X
       );
       await element(by.id('selection-required-switch')).tap();
       await pause(400);
 
-      await scrollToId('segment-basic', 'up', SEGMENTED_PAGE_START_X);
+      await scrollToId('segment-basic', 'up', PAGE_MARGIN_START_X);
       await element(by.text('Day')).atIndex(0).tap();
       await pause(400);
       await expect(element(by.id('segment-basic-value'))).toHaveText('day');
 
       // Classic Material 3 segmented buttons, then back to Expressive
-      await scrollToId('expressive-switch', 'down', SEGMENTED_PAGE_START_X);
+      await scrollToId('expressive-switch', 'down', PAGE_MARGIN_START_X);
       await element(by.id('expressive-switch')).tap();
       await pause(400);
-      await scrollToId('segment-basic', 'up', SEGMENTED_PAGE_START_X);
+      await scrollToId('segment-basic', 'up', PAGE_MARGIN_START_X);
       await element(by.text('Month')).atIndex(0).tap();
       await pause(900);
-      await scrollToId('expressive-switch', 'down', SEGMENTED_PAGE_START_X);
+      await scrollToId('expressive-switch', 'down', PAGE_MARGIN_START_X);
       await element(by.id('expressive-switch')).tap();
       await pause(400);
-      await scrollToId('segment-basic', 'up', SEGMENTED_PAGE_START_X);
+      await scrollToId('segment-basic', 'up', PAGE_MARGIN_START_X);
       await element(by.text('Week')).atIndex(0).tap();
       await pause(600);
     } else {
       // Final cycle: Week -> Year -> Day, back at the top of the page
-      await scrollToId('segment-basic', 'up', SEGMENTED_PAGE_START_X);
+      await scrollToId('segment-basic', 'up', PAGE_MARGIN_START_X);
       await element(by.text('Year')).atIndex(0).tap();
       await pause(300);
 
@@ -1841,7 +1857,7 @@ describe('Platform Components Example', () => {
   // minHeight, and on iOS the 44pt touch target around a shorter control
   it('should test Segmented Control height', async () => {
     await selectDemo('Segmented Control');
-    await scrollToId('segment-sized-value', 'down', SEGMENTED_PAGE_START_X);
+    await scrollToId('segment-sized-value', 'down', PAGE_MARGIN_START_X);
     const own = await frameOf(by.id('segment-sized'));
     const tall = await frameOf(by.id('segment-sized-tall'));
     if (tall.height <= own.height) {
@@ -1877,7 +1893,7 @@ describe('Platform Components Example', () => {
   // beside it gets the rest; a control stretched by its column still fills it
   it('should test Segmented Control width in a row', async () => {
     await selectDemo('Segmented Control');
-    await scrollToId('segment-unit-value', 'down', SEGMENTED_PAGE_START_X);
+    await scrollToId('segment-unit-value', 'down', PAGE_MARGIN_START_X);
     const row = await frameOf(by.id('segment-unit-row'));
     const field = await frameOf(by.id('segment-unit-amount'));
     const control = await frameOf(by.id('segment-unit'));
@@ -1899,7 +1915,7 @@ describe('Platform Components Example', () => {
 
     // A column stretches the control across its row, inside the row's equal
     // padding (frames are pt on iOS, px on Android)
-    await scrollToId('segment-sized-value', 'up', SEGMENTED_PAGE_START_X);
+    await scrollToId('segment-sized-value', 'up', PAGE_MARGIN_START_X);
     const sizedRow = await frameOf(by.id('segment-sized-row'));
     const sized = await frameOf(by.id('segment-sized'));
     const leading = sized.x - sizedRow.x;
