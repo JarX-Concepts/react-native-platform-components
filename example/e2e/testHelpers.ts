@@ -108,10 +108,28 @@ export const tapPopoverElement = async (
   const { frame } = (await popoverElement.getAttributes()) as {
     frame: { x: number; y: number; width: number; height: number };
   };
-  await device.tap({
+  const point = {
     x: Math.round(frame.x + frame.width / 2),
     y: Math.round(frame.y + frame.height / 2),
-  });
+  };
+  // On a CI simulator the first XCUITest call can fail before it taps:
+  // "Failed to get list of active applications: Accessibility error
+  // -25218". Nothing was tapped then, so the tap is tried again
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await device.tap(point);
+      return;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (
+        attempt === 3 ||
+        !message.includes('Failed to get list of active applications')
+      ) {
+        throw error;
+      }
+      await pause(3000);
+    }
+  }
 };
 
 /**
