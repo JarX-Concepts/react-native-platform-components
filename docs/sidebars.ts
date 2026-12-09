@@ -25,6 +25,7 @@ const sidebars: SidebarsConfig = {
         'components/switch',
         'components/checkbox',
         'components/radiogroup',
+        'components/radiobutton',
         'components/floatingactionbutton',
         'components/floatingtoolbar',
         'components/formsection',
