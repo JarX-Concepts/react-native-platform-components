@@ -410,9 +410,7 @@ const styles = StyleSheet.create({
   inlineError: {
     fontSize: 12,
     paddingHorizontal: 16,
-    color: Platform.select({
-      android: PlatformColor('?attr/colorError'),
-      default: '#B3261E',
-    }),
+    color:
+      Platform.OS === 'android' ? PlatformColor('?attr/colorError') : '#B3261E',
   },
 });

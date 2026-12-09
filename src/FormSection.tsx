@@ -398,7 +398,8 @@ function GroupedRow(props: {
   /** The direct child's key, for the Rows inside; `null` in a Row. */
   slot: string | null;
   showMessage: FormSectionRowContext['showMessage'];
-  ref?: React.Ref<React.ElementRef<typeof View>>;
+  /** A Row's view, which the section reads to order the Rows */
+  rowRef?: React.RefObject<React.ElementRef<typeof View> | null>;
   children: React.ReactNode;
 }): React.ReactElement {
   const { metrics, inset, labelWidth, chrome, separator, showMessage } = props;
@@ -432,7 +433,7 @@ function GroupedRow(props: {
   // mounted when its Rows come and go
   return (
     <View
-      ref={props.ref}
+      ref={props.rowRef}
       testID={chrome ? props.testID : undefined}
       style={
         chrome
@@ -539,7 +540,7 @@ function NestedRow(props: {
   const index = section.rowIndex.get(id);
   return (
     <GroupedRow
-      ref={ref}
+      rowRef={ref}
       metrics={section.metrics}
       inset={section.inset}
       labelWidth={section.labelWidth}
