@@ -1,10 +1,15 @@
 // FormSection.tsx
 import React, {
   Children,
+  createContext,
   Fragment,
   isValidElement,
   useCallback,
+  useContext,
+  useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -23,10 +28,16 @@ import {
 
 import {
   FormSectionContext,
+  type FormSectionMessageLine,
   type FormSectionRowContent,
   type FormSectionRowContext,
 } from './FormSectionContext';
 import { useFontScaleRemountKey } from './fontScaleKey';
+
+export {
+  useFormSectionMessage,
+  type FormSectionMessageOptions,
+} from './FormSectionContext';
 import NativeFormSectionGeometry, {
   type FormSectionGeometryEvent,
 } from './FormSectionGeometryNativeComponent';
@@ -62,9 +73,11 @@ export interface FormSectionProps extends Omit<ViewProps, 'children'> {
   /**
    * The rows: one per child. On iOS each child is a row of the card, with
    * a separator between rows; `null`, `false` and `undefined` children
-   * make no row, and a fragment's children are rows of their own. A
-   * `TextField` defaults to the leading label and the borderless field
-   * there. Android and web render the children as they are.
+   * make no row, and a fragment's children are rows of their own. A child
+   * that renders `FormSection.Row`s, however deeply, is those rows
+   * instead. A `TextField` defaults to the leading label and the
+   * borderless field there. Android and web render the children as they
+   * are.
    */
   children?: React.ReactNode;
 
@@ -74,7 +87,8 @@ export interface FormSectionProps extends Omit<ViewProps, 'children'> {
   /**
    * Test identifier of the section. Parts get suffixes: `-header`,
    * `-footer`, and on iOS `-card`, `-row-<index>` and `-separator-<index>`
-   * (the separator under that row).
+   * (the separator under that row), counting the rows in order, and
+   * `-message-<index>` for the rows' messages in the footer.
    */
   testID?: string;
 }
@@ -237,16 +251,157 @@ function rowsOf(children: React.ReactNode): React.ReactNode[] {
   return rows;
 }
 
+// What an iOS FormSection gives the FormSection.Rows in it: the row look,
+// where each Row is among the rows, and the registries
+interface SectionRows {
+  metrics: GroupedMetrics;
+  inset: number;
+  labelWidth: number | undefined;
+  /** Each FormSection.Row's index in row order, by its id. */
+  rowIndex: ReadonlyMap<string, number>;
+  rowCount: number;
+  part: (suffix: string) => string | undefined;
+  registerRow: (id: string, slot: string, node: () => unknown) => () => void;
+  checkRowOrder: () => void;
+  setMessage: SetMessage;
+}
+
+type SetMessage = (
+  owner: string,
+  id: string,
+  message: string | null,
+  line?: FormSectionMessageLine
+) => void;
+
+const SectionRowsContext = createContext<SectionRows | null>(null);
+
+// The key of the section's direct child a component is in, `null` inside
+// a FormSection.Row: a Row in a Row is content, not a row of its own
+const SlotContext = createContext<string | null>(null);
+
+// A FormSection.Row: the direct child it's in, its host view, and when it
+// registered
+interface RowEntry {
+  slot: string;
+  node: () => unknown;
+  sequence: number;
+}
+
+// The Rows of each direct child, by the child's key, in row order
+type RowOrder = Readonly<Record<string, readonly string[]>>;
+
+// A message for the footer: the row it belongs to (a Row's id, or a direct
+// child's `slot:` key) and its line
+interface FooterMessage {
+  owner: string;
+  text: string;
+  testID: string | undefined;
+}
+
+// The parts of a host instance used to order the Rows
+interface HostNode {
+  compareDocumentPosition?: (other: HostNode) => number;
+  measureInWindow?: (
+    callback: (x: number, y: number, width: number, height: number) => void
+  ) => void;
+}
+
+const DOCUMENT_POSITION_PRECEDING = 2;
+const DOCUMENT_POSITION_FOLLOWING = 4;
+
+/**
+ * The entries in the order of their host views in the tree, which in a
+ * column is the order on screen. React Native 0.82 and newer compare the
+ * views (DOM node APIs); 0.81 has no such API, so the views' places in the
+ * window, which Fabric measures synchronously, stand in. Views that can't
+ * be compared keep the order they registered in.
+ */
+function inTreeOrder<T extends { node: () => unknown; sequence: number }>(
+  entries: readonly T[]
+): T[] {
+  const nodes = entries.map((entry) => entry.node() as HostNode | null);
+  const indices = entries.map((_, index) => index);
+  const bySequence = (a: number, b: number) =>
+    entries[a]!.sequence - entries[b]!.sequence;
+  if (
+    nodes.every((node) => typeof node?.compareDocumentPosition === 'function')
+  ) {
+    indices.sort((a, b) => {
+      const relation = nodes[a]!.compareDocumentPosition!(nodes[b]!);
+      // eslint-disable-next-line no-bitwise
+      if (relation & DOCUMENT_POSITION_FOLLOWING) return -1;
+      // eslint-disable-next-line no-bitwise
+      if (relation & DOCUMENT_POSITION_PRECEDING) return 1;
+      return bySequence(a, b);
+    });
+  } else {
+    const tops = nodes.map((node) => {
+      let top: number | undefined;
+      node?.measureInWindow?.((_x, y) => {
+        top = y;
+      });
+      return top;
+    });
+    indices.sort((a, b) => {
+      const topA = tops[a];
+      const topB = tops[b];
+      return topA != null && topB != null && topA !== topB
+        ? topA - topB
+        : bySequence(a, b);
+    });
+  }
+  return indices.map((index) => entries[index]!);
+}
+
+function orderRows(registry: ReadonlyMap<string, RowEntry>): RowOrder {
+  const bySlot = new Map<string, Array<RowEntry & { id: string }>>();
+  for (const [id, entry] of registry) {
+    const entries = bySlot.get(entry.slot) ?? [];
+    entries.push({ id, ...entry });
+    bySlot.set(entry.slot, entries);
+  }
+  const order: Record<string, string[]> = {};
+  for (const [slot, entries] of bySlot) {
+    order[slot] = inTreeOrder(entries).map((entry) => entry.id);
+  }
+  return order;
+}
+
+function sameRowOrder(a: RowOrder, b: RowOrder): boolean {
+  const slots = Object.keys(a);
+  if (slots.length !== Object.keys(b).length) return false;
+  return slots.every((slot) => {
+    const rowsA = a[slot]!;
+    const rowsB = b[slot];
+    return (
+      rowsB != null &&
+      rowsA.length === rowsB.length &&
+      rowsA.every((id, index) => rowsB[index] === id)
+    );
+  });
+}
+
+const slotOwner = (slot: string) => `slot:${slot}`;
+
 function GroupedRow(props: {
   metrics: GroupedMetrics;
   inset: number;
   labelWidth: number | undefined;
+  /**
+   * `false`: a direct child made of FormSection.Rows, which are the rows;
+   * it adds no inset, height or separator of its own.
+   */
+  chrome: boolean;
   separator: boolean;
   testID: string | undefined;
   separatorTestID: string | undefined;
+  /** The direct child's key, for the Rows inside; `null` in a Row. */
+  slot: string | null;
+  showMessage: FormSectionRowContext['showMessage'];
+  ref?: React.Ref<React.ElementRef<typeof View>>;
   children: React.ReactNode;
 }): React.ReactElement {
-  const { metrics, inset, labelWidth, separator } = props;
+  const { metrics, inset, labelWidth, chrome, separator, showMessage } = props;
   const separatorEnd = metrics.separatorTrailingInset ? inset : 0;
   // TextFields and the 44pt controls in the row register here: a field
   // takes the row height as its minFieldHeight, so the row adds none; the
@@ -268,29 +423,39 @@ function GroupedRow(props: {
       labelWidth,
       minFieldHeight: metrics.minRowHeight,
       register,
+      showMessage,
     }),
-    [labelWidth, metrics.minRowHeight, register]
+    [labelWidth, metrics.minRowHeight, register, showMessage]
   );
 
+  // The same views with or without the row look, so the content stays
+  // mounted when its Rows come and go
   return (
     <View
-      testID={props.testID}
-      style={[
-        styles.row,
-        { paddingHorizontal: inset },
-        contents.field === 0 && {
-          minHeight: metrics.minRowHeight,
-          paddingVertical:
-            contents.touchTarget > 0
-              ? metrics.touchTargetPaddingVertical
-              : metrics.rowPaddingVertical,
-        },
-      ]}
+      ref={props.ref}
+      testID={chrome ? props.testID : undefined}
+      style={
+        chrome
+          ? [
+              styles.row,
+              { paddingHorizontal: inset },
+              contents.field === 0 && {
+                minHeight: metrics.minRowHeight,
+                paddingVertical:
+                  contents.touchTarget > 0
+                    ? metrics.touchTargetPaddingVertical
+                    : metrics.rowPaddingVertical,
+              },
+            ]
+          : undefined
+      }
     >
-      <FormSectionContext.Provider value={context}>
-        {props.children}
-      </FormSectionContext.Provider>
-      {separator ? (
+      <SlotContext.Provider value={props.slot}>
+        <FormSectionContext.Provider value={context}>
+          {props.children}
+        </FormSectionContext.Provider>
+      </SlotContext.Provider>
+      {chrome && separator ? (
         <View
           testID={props.separatorTestID}
           style={[
@@ -307,6 +472,119 @@ function GroupedRow(props: {
   );
 }
 
+// A direct child of the section: a row, or, when it renders
+// FormSection.Rows, the views around them
+function SlotRow(props: {
+  section: SectionRows;
+  slot: string;
+  /** Its index in row order; `null` when its Rows are the rows. */
+  index: number | null;
+  children: React.ReactNode;
+}): React.ReactElement {
+  const { section, slot, index } = props;
+  const { setMessage } = section;
+  const owner = slotOwner(slot);
+  const showMessage = useCallback(
+    (id: string, message: string | null, line?: FormSectionMessageLine) =>
+      setMessage(owner, id, message, line),
+    [setMessage, owner]
+  );
+  return (
+    <GroupedRow
+      metrics={section.metrics}
+      inset={section.inset}
+      labelWidth={section.labelWidth}
+      chrome={index != null}
+      separator={index != null && index < section.rowCount - 1}
+      testID={index != null ? section.part(`row-${index}`) : undefined}
+      separatorTestID={
+        index != null ? section.part(`separator-${index}`) : undefined
+      }
+      slot={slot}
+      showMessage={showMessage}
+    >
+      {props.children}
+    </GroupedRow>
+  );
+}
+
+// A FormSection.Row inside a direct child of an iOS section
+function NestedRow(props: {
+  section: SectionRows;
+  slot: string;
+  children: React.ReactNode;
+}): React.ReactElement {
+  const { section, slot } = props;
+  const { registerRow, checkRowOrder, setMessage } = section;
+  const id = useId();
+  const ref = useRef<React.ElementRef<typeof View>>(null);
+  useLayoutEffect(
+    () => registerRow(id, slot, () => ref.current),
+    [registerRow, id, slot]
+  );
+  // Rows can trade places without remounting: check after every render
+  useLayoutEffect(() => {
+    checkRowOrder();
+  });
+  const showMessage = useCallback(
+    (
+      messageID: string,
+      message: string | null,
+      line?: FormSectionMessageLine
+    ) => setMessage(id, messageID, message, line),
+    [setMessage, id]
+  );
+  // Until the section has placed it (before the first paint), a row
+  // without a separator
+  const index = section.rowIndex.get(id);
+  return (
+    <GroupedRow
+      ref={ref}
+      metrics={section.metrics}
+      inset={section.inset}
+      labelWidth={section.labelWidth}
+      chrome
+      separator={index != null && index < section.rowCount - 1}
+      testID={index != null ? section.part(`row-${index}`) : undefined}
+      separatorTestID={
+        index != null ? section.part(`separator-${index}`) : undefined
+      }
+      slot={null}
+      showMessage={showMessage}
+    >
+      {props.children}
+    </GroupedRow>
+  );
+}
+
+export interface FormSectionRowProps {
+  /** The row's content: a field, a control, or your own views. */
+  children?: React.ReactNode;
+}
+
+/**
+ * A row of the enclosing `FormSection`, from any component inside it,
+ * however deeply nested: `<FormSection.Row>{field}</FormSection.Row>`. On
+ * iOS it gets the look of a direct child's row (inset, height, padding, the
+ * TextField defaults) and the separators between rows. A direct child of
+ * the section that renders Rows isn't a row itself: its Rows are, in their
+ * order on screen, and anything it renders outside them sits between them
+ * as it is, the card's full width with no inset or separator.
+ *
+ * Android and web, and outside a `FormSection`: the children as they are.
+ * A Row inside another Row is plain content of that row.
+ */
+export function FormSectionRow(props: FormSectionRowProps): React.ReactElement {
+  const section = useContext(SectionRowsContext);
+  const slot = useContext(SlotContext);
+  if (section == null || slot == null) return <>{props.children}</>;
+  return (
+    <NestedRow section={section} slot={slot}>
+      {props.children}
+    </NestedRow>
+  );
+}
+
 /**
  * A group of form rows. On iOS, the inset grouped card of Settings and
  * Contacts: the rows on a rounded `secondarySystemGroupedBackground` card
@@ -314,6 +592,10 @@ function GroupedRow(props: {
  * Apple's style. A `TextField` in it defaults to the leading label and the
  * borderless field of a list row, sharing the section's `labelWidth`. Put
  * the section on a `systemGroupedBackground` screen.
+ *
+ * Each child is a row; a child can instead declare its rows with
+ * `FormSection.Row`, from any depth. Validation messages of the rows
+ * (`error` strings, `useFormSectionMessage`) are listed under the card.
  *
  * Android and web have no such card: the children render as they are, with
  * the header and footer as plain text, so one screen's code works
@@ -343,6 +625,56 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
       setGeometry(event.nativeEvent),
     []
   );
+
+  // iOS: the FormSection.Rows in the section and their order, set from the
+  // Rows' layout effects, before the first paint
+  const [rowRegistry] = useState(() => new Map<string, RowEntry>());
+  const rowSequence = useRef(0);
+  const [rowOrder, setRowOrder] = useState<RowOrder>({});
+  const rowOrderRef = useRef(rowOrder);
+  const checkRowOrder = useCallback(() => {
+    const next = orderRows(rowRegistry);
+    if (sameRowOrder(next, rowOrderRef.current)) return;
+    rowOrderRef.current = next;
+    setRowOrder(next);
+  }, [rowRegistry]);
+  const registerRow = useCallback(
+    (id: string, slot: string, node: () => unknown) => {
+      rowRegistry.set(id, { slot, node, sequence: rowSequence.current++ });
+      checkRowOrder();
+      return () => {
+        rowRegistry.delete(id);
+        checkRowOrder();
+      };
+    },
+    [rowRegistry, checkRowOrder]
+  );
+  // iOS: the rows' messages for the footer, in the order they came
+  const [messages, setMessages] = useState<ReadonlyMap<string, FooterMessage>>(
+    () => new Map()
+  );
+  const setMessage = useCallback<SetMessage>((owner, id, text, line) => {
+    setMessages((current) => {
+      const old = current.get(id);
+      if (text == null) {
+        if (old == null) return current;
+        const next = new Map(current);
+        next.delete(id);
+        return next;
+      }
+      const lineTestID = line?.testID;
+      if (
+        old != null &&
+        old.owner === owner &&
+        old.text === text &&
+        old.testID === lineTestID
+      ) {
+        return current;
+      }
+      return new Map(current).set(id, { owner, text, testID: lineTestID });
+    });
+  }, []);
+
   const part = (suffix: string) => (testID ? `${testID}-${suffix}` : undefined);
   const textCap =
     maxFontSizeMultiplier != null && maxFontSizeMultiplier >= 1
@@ -385,8 +717,56 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
   const metrics = ios26 ? IOS_26 : IOS_18;
   const inset = rowInset(geometry, width, ios26 || iosMajorVersion() >= 26);
   const gapScale = textCap != null ? Math.min(fontScale, textCap) : fontScale;
-  const rows = rowsOf(children);
   const headerCase = metrics.headerUppercase ? 'uppercase' : 'none';
+
+  // The rows in order: each direct child, or the Rows it renders in its
+  // place. A message goes with its row; one from a child made of Rows but
+  // outside them, after that child's Rows.
+  const slots = rowsOf(children).map((child, index) => ({
+    child,
+    key:
+      isValidElement(child) && child.key != null
+        ? `key:${child.key}`
+        : `index:${index}`,
+  }));
+  const slotIndex: Array<number | null> = [];
+  const rowIndex = new Map<string, number>();
+  const ownerRank = new Map<string, number>();
+  let rowCount = 0;
+  for (const slot of slots) {
+    const nested = rowOrder[slot.key];
+    if (nested != null && nested.length > 0) {
+      for (const id of nested) {
+        rowIndex.set(id, rowCount);
+        ownerRank.set(id, rowCount);
+        rowCount++;
+      }
+      slotIndex.push(null);
+      ownerRank.set(slotOwner(slot.key), rowCount - 0.5);
+    } else {
+      slotIndex.push(rowCount);
+      ownerRank.set(slotOwner(slot.key), rowCount);
+      rowCount++;
+    }
+  }
+  const sectionRows: SectionRows = {
+    metrics,
+    inset,
+    labelWidth,
+    rowIndex,
+    rowCount,
+    part,
+    registerRow,
+    checkRowOrder,
+    setMessage,
+  };
+  const rank = (owner: string) => ownerRank.get(owner) ?? Infinity;
+  const lines = [...messages.entries()]
+    .map(([id, message], order) => ({ id, order, ...message }))
+    .sort((a, b) => rank(a.owner) - rank(b.owner) || a.order - b.order);
+  const footerGap = scaledGap(metrics.footerGap, gapScale);
+  // The footer text follows the messages without a gap, as one footer
+  const footerTextGap = lines.length > 0 ? 0 : footerGap;
 
   return (
     <View testID={testID} style={style} {...viewProps}>
@@ -420,24 +800,43 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
           pointerEvents="none"
           onGeometryChange={onGeometryChange}
         />
-        {rows.map((row, index) => (
-          <GroupedRow
-            key={
-              isValidElement(row) && row.key != null
-                ? `key:${row.key}`
-                : `index:${index}`
-            }
-            metrics={metrics}
-            inset={inset}
-            labelWidth={labelWidth}
-            separator={index < rows.length - 1}
-            testID={part(`row-${index}`)}
-            separatorTestID={part(`separator-${index}`)}
-          >
-            {row}
-          </GroupedRow>
-        ))}
+        <SectionRowsContext.Provider value={sectionRows}>
+          {slots.map((slot, index) => (
+            <SlotRow
+              key={slot.key}
+              section={sectionRows}
+              slot={slot.key}
+              index={slotIndex[index]!}
+            >
+              {slot.child}
+            </SlotRow>
+          ))}
+        </SectionRowsContext.Provider>
       </View>
+      {lines.length > 0 ? (
+        // The rows' messages, in the footer style in the error color, as
+        // the footer of an inset grouped list
+        <View style={{ paddingHorizontal: inset, paddingTop: footerGap }}>
+          {lines.map((line, index) => (
+            <View
+              key={line.id}
+              testID={part(`message-${index}`)}
+              accessible
+              accessibilityLabel={line.text}
+            >
+              <Text
+                key={`message:${textKey}`}
+                testID={line.testID}
+                dynamicTypeRamp="footnote"
+                maxFontSizeMultiplier={maxFontSizeMultiplier}
+                style={styles.message}
+              >
+                {line.text}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
       {footer ? (
         <Text
           key={`footer:${textKey}`}
@@ -449,7 +848,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
             {
               fontSize: FOOTER_FONT_SIZE,
               paddingHorizontal: inset,
-              paddingTop: scaledGap(metrics.footerGap, gapScale),
+              paddingTop: footerTextGap,
             },
           ]}
         >
@@ -459,6 +858,8 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
     </View>
   );
 }
+
+FormSection.Row = FormSectionRow;
 
 // Android: Material's list subheader (titleSmall in the primary color) and
 // supporting text (bodySmall in onSurfaceVariant). Read when rendering on
@@ -488,6 +889,11 @@ const styles = StyleSheet.create({
   },
   groupedText: {
     color: PlatformColor('secondaryLabel'),
+  },
+  // TextField's error color on iOS
+  message: {
+    color: PlatformColor('systemRed'),
+    fontSize: FOOTER_FONT_SIZE,
   },
   materialHeader: {
     fontSize: 14,

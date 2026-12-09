@@ -95,6 +95,11 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
 @implementation PCTextField {
   PCTextFieldView *_view;
   MeasuringPCTextFieldShadowNode::ConcreteState::Shared _state;
+  // While updateProps applies the props: the view's own remeasure requests
+  // wait for the one at the end. A size measured between two props (a
+  // message shown, then hidden) would otherwise be sent, and the final one
+  // compared with the committed state, which doesn't have it yet.
+  BOOL _applyingProps;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -207,7 +212,7 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
 
     _view.onNeedsRemeasure = ^{
       __typeof(self) strongSelf = weakSelf;
-      if (!strongSelf) return;
+      if (!strongSelf || strongSelf->_applyingProps) return;
       [strongSelf updateMeasurements];
     };
   }
@@ -216,6 +221,7 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
 
 - (void)updateProps:(Props::Shared const &)props
            oldProps:(Props::Shared const &)oldProps {
+  _applyingProps = YES;
   const auto &newProps = *std::static_pointer_cast<const PCTextFieldProps>(props);
   const auto prevProps = std::static_pointer_cast<const PCTextFieldProps>(oldProps);
 
@@ -250,6 +256,10 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
 
   if (!prevProps || newProps.errorText != prevProps->errorText) {
     _view.errorText = NSStringFromStd(newProps.errorText, @"");
+  }
+
+  if (!prevProps || newProps.errorTextDisplay != prevProps->errorTextDisplay) {
+    _view.errorTextDisplay = NSStringFromStd(newProps.errorTextDisplay, @"inline");
   }
 
   if (!prevProps || newProps.prefix != prevProps->prefix) {
@@ -484,6 +494,7 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
   }
 
   // Update measurements when props change that affect layout
+  _applyingProps = NO;
   [self updateMeasurements];
 }
 

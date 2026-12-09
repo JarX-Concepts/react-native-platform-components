@@ -6,7 +6,7 @@ import NativeRadioGroup, {
   type RadioGroupChangeEvent,
   type RadioGroupNativeOption,
 } from './RadioGroupNativeComponent';
-import { useFormSectionRow } from './FormSectionContext';
+import { useFormSectionMessage, useFormSectionRow } from './FormSectionContext';
 import type { Haptics } from './haptics';
 import { warnSelectionIdentifiers } from './selectionIdentifiers';
 
@@ -52,7 +52,9 @@ export interface RadioGroupProps extends ViewProps {
   /**
    * Error state. A string is the validation message shown under the group
    * (such as "Choose a delivery method"); `true` shows the error look
-   * without a message.
+   * without a message. In an iOS `FormSection` the message is listed under
+   * the card instead, in the section footer, and VoiceOver reads it with
+   * the options.
    */
   error?: boolean | string;
 
@@ -128,6 +130,12 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
     }));
   }, [options, testID]);
 
+  // In an iOS FormSection the message is listed under the card; VoiceOver
+  // reads it with the options
+  const inFooter = useFormSectionMessage(
+    error && typeof error === 'string' ? error : null
+  );
+
   // Controlled: every pick re-renders with a new event count, so native
   // applies `value` again and a pick the parent didn't take goes back.
   const [valueEventCount, setValueEventCount] = useState(0);
@@ -146,6 +154,7 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
       valueEventCount={valueEventCount}
       errorState={error ? 'error' : 'none'}
       errorText={typeof error === 'string' ? error : ''}
+      errorTextDisplay={inFooter ? 'accessibility' : 'inline'}
       interactivity={disabled ? 'disabled' : 'enabled'}
       color={color}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}

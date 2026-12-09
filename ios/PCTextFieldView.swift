@@ -33,6 +33,13 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
         didSet { if oldValue != errorText { applyFooter() } }
     }
 
+    /// "inline" | "accessibility": "accessibility" leaves the error message
+    /// out of the view (an iOS FormSection lists it under the card) and
+    /// gives it to VoiceOver with the control
+    public var errorTextDisplay: String = "inline" {
+        didSet { if oldValue != errorTextDisplay { applyFooter() } }
+    }
+
     /// accessibilityIdentifier of the line below the field (supporting text or error)
     public var supportingTextTestID: String = "" {
         didSet { if oldValue != supportingTextTestID { applyFooter() } }
@@ -796,7 +803,12 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
     /// Supporting text, error message and counter below the field.
     private func applyFooter() {
         let showsError = errorState == "error"
-        let message = showsError && !errorText.isEmpty ? errorText : supportingText
+        let inlineError = errorTextDisplay != "accessibility"
+        let message = showsError && inlineError && !errorText.isEmpty ? errorText : supportingText
+        // A message shown elsewhere is the input's hint, read after its value
+        let hint = showsError && !inlineError && !errorText.isEmpty ? errorText : nil
+        textField.accessibilityHint = hint
+        textView.accessibilityHint = hint
         footerLabel.text = message
         footerLabel.isHidden = message.isEmpty && !reserveSupportingText
         footerLabel.accessibilityIdentifier = supportingTextTestID.isEmpty ? nil : supportingTextTestID

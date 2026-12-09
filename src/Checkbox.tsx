@@ -5,7 +5,7 @@ import type { ColorValue, ViewProps } from 'react-native';
 import NativeCheckbox, {
   type CheckboxChangeEvent,
 } from './CheckboxNativeComponent';
-import { useFormSectionRow } from './FormSectionContext';
+import { useFormSectionMessage, useFormSectionRow } from './FormSectionContext';
 import type { Haptics } from './haptics';
 
 /**
@@ -53,7 +53,9 @@ export interface CheckboxProps extends ViewProps {
   /**
    * Error state. `true` shows the error look (Material 3's error colors on
    * Android, a red symbol on iOS). A string also shows that message under
-   * the label, and screen readers announce it with the checkbox.
+   * the label, and screen readers announce it with the checkbox. In an iOS
+   * `FormSection` the message is listed under the card instead, in the
+   * section footer, and VoiceOver still reads it with the checkbox.
    */
   error?: boolean | string;
 
@@ -99,6 +101,12 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
     ...viewProps
   } = props;
 
+  // In an iOS FormSection the message is listed under the card; VoiceOver
+  // still reads it with the checkbox
+  const inFooter = useFormSectionMessage(
+    error && typeof error === 'string' ? error : null
+  );
+
   // Controlled, like React Native's Switch: every toggle re-renders with a
   // new event count, so native applies `checked` again and a toggle the
   // parent didn't take goes back.
@@ -124,6 +132,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
       label={label ?? ''}
       errorState={error ? 'error' : 'none'}
       errorText={typeof error === 'string' ? error : ''}
+      errorTextDisplay={inFooter ? 'accessibility' : 'inline'}
       interactivity={disabled ? 'disabled' : 'enabled'}
       color={color}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}

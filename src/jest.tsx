@@ -41,7 +41,7 @@ import type { ContextMenuAction, ContextMenuProps } from './ContextMenu';
 import type { DatePickerProps, DateRangePickerProps } from './DatePicker';
 import type { FloatingActionButtonProps } from './FloatingActionButton';
 import type { FloatingToolbarProps } from './FloatingToolbar';
-import type { FormSectionProps } from './FormSection';
+import type { FormSectionProps, FormSectionRowProps } from './FormSection';
 import type { GlassDisclosureProps } from './GlassDisclosure';
 import type { LiquidGlassProps } from './LiquidGlass';
 import type { LiquidGlassContainerProps } from './LiquidGlassContainer';
@@ -105,6 +105,8 @@ export type {
 
 export * from './icons';
 export * from './labelStyle';
+// Outside an iOS FormSection's card the hook does nothing and returns false
+export { useFormSectionMessage } from './FormSectionContext';
 
 /** Same as the real export: an alias of {@link resolveIcon}. */
 export const resolveSegmentIcon = resolveIcon;
@@ -1472,6 +1474,13 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
     </View>
   );
 }
+
+/** The children as they are. */
+export function FormSectionRow(props: FormSectionRowProps): React.ReactElement {
+  return <>{props.children}</>;
+}
+
+FormSection.Row = FormSectionRow;
 
 /**
  * The pill (a button with the title and subtitle), or, while `expanded`, the

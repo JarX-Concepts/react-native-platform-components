@@ -97,6 +97,10 @@ class PCTextFieldViewManager :
     view.applyError(view.errorState, value ?: "")
   }
 
+  // iOS only: an iOS FormSection lists the message under the card. Material
+  // keeps it with the control.
+  override fun setErrorTextDisplay(view: PCTextFieldView, value: String?) = Unit
+
   override fun setPrefix(view: PCTextFieldView, value: String?) {
     view.applyPrefix(value ?: "")
   }

@@ -4,9 +4,11 @@ import renderer, { act } from 'react-test-renderer';
 import {
   Checkbox,
   FormSection,
+  FormSectionRow,
   SelectionMenu,
   Switch,
   TextField,
+  useFormSectionMessage,
 } from '../index';
 
 jest.mock('../TextFieldNativeComponent', () => {
@@ -559,6 +561,192 @@ describe('FormSection on iOS', () => {
     expect(style(tree, 'section-row-0').paddingVertical).toBe(12);
   });
 
+  it('makes the FormSection.Rows of a child rows of the card, from any depth', () => {
+    // An address component: a heading outside the Rows, and Rows at two
+    // depths
+    const Address = () => (
+      <View testID="address">
+        <Text testID="heading">Address</Text>
+        <FormSection.Row>
+          <TextField testID="street" label="Street" />
+        </FormSection.Row>
+        <View>
+          <FormSectionRow>
+            <TextField testID="city" label="City" />
+          </FormSectionRow>
+          <FormSection.Row>
+            <Checkbox label="Residential" checked={false} />
+          </FormSection.Row>
+        </View>
+      </View>
+    );
+    const tree = render(
+      <FormSection testID="section" labelWidth={90}>
+        <Switch label="Overnight mail" />
+        <Address />
+        <Text>Last</Text>
+      </FormSection>
+    );
+    // The direct children around it are rows as before
+    expect(style(tree, 'section-row-0')).toMatchObject({
+      minHeight: 52,
+      paddingVertical: 12,
+      paddingHorizontal: 20,
+    });
+    // The child with Rows has no row look of its own
+    let address = host(tree, 'address').parent!;
+    while (typeof address.type !== 'string') address = address.parent!;
+    expect(address.props.testID).toBeUndefined();
+    expect(address.props.style).toBeUndefined();
+    // Its Rows are rows 1 to 3, with the row look and TextField defaults
+    expect(
+      host(tree, 'section-row-1').findAll(
+        (node) => node.props.testID === 'street'
+      ).length
+    ).toBeGreaterThan(0);
+    expect(style(tree, 'section-row-1').paddingHorizontal).toBe(20);
+    expect(style(tree, 'section-row-1').paddingVertical).toBeUndefined();
+    expect(fieldProps(tree, 'city').minFieldHeight).toBe(52);
+    expect(fieldProps(tree, 'city').ios).toMatchObject({
+      labelPlacement: 'leading',
+      labelWidth: 90,
+    });
+    expect(style(tree, 'section-row-3')).toMatchObject({
+      minHeight: 52,
+      paddingVertical: 4,
+    });
+    expect(style(tree, 'section-row-4').minHeight).toBe(52);
+    for (const index of [0, 1, 2, 3]) {
+      expect(hostOrNull(tree, `section-separator-${index}`)).not.toBeNull();
+    }
+    expect(hostOrNull(tree, 'section-separator-4')).toBeNull();
+    expect(hostOrNull(tree, 'section-row-5')).toBeNull();
+  });
+
+  it('adds and removes separators as Rows come and go', () => {
+    const Fields = (props: { suggestions: boolean }) => (
+      <>
+        <FormSection.Row>
+          <TextField testID="street" label="Street" />
+        </FormSection.Row>
+        {props.suggestions ? (
+          <FormSection.Row>
+            <Text testID="suggestion">1 Infinite Loop</Text>
+          </FormSection.Row>
+        ) : null}
+      </>
+    );
+    const element = (suggestions: boolean) => (
+      <FormSection testID="section">
+        <Text>First</Text>
+        <View>
+          <Fields suggestions={suggestions} />
+        </View>
+      </FormSection>
+    );
+    const tree = render(element(false));
+    expect(hostOrNull(tree, 'section-separator-0')).not.toBeNull();
+    expect(hostOrNull(tree, 'section-separator-1')).toBeNull();
+    act(() => tree.update(element(true)));
+    expect(hostOrNull(tree, 'section-separator-1')).not.toBeNull();
+    expect(hostOrNull(tree, 'section-separator-2')).toBeNull();
+    expect(
+      host(tree, 'section-row-2').findAll(
+        (node) => node.props.testID === 'suggestion'
+      ).length
+    ).toBeGreaterThan(0);
+    act(() => tree.update(element(false)));
+    expect(hostOrNull(tree, 'section-row-2')).toBeNull();
+    expect(hostOrNull(tree, 'section-separator-1')).toBeNull();
+  });
+
+  it("lists the rows' error messages under the card, in row order", () => {
+    let shown: boolean | undefined;
+    const Custom = (props: { message: string | null }) => {
+      shown = useFormSectionMessage(props.message, { testID: 'custom-error' });
+      return <Text>Custom</Text>;
+    };
+    const element = (errors: boolean) => (
+      <FormSection testID="section" footer="We'll mail it.">
+        <Checkbox
+          testID="terms"
+          label="Terms"
+          checked={false}
+          error={errors ? 'Accept the terms' : undefined}
+        />
+        <View>
+          <FormSection.Row>
+            <TextField
+              testID="street"
+              label="Street"
+              supportingText="Street and number"
+              supportingTextTestID="street-message"
+              error={errors ? 'Enter a street' : undefined}
+            />
+          </FormSection.Row>
+          <FormSection.Row>
+            <Custom message={errors ? 'Pick a ZIP code' : null} />
+          </FormSection.Row>
+        </View>
+      </FormSection>
+    );
+    const tree = render(element(false));
+    expect(hostOrNull(tree, 'section-message-0')).toBeNull();
+    expect(shown).toBe(false);
+    expect(style(tree, 'section-footer').paddingTop).toBeGreaterThan(0);
+
+    act(() => tree.update(element(true)));
+    expect(shown).toBe(true);
+    const line = (index: number) => host(tree, `section-message-${index}`);
+    expect(line(0).props.accessibilityLabel).toBe('Accept the terms');
+    expect(line(1).props.accessibilityLabel).toBe('Enter a street');
+    expect(line(2).props.accessibilityLabel).toBe('Pick a ZIP code');
+    expect(hostOrNull(tree, 'section-message-3')).toBeNull();
+    // The field's own testID is on the message's text
+    expect(host(tree, 'street-message').props.children).toBe('Enter a street');
+    expect(host(tree, 'custom-error').props.children).toBe('Pick a ZIP code');
+    // The controls keep the error look and give the message to VoiceOver
+    const field = fieldProps(tree, 'street');
+    expect(field.errorState).toBe('error');
+    expect(field.errorTextDisplay).toBe('accessibility');
+    expect(field.supportingTextTestID).toBe('');
+    const checkbox = tree.root.find(
+      (node) => (node.type as unknown) === 'PCCheckbox'
+    ).props;
+    expect(checkbox.errorState).toBe('error');
+    expect(checkbox.errorText).toBe('Accept the terms');
+    expect(checkbox.errorTextDisplay).toBe('accessibility');
+    // The footer follows the messages
+    expect(style(tree, 'section-footer').paddingTop).toBe(0);
+
+    act(() => tree.update(element(false)));
+    expect(hostOrNull(tree, 'section-message-0')).toBeNull();
+    expect(fieldProps(tree, 'street').errorTextDisplay).toBe('inline');
+    expect(fieldProps(tree, 'street').supportingTextTestID).toBe(
+      'street-message'
+    );
+  });
+
+  it('leaves a field outside a FormSection its own message', () => {
+    let shown: boolean | undefined;
+    const Custom = () => {
+      shown = useFormSectionMessage('Required');
+      return null;
+    };
+    const tree = render(
+      <View>
+        <TextField testID="name" label="Name" error="Required" />
+        <Custom />
+        <FormSection.Row>
+          <Text testID="plain">Plain</Text>
+        </FormSection.Row>
+      </View>
+    );
+    expect(fieldProps(tree, 'name').errorTextDisplay).toBe('inline');
+    expect(shown).toBe(false);
+    expect(host(tree, 'plain')).toBeTruthy();
+  });
+
   it('leaves a TextField outside a FormSection alone', () => {
     const tree = render(<TextField testID="name" label="Name" />);
     const props = fieldProps(tree, 'name');
@@ -609,6 +797,28 @@ describe('FormSection on Android', () => {
     const props = fieldProps(tree, 'name');
     expect(props.ios.labelPlacement).toBe('');
     expect(props.minFieldHeight).toBe(0);
+  });
+  it('renders Rows as they are and leaves the messages in the rows', () => {
+    let shown: boolean | undefined;
+    const Custom = () => {
+      shown = useFormSectionMessage('Required');
+      return null;
+    };
+    const tree = render(
+      <FormSection testID="section">
+        <View testID="address">
+          <FormSection.Row>
+            <TextField testID="street" label="Street" error="Enter a street" />
+          </FormSection.Row>
+          <Custom />
+        </View>
+      </FormSection>
+    );
+    expect(hostOrNull(tree, 'section-row-0')).toBeNull();
+    expect(hostOrNull(tree, 'section-message-0')).toBeNull();
+    expect(fieldProps(tree, 'street').errorTextDisplay).toBe('inline');
+    expect(fieldProps(tree, 'street').errorText).toBe('Enter a street');
+    expect(shown).toBe(false);
   });
 });
 

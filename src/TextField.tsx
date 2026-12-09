@@ -21,7 +21,7 @@ import NativeTextField, {
 import { NO_ICON, resolveIcon, type PlatformIcon } from './icons';
 import { normalizeLabelStyle, type LabelStyle } from './labelStyle';
 import { focusRegistry } from './focusRegistry';
-import { useFormSectionRow } from './FormSectionContext';
+import { useFormSectionMessage, useFormSectionRow } from './FormSectionContext';
 import { resolveSubmitBehavior } from './submitBehavior';
 import type { AndroidMaterialMode } from './sharedTypes';
 
@@ -298,13 +298,19 @@ export interface TextFieldProps extends Omit<
    * supporting text; `true` marks the field as invalid and keeps the
    * supporting text, in the error color. With no message and no supporting
    * text, `true` only changes the field's colors and adds nothing below it.
+   *
+   * In an iOS `FormSection` a string is listed under the card instead, in
+   * the section footer, as in UIKit's grouped lists, so the row keeps its
+   * height; the field keeps its error colors and its supporting text, and
+   * VoiceOver reads the message as the field's hint.
    */
   error?: boolean | string;
 
   /**
    * Test identifier of the line below the field: the supporting text, or
    * the error message in its place. Its text is the message, so
-   * `toHaveText` works on it.
+   * `toHaveText` works on it. In an iOS `FormSection`, while the error
+   * message is listed under the card, it identifies the message there.
    */
   supportingTextTestID?: string;
 
@@ -698,6 +704,11 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
     // of a list row, the section's labelWidth and the row's height, unless
     // set here. The row leaves its height to the field.
     const section = useFormSectionRow('field');
+    // The error message of a field in an iOS FormSection goes under the card
+    const inFooter = useFormSectionMessage(
+      error && typeof error === 'string' ? error : null,
+      { testID: supportingTextTestID }
+    );
 
     // The same synchronization as React Native's TextInput: every native edit
     // reports an event count, and a controlled value is pushed with the last
@@ -910,7 +921,8 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
         supportingText={supportingText ?? ''}
         errorState={error ? 'error' : 'none'}
         errorText={typeof error === 'string' ? error : ''}
-        supportingTextTestID={supportingTextTestID ?? ''}
+        errorTextDisplay={inFooter ? 'accessibility' : 'inline'}
+        supportingTextTestID={inFooter ? '' : (supportingTextTestID ?? '')}
         supportingLine={reserveSupportingText ? 'reserved' : 'auto'}
         prefix={prefix ?? ''}
         suffix={suffix ?? ''}
