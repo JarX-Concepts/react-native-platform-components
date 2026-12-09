@@ -52,7 +52,8 @@ export interface RadioGroupProps extends ViewProps {
   /**
    * Error state. A string is the validation message shown under the group
    * (such as "Choose a delivery method"); `true` shows the error look
-   * without a message.
+   * without a message: a red checkmark on iOS, and on Android every enabled
+   * radio button in the theme's `colorError` (as RadioButton's error look).
    */
   error?: boolean | string;
 
@@ -63,9 +64,8 @@ export interface RadioGroupProps extends ViewProps {
    * Color of the chosen option's mark. Default: the theme's (iOS: the tint
    * color, which follows the brand color set with `useNativeTheme`;
    * Android: the Material theme's `colorPrimary`). Unchosen and disabled
-   * options keep the theme's look, and so does the error state on iOS (a
-   * red checkmark). Material has no error look for radio buttons, so
-   * Android keeps `color` there.
+   * options keep the theme's look, and the error state wins over `color`
+   * (iOS: a red checkmark; Android: the theme's `colorError`).
    *
    * iOS: the chosen row's `checkmark`. Android: the `MaterialRadioButton`s'
    * `buttonTintList` (checked).

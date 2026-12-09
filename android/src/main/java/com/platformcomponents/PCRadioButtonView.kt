@@ -242,28 +242,12 @@ class PCRadioButtonView(context: Context) : PCSelectionHostView(context) {
    */
   private fun applyButtonTint() {
     val r = radio ?: return
-    val tint = if (errorState == "error") {
-      errorTint(themeButtonTint, PCSelectionSupport.errorColor(r))
-    } else {
-      PCSelectionSupport.withCheckedColor(themeButtonTint, color)
-    }
+    val tint = PCSelectionSupport.radioTint(r, themeButtonTint, color, errorState == "error")
     if (controlPosition == "trailing") {
       TextViewCompat.setCompoundDrawableTintList(r, tint)
     } else {
       r.buttonTintList = tint
     }
-  }
-
-  /** [base] with every enabled state in [error]; disabled keeps the theme's. */
-  private fun errorTint(base: ColorStateList?, error: Int): ColorStateList {
-    val enabled = android.R.attr.state_enabled
-    val stateChecked = android.R.attr.state_checked
-    val fallback = base?.defaultColor ?: error
-    fun theme(vararg state: Int): Int = base?.getColorForState(state, fallback) ?: fallback
-    return ColorStateList(
-      arrayOf(intArrayOf(-enabled, stateChecked), intArrayOf(-enabled), intArrayOf()),
-      intArrayOf(theme(stateChecked), theme(), error)
-    )
   }
 
   private fun applyAccessibility() {

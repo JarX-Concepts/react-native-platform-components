@@ -164,6 +164,27 @@ internal object PCSelectionSupport {
   }
 
   /**
+   * A radio button's tint: [base] (the theme's) with [color] while checked
+   * ([withCheckedColor]), or, when [error], the theme's colorError in every
+   * enabled state, as Material's checkbox in its error state (Material
+   * defines no error state for radio buttons). Disabled keeps the theme's.
+   */
+  fun radioTint(view: View, base: ColorStateList?, color: Int?, error: Boolean): ColorStateList? =
+    if (error) errorTint(base, errorColor(view)) else withCheckedColor(base, color)
+
+  /** [base] with every enabled state in [error]; disabled keeps the theme's. */
+  private fun errorTint(base: ColorStateList?, error: Int): ColorStateList {
+    val enabled = android.R.attr.state_enabled
+    val checked = android.R.attr.state_checked
+    val fallback = base?.defaultColor ?: error
+    fun theme(vararg state: Int): Int = base?.getColorForState(state, fallback) ?: fallback
+    return ColorStateList(
+      arrayOf(intArrayOf(-enabled, checked), intArrayOf(-enabled), intArrayOf()),
+      intArrayOf(theme(checked), theme(), error)
+    )
+  }
+
+  /**
    * The check mark for a box drawn in [color]: black or white, whichever
    * contrasts more. The theme's mark (`colorOnPrimary`) is chosen to go with
    * `colorPrimary`, not with a color set from JS. Null when [color] is null.

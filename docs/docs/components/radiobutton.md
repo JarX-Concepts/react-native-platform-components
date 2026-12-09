@@ -112,7 +112,7 @@ The label's color follows the platform (the label color, dimmed while disabled),
 `error` shows the error look without a message. A group's validation message is the app's to show, since the buttons are spread out; RadioGroup has a built-in one.
 
 - **iOS**: the checkmark turns red, as in RadioGroup.
-- **Android**: Material defines no error state for radio buttons, so the control takes the theme's `colorError` in every enabled state, as Material's checkbox does in its error state.
+- **Android**: Material defines no error state for radio buttons, so the control takes the theme's `colorError` in every enabled state, as Material's checkbox does in its error state, and as in RadioGroup.
 - **Web**: the input's `accent-color` is the error color, and it has `aria-invalid`.
 
 ### Colors

@@ -17,7 +17,9 @@ import android.widget.TextView
  * whose text is the label and, under it, the description (Body Small in
  * `colorOnSurfaceVariant`), so the whole option is one touch target with
  * Material's ripple. The validation message goes under the group in the
- * theme's error color, announced when it appears (a polite live region).
+ * theme's error color, announced when it appears (a polite live region), and
+ * in the error state the enabled radio buttons take that color too, as
+ * RadioButton's.
  *
  * Controlled: a tap checks the option natively and reports it, and the
  * manager applies `value` again once JS has answered (valueEventCount), so a
@@ -90,6 +92,7 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
     if (errorState == nextState && errorText == text) return
     errorState = nextState
     errorText = text
+    applyButtonTints()
     applyErrorState()
   }
 
@@ -199,10 +202,14 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
     requestLayout()
   }
 
-  /** `color` on the checked option; the theme's in every other state. */
+  /**
+   * `color` on the checked option; in the error state, the theme's
+   * colorError on every enabled option, as RadioButton (see
+   * PCSelectionSupport.radioTint); the theme's in every other state.
+   */
   private fun applyButtonTints() {
     val g = group ?: return
-    val tint = PCSelectionSupport.withCheckedColor(themeButtonTint, color)
+    val tint = PCSelectionSupport.radioTint(g, themeButtonTint, color, errorState == "error")
     for (i in 0 until g.childCount) (g.getChildAt(i) as? CompoundButton)?.buttonTintList = tint
   }
 
