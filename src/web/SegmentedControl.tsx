@@ -4,7 +4,13 @@ import { View } from 'react-native';
 
 import type { SegmentedControlProps } from '../SegmentedControl';
 import { Icon } from './Icon';
-import { cssColor, cssFont, usePrimaryColor, webIcon } from './shared';
+import {
+  cssColor,
+  cssFont,
+  usePrimaryColor,
+  webIcon,
+  SYSTEM_FONT,
+} from './shared';
 
 /**
  * A radio group of `<button>`s in a track, like the iOS segmented control.
@@ -84,7 +90,7 @@ export function SegmentedControl(
               padding: '0 12px',
               border: 'none',
               borderRadius: 7,
-              fontFamily: 'inherit',
+              fontFamily: SYSTEM_FONT,
               fontSize: 13,
               fontWeight: isSelected ? 600 : 400,
               color: foreground,

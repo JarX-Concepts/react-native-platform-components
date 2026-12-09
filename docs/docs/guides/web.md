@@ -67,7 +67,9 @@ Events and controlled props work the way they do on native:
 
 The browser handles keyboard input for embedded date fields and selection menus. Custom button controls support Tab to focus and Enter or Space to activate. `TabBar`, `NavigationRail`, `SegmentedControl`, single-selection `ButtonGroup`, and modal `SelectionMenu` currently do not implement arrow-key navigation within their groups. The modal selection menu also lacks type-ahead search. Use your own web component when your application requires those keyboard interactions.
 
-## Theme and icons
+## Theme, fonts and icons
+
+The text the web components draw in their own DOM elements (labels, buttons, inputs, menus, dialogs) uses React Native Web's system font stack, the font its `Text` uses (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`), so it matches the rest of the screen whatever the page's own font is. A `labelStyle.fontFamily` (or a TextField's `textStyle.fontFamily`) goes first, with `sans-serif` after it, so a web font that hasn't loaded falls back to a sans-serif font rather than the browser's default serif.
 
 `useNativeTheme` and `setNativeTheme` set the brand color the web components use for filled buttons, focus and selection, and the browser's own controls through `accent-color`. Without a theme they use the Material 3 baseline purple. `PlatformColor` and `DynamicColorIOS` values don't exist on the web and fall back to the defaults.
 

@@ -6,7 +6,13 @@ import type { CheckboxProps } from '../Checkbox';
 import type { RadioButtonProps } from '../RadioButton';
 import type { RadioGroupProps } from '../RadioGroup';
 import { RadioButtonGroupContext } from '../radioButtonGroupContext';
-import { cssColor, cssFont, usePrimaryColor, type CSSStyle } from './shared';
+import {
+  cssColor,
+  cssFont,
+  SYSTEM_FONT,
+  usePrimaryColor,
+  type CSSStyle,
+} from './shared';
 
 /** The Material 3 baseline error color. */
 const ERROR_COLOR = '#B3261E';
@@ -20,6 +26,7 @@ const ROW: CSSStyle = {
   alignItems: 'flex-start',
   gap: 12,
   padding: '8px 0',
+  fontFamily: SYSTEM_FONT,
   fontSize: 16,
   // 24px at the default size; a labelStyle fontSize keeps the proportion
   lineHeight: 1.5,
@@ -34,7 +41,12 @@ const INPUT: CSSStyle = {
 };
 
 function errorStyle(): CSSStyle {
-  return { fontSize: 12, lineHeight: '16px', color: ERROR_COLOR };
+  return {
+    fontFamily: SYSTEM_FONT,
+    fontSize: 12,
+    lineHeight: '16px',
+    color: ERROR_COLOR,
+  };
 }
 
 /**

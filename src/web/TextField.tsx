@@ -15,7 +15,7 @@ import type {
 } from '../TextField';
 import { resolveSubmitBehavior } from '../submitBehavior';
 import { Icon } from './Icon';
-import { usePrimaryColor } from './shared';
+import { cssFontFamily, SYSTEM_FONT, usePrimaryColor } from './shared';
 
 const ERROR_COLOR = '#B3261E';
 const MUTED_COLOR = 'rgba(128, 128, 128, 1)';
@@ -270,7 +270,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
               textAlign,
               color: textColor,
               fontSize: textStyle?.fontSize ?? 16,
-              fontFamily: textStyle?.fontFamily,
+              fontFamily: cssFontFamily(textStyle?.fontFamily),
               fontWeight: textStyle?.fontWeight,
               fontStyle: textStyle?.fontStyle,
               outlineWidth: 0,
@@ -358,7 +358,7 @@ function FieldButton({
         padding: '4px 6px',
         border: 'none',
         borderRadius: 4,
-        fontFamily: 'inherit',
+        fontFamily: SYSTEM_FONT,
         fontSize: 13,
         color: MUTED_COLOR,
         backgroundColor: 'transparent',

@@ -45,7 +45,13 @@ import {
   inputTypeForMode,
   parseInputValue,
 } from '../web/dateInput';
-import { resetWarnings, webIcon } from '../web/shared';
+import {
+  cssFont,
+  cssFontFamily,
+  resetWarnings,
+  SYSTEM_FONT,
+  webIcon,
+} from '../web/shared';
 
 function render(element: React.ReactElement): ReactTestRenderer {
   let tree: ReactTestRenderer;
@@ -1373,6 +1379,68 @@ describe('LiquidGlass (web)', () => {
     const group = host(tree, 'group');
     expect(group.props.spacing).toBeUndefined();
     expect(host(tree, 'glass')).toBeDefined();
+  });
+});
+
+describe('fonts (web)', () => {
+  it("uses react-native-web's System stack, as its Text does", () => {
+    expect(SYSTEM_FONT).toBe(
+      '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif'
+    );
+    expect(cssFontFamily(undefined)).toBe(SYSTEM_FONT);
+    expect(cssFontFamily('')).toBe(SYSTEM_FONT);
+    expect(cssFontFamily('System')).toBe(SYSTEM_FONT);
+  });
+
+  it('ends a family without a generic one in sans-serif, not the serif default', () => {
+    expect(cssFontFamily('Georgia')).toBe('"Georgia",sans-serif');
+    expect(cssFontFamily('Open Sans')).toBe('"Open Sans",sans-serif');
+    expect(cssFontFamily('Inter, Helvetica')).toBe(
+      '"Inter","Helvetica",sans-serif'
+    );
+    expect(cssFontFamily('Georgia, serif')).toBe('"Georgia",serif');
+    expect(cssFontFamily('"Fira Code", monospace')).toBe(
+      '"Fira Code",monospace'
+    );
+    expect(cssFontFamily('monospace')).toBe('monospace,monospace');
+    expect(cssFontFamily('Inter, System')).toBe(`"Inter",${SYSTEM_FONT}`);
+  });
+
+  it('cssFont sets only the fields a labelStyle has', () => {
+    expect(cssFont(undefined)).toEqual({});
+    expect(cssFont({ fontSize: 13 })).toEqual({ fontSize: 13 });
+    expect(
+      cssFont({
+        fontFamily: 'Georgia',
+        fontWeight: '600',
+        fontStyle: 'italic',
+      })
+    ).toEqual({
+      fontFamily: '"Georgia",sans-serif',
+      fontWeight: '600',
+      fontStyle: 'italic',
+    });
+  });
+
+  it('draws the DOM text in the system stack, not the page font', () => {
+    const fontOf = (node: ReactTestInstance) => node.props.style.fontFamily;
+
+    const checkbox = render(<Checkbox checked={false} label="I agree" />);
+    expect(fontOf(checkbox.root.findByType('label'))).toBe(SYSTEM_FONT);
+
+    const toggle = render(<Switch label="Wi-Fi" />);
+    expect(fontOf(toggle.root.findByType('label'))).toBe(SYSTEM_FONT);
+
+    const button = render(<Button label="Save" />);
+    expect(fontOf(button.root.findByType('button'))).toBe(SYSTEM_FONT);
+
+    // A labelStyle without a family keeps the stack
+    const sized = render(<Button label="Save" labelStyle={{ fontSize: 13 }} />);
+    expect(fontOf(sized.root.findByType('button'))).toBe(SYSTEM_FONT);
+    const family = render(
+      <Button label="Save" labelStyle={{ fontFamily: 'Inter' }} />
+    );
+    expect(fontOf(family.root.findByType('button'))).toBe('"Inter",sans-serif');
   });
 });
 
