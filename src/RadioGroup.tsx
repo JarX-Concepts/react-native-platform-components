@@ -8,6 +8,7 @@ import NativeRadioGroup, {
 } from './RadioGroupNativeComponent';
 import { useFormSectionRow } from './FormSectionContext';
 import type { Haptics } from './haptics';
+import { normalizeLabelStyle, type LabelStyle } from './labelStyle';
 import { warnSelectionIdentifiers } from './selectionIdentifiers';
 
 export interface RadioGroupOption {
@@ -73,6 +74,15 @@ export interface RadioGroupProps extends ViewProps {
   color?: ColorValue;
 
   /**
+   * Font of the options' labels. Each field falls back to the platform's
+   * (iOS: the body style; Android: the Material theme's). It scales with
+   * Dynamic Type / the font scale (capped by `maxFontSizeMultiplier`). The
+   * descriptions, the validation message and the radio buttons / checkmark
+   * keep their own size.
+   */
+  labelStyle?: LabelStyle;
+
+  /**
    * Haptic played when the user picks an option. Default: none, like the
    * native controls. See {@link Haptics}.
    */
@@ -106,12 +116,18 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
     error,
     disabled,
     color,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     accessibilityLabel,
     testID,
     ...viewProps
   } = props;
+
+  const nativeLabelStyle = useMemo(
+    () => normalizeLabelStyle(labelStyle),
+    [labelStyle]
+  );
 
   const nativeOptions = useMemo((): RadioGroupNativeOption[] => {
     warnSelectionIdentifiers(
@@ -148,6 +164,7 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
       errorText={typeof error === 'string' ? error : ''}
       interactivity={disabled ? 'disabled' : 'enabled'}
       color={color}
+      labelStyle={nativeLabelStyle}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       groupLabel={accessibilityLabel ?? ''}
       haptics={haptics ?? ''}

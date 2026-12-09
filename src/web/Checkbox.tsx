@@ -21,7 +21,8 @@ const ROW: CSSStyle = {
   gap: 12,
   padding: '8px 0',
   fontSize: 16,
-  lineHeight: '24px',
+  // 24px at the default size; a labelStyle fontSize keeps the proportion
+  lineHeight: 1.5,
   color: 'CanvasText',
 };
 
@@ -52,6 +53,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
     disabled,
     color,
     error,
+    labelStyle,
     haptics: _haptics,
     // Browsers scale text with page zoom, which has no cap
     maxFontSizeMultiplier: _maxFontSizeMultiplier,
@@ -106,7 +108,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
           }}
         />
         <span>
-          {label}
+          <span style={cssFont(labelStyle)}>{label}</span>
           {errorText ? (
             <span id={errorId} style={{ ...errorStyle(), display: 'block' }}>
               {errorText}
@@ -133,6 +135,7 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
     error,
     disabled,
     color,
+    labelStyle,
     haptics: _haptics,
     maxFontSizeMultiplier: _maxFontSizeMultiplier,
     accessibilityLabel,
@@ -186,7 +189,7 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
                 }}
               />
               <span>
-                {option.label}
+                <span style={cssFont(labelStyle)}>{option.label}</span>
                 {option.description ? (
                   <span
                     style={{

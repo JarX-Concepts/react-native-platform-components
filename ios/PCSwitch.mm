@@ -20,6 +20,7 @@
 #import "PCSwitchComponentDescriptors-custom.h"
 #import "PCSwitchShadowNode-custom.h"
 #import "PCSwitchState-custom.h"
+#import "PCLabelStyleFont.h"
 
 using namespace facebook::react;
 
@@ -112,6 +113,12 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
   }
 
   // thumbIcon: Android only
+
+  // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}
+  if (!prevProps ||
+      !platformcomponents::PCLabelStyleEqual(newProps.labelStyle, prevProps->labelStyle)) {
+    _view.labelFont = platformcomponents::PCBodyLabelFont(newProps.labelStyle);
+  }
 
   if (!prevProps || newProps.maxFontSizeMultiplier != prevProps->maxFontSizeMultiplier) {
     _view.maxFontSizeMultiplier = newProps.maxFontSizeMultiplier;

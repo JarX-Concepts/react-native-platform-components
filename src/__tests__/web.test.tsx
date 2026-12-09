@@ -280,6 +280,16 @@ describe('Switch (web)', () => {
     expect(input.props.disabled).toBe(true);
   });
 
+  it('sets the label font with labelStyle', () => {
+    const tree = render(
+      <Switch label="Wi-Fi" labelStyle={{ fontSize: 13, fontWeight: '600' }} />
+    );
+    const span = tree.root.findByType('label').findByType('span');
+    expect(span.props.style).toEqual(
+      expect.objectContaining({ fontSize: 13, fontWeight: '600' })
+    );
+  });
+
   it('tints the box with color, else the brand color', () => {
     const tree = render(<Switch color="#2E7D32" />);
     expect(tree.root.findByType('input').props.style.accentColor).toBe(
@@ -445,6 +455,36 @@ describe('Checkbox and RadioGroup (web)', () => {
 
     change(inputs[1]!);
     expect(onValueChange).toHaveBeenCalledWith('express', 1);
+  });
+
+  it('sets the label font with labelStyle, not the description or message', () => {
+    const style = { fontSize: 13, fontStyle: 'italic' } as const;
+    const styled = (tree: ReactTestRenderer) =>
+      tree.root.findAll(
+        (n) => n.type === 'span' && n.props.style?.fontStyle === 'italic'
+      );
+
+    const checkbox = render(
+      <Checkbox
+        checked={false}
+        label="I agree"
+        error="You must agree"
+        labelStyle={style}
+      />
+    );
+    expect(styled(checkbox).map((n) => n.props.children)).toEqual(['I agree']);
+    expect(styled(checkbox)[0]!.props.style.fontSize).toBe(13);
+
+    const group = render(
+      <RadioGroup
+        options={[
+          { value: 'a', label: 'A', description: 'First' },
+          { value: 'b', label: 'B' },
+        ]}
+        labelStyle={style}
+      />
+    );
+    expect(styled(group).map((n) => n.props.children)).toEqual(['A', 'B']);
   });
 
   it('tints the inputs with color, except in the error state', () => {

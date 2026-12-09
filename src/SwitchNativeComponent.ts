@@ -19,6 +19,16 @@ export type SwitchChangeEvent = Readonly<{
   value: boolean;
 }>;
 
+/**
+ * Label font. Empty strings / 0 mean "platform default".
+ */
+export type SwitchLabelStyleProps = Readonly<{
+  fontFamily?: string;
+  fontSize?: Double;
+  fontWeight?: string; // 'normal' | 'bold' | '100'..'900'
+  fontStyle?: string; // 'normal' | 'italic'
+}>;
+
 export interface SwitchNativeProps extends ViewProps {
   /** The controlled state: on or off. */
   value?: boolean;
@@ -46,6 +56,9 @@ export interface SwitchNativeProps extends ViewProps {
 
   /** Android: icon on the thumb ('check' = Material's check mark while on). */
   thumbIcon?: SwitchIconProps;
+
+  /** Font of the row's label. */
+  labelStyle?: SwitchLabelStyleProps;
 
   /** Cap on the label's font scaling; 0 (or below 1) = no cap. */
   maxFontSizeMultiplier?: Double;

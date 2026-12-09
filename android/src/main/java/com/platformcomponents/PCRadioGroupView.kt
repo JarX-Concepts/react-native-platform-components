@@ -37,6 +37,7 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
   )
 
   // --- Props ---
+  // Declared above init: rebuildUI() reads them.
   var options: List<Option> = emptyList()
   var value: String = "" // empty = none chosen
   var errorState: String = "none" // "none" | "error"
@@ -45,6 +46,7 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
   var color: Int? = null // the chosen option's button; null = the theme's
   var groupLabel: String = ""
   var maxFontSizeMultiplier: Float = 0f // < 1 = no cap
+  var labelStyle: PCLabelStyle = PCLabelStyle()
 
   /** The `haptics` prop: the manager plays it on a pick. */
   var haptics: String = ""
@@ -121,6 +123,12 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
     needsRebuild = true
   }
 
+  fun applyLabelStyle(value: PCLabelStyle) {
+    if (labelStyle == value) return
+    labelStyle = value
+    needsRebuild = true
+  }
+
   /** Rebuilds the radio buttons if a prop needs it, then applies `value`. */
   fun commit() {
     if (needsRebuild) {
@@ -162,8 +170,14 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
         id = View.generateViewId()
         isEnabled = groupEnabled && !option.disabled
         PCTestID.apply(this, option.testID)
+        // The description keeps the theme's typeface under a label with its own
+        val themeTypeface = typeface
+        labelStyle.applyTo(this)
         PCThemeSupport.capTextSize(this, maxFontSizeMultiplier)
-        text = PCSelectionSupport.labelWithDescription(this, option.label, option.description, maxFontSizeMultiplier)
+        text = PCSelectionSupport.labelWithDescription(
+          this, option.label, option.description, maxFontSizeMultiplier,
+          descriptionTypeface = if (labelStyle.setsTypeface) themeTypeface else null
+        )
         description = option.description
         // TalkBack reads the label, then the description as the hint, so
         // the label alone is the option's accessibility label

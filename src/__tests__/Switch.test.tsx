@@ -47,6 +47,7 @@ describe('Switch', () => {
     expect(props.trackColor).toBeUndefined();
     expect(props.thumbColor).toBeUndefined();
     expect(props.thumbIcon).toEqual(expect.objectContaining({ iconType: '' }));
+    expect(props.labelStyle).toBeUndefined();
     expect(props.maxFontSizeMultiplier).toBe(0);
     expect(props.spokenLabel).toBe('');
     expect(props.haptics).toBe('');
@@ -64,6 +65,7 @@ describe('Switch', () => {
         color="green"
         trackColor="pink"
         thumbColor="white"
+        labelStyle={{ fontSize: 13, fontStyle: 'italic' }}
         haptics="selection"
         maxFontSizeMultiplier={1.5}
         accessibilityLabel="Wireless"
@@ -79,6 +81,12 @@ describe('Switch', () => {
     expect(props.color).toBe('green');
     expect(props.trackColor).toBe('pink');
     expect(props.thumbColor).toBe('white');
+    expect(props.labelStyle).toEqual({
+      fontFamily: '',
+      fontSize: 13,
+      fontWeight: '',
+      fontStyle: 'italic',
+    });
     expect(props.haptics).toBe('selection');
     expect(props.maxFontSizeMultiplier).toBe(1.5);
     expect(props.spokenLabel).toBe('Wireless');

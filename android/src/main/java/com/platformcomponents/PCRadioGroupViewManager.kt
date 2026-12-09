@@ -2,6 +2,7 @@ package com.platformcomponents
 
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableArray
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.ReactStylesDiffMap
 import com.facebook.react.uimanager.SimpleViewManager
@@ -106,6 +107,11 @@ class PCRadioGroupViewManager :
   // Colors arrive already processed by React Native (ARGB ints)
   override fun setColor(view: PCRadioGroupView, value: Int?) {
     view.applyColor(value)
+  }
+
+  // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}; empty / 0 = default
+  override fun setLabelStyle(view: PCRadioGroupView, value: ReadableMap?) {
+    view.applyLabelStyle(PCLabelStyle.from(value))
   }
 
   override fun setMaxFontSizeMultiplier(view: PCRadioGroupView, value: Double) {
