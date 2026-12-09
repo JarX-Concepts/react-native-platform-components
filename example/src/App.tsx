@@ -27,6 +27,7 @@ import { LiquidGlassDemo } from './LiquidGlassDemo';
 import { NavigationRailDemo } from './NavigationRailDemo';
 import { NativeRegressionDemo } from './NativeRegressionDemo';
 import { ProgressIndicatorDemo } from './ProgressIndicatorDemo';
+import { RadioButtonDemo } from './RadioButtonDemo';
 import { SelectionMenuDemo } from './SelectionMenuDemo';
 import { SegmentedControlDemo } from './SegmentedControlDemo';
 import { SwitchDemo } from './SwitchDemo';
@@ -53,6 +54,7 @@ type DemoKey =
   | 'chip'
   | 'switch'
   | 'checkbox'
+  | 'radioButton'
   | 'floatingActionButton'
   | 'floatingToolbar'
   | 'formSection'
@@ -77,6 +79,7 @@ const COMPONENT_DEMOS = [
   { label: 'Chip', data: 'chip' },
   { label: 'Switch', data: 'switch' },
   { label: 'Checkbox & Radio Group', data: 'checkbox' },
+  { label: 'Radio Button', data: 'radioButton' },
   { label: 'Floating Action Button', data: 'floatingActionButton' },
   { label: 'Floating Toolbar', data: 'floatingToolbar' },
   { label: 'Form Section', data: 'formSection' },
@@ -168,6 +171,7 @@ export default function App(): React.ReactElement {
       {demo === 'chip' && <ChipDemo />}
       {demo === 'switch' && <SwitchDemo />}
       {demo === 'checkbox' && <CheckboxDemo />}
+      {demo === 'radioButton' && <RadioButtonDemo />}
       {demo === 'floatingActionButton' && <FloatingActionButtonDemo />}
       {demo === 'floatingToolbar' && <FloatingToolbarDemo />}
       {demo === 'formSection' && <FormSectionDemo />}
