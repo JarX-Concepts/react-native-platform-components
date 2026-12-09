@@ -39,9 +39,9 @@ Put the section on the grouped background, `PlatformColor('systemGroupedBackgrou
 | `footer`                | `string`    | Text below the group, such as an explanation of its settings. iOS: footnote in the secondary label color, inset to match            |
 | `labelWidth`            | `number`    | iOS: width of the leading label column of the TextField rows, in points, so their fields line up. A field's own `ios.labelWidth` wins. Default: the TextField's, 100 |
 | `maxFontSizeMultiplier` | `number`    | Largest scale the header and footer text can reach with the system text size, as on `Text`. Unset or `0`: no cap                      |
-| `children`              | `ReactNode` | The rows, one per child. See [Rows](#rows)                                                                                            |
+| `children`              | `ReactNode` | The rows, one per child, or the [`FormSection.Row`s](#rows-from-your-own-components) a child renders. See [Rows](#rows)               |
 | `style`                 | `ViewStyle` | Style of the section: the header, card and footer together                                                                            |
-| `testID`                | `string`    | Test identifier of the section. Parts get suffixes: `-header`, `-footer`, and on iOS `-card`, `-row-<index>` and `-separator-<index>` (the separator under that row) |
+| `testID`                | `string`    | Test identifier of the section. Parts get suffixes: `-header`, `-footer`, and on iOS `-card`, `-row-<index>` and `-separator-<index>` (the separator under that row), counting the rows in order, and `-message-<index>` for the [messages](#validation-messages) under the card |
 
 `FormSection` also takes the usual view props.
 
@@ -53,6 +53,89 @@ On iOS each child is a row of the card, with a separator between it and the next
 - **Switch, Checkbox, RadioGroup, SelectionMenu** and any other view: placed in the row with the row's horizontal inset, centered in the native row height, and padded above and below so a row that grows (a wrapping label at a large text size) keeps its margins. A Switch with a `label` is a settings row of its own: the whole row toggles it.
 
 The rows have no press highlight: rows that navigate somewhere are outside this component's scope.
+
+### Rows from your own components
+
+In a real form the fields usually live in shared components: an address component with a street, city, state and ZIP field, or your own field wrapper with validation and form state. Such a component is one child of the section, so by itself it would be one row. Let it declare its rows with `FormSection.Row` (also exported as `FormSectionRow`), at any depth:
+
+```tsx
+import { FormSection, TextField, type TextFieldProps } from 'react-native-platform-components';
+
+// Your field wrapper: one row of the section it's in
+function FormField(props: TextFieldProps) {
+  return (
+    <FormSection.Row>
+      <TextField {...props} />
+    </FormSection.Row>
+  );
+}
+
+function AddressFields({ value, onChange, errors }: AddressFieldsProps) {
+  return (
+    <View>
+      <FormField label="Street" value={value.street} error={errors.street} onChangeText={(street) => onChange({ ...value, street })} />
+      {suggestions.length > 0 && (
+        <FormSection.Row>
+          <Suggestions items={suggestions} onPick={onChange} />
+        </FormSection.Row>
+      )}
+      <FormField label="City" value={value.city} error={errors.city} onChangeText={(city) => onChange({ ...value, city })} />
+      <FormField label="State" value={value.state} error={errors.state} onChangeText={(state) => onChange({ ...value, state })} />
+      <FormField label="ZIP" value={value.zip} error={errors.zip} onChangeText={(zip) => onChange({ ...value, zip })} />
+    </View>
+  );
+}
+
+<FormSection header="Shipping address" labelWidth={90}>
+  <Switch label="Business address" value={business} onValueChange={setBusiness} />
+  <AddressFields value={address} onChange={setAddress} errors={errors} />
+  {business && <BusinessFields />}
+</FormSection>
+```
+
+- **A child that renders Rows** isn't a row itself: its Rows are, in their order on screen. A child without Rows is one row, exactly as before.
+- **A Row** looks like any other row: the row inset, the native row height and padding, the TextField defaults and the section's `labelWidth`.
+- **Separators** go between consecutive rows, in order across the children and their Rows, with none under the last row of the card. Rows that mount and unmount (a suggestions row, a section component shown on a condition) bring their separators with them, and `-row-<index>` and `-separator-<index>` keep counting in row order.
+- **Anything else** a child renders outside its Rows (a heading, a hint) sits between the rows around it as it is: the card's full width, with no inset, padding or separator. Give it its own padding, or put it in a Row.
+- A Row inside another Row is plain content of that row. Outside a FormSection, and on Android and web, a Row renders its children as they are.
+
+The library's fields don't split themselves into rows: a TextField is a row only as a direct child or inside a Row.
+
+### Validation messages
+
+An inset grouped list in UIKit shows a row's error under the card, in the section footer, not inside the row. On iOS a [TextField](/components/textfield#validation), [Checkbox](/components/checkbox#error) or [RadioGroup](/components/radiogroup#validation-message) in a FormSection does the same with a string `error`:
+
+- The message is listed under the card, in row order, above the section's `footer`, in the footer style (footnote, at the row inset) in red, the color of TextField's error state. It goes when the `error` is cleared or the row unmounts.
+- The row keeps its height. The control keeps its error look (the red caption, symbol or checkmark), and VoiceOver still reads the message with it: as the TextField's hint, after the Checkbox's state, after each RadioGroup option's state.
+- Supporting text that isn't an error stays in the row, and `error={true}` only changes the colors, as elsewhere.
+
+| iOS 27, messages under the card |
+| --- |
+| ![The Shipping address section on iOS 27 with Street, City, State, ZIP, Company and Tax ID rows, the field labels in red, and five red messages under the card in row order above the gray footer](/img/components/formsection/messages-ios.webp) |
+
+For your own fields, `useFormSectionMessage(message, options?)` lists a message the same way. It returns whether the section shows it, so the field leaves out its own in-row text:
+
+```tsx
+import { FormSection, TextField, useFormSectionMessage } from 'react-native-platform-components';
+
+function TaxIDField({ value, onChangeText, message }: TaxIDFieldProps) {
+  // true in an iOS FormSection while `message` is non-empty
+  const inFooter = useFormSectionMessage(message, { testID: 'tax-id.error' });
+  return (
+    <FormSection.Row>
+      <TextField label="Tax ID" value={value} onChangeText={onChangeText} error={!!message} />
+      {message && !inFooter ? <Text style={styles.error}>{message}</Text> : null}
+    </FormSection.Row>
+  );
+}
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `message` | `string \| null \| undefined` | The message, in the place of the row the component is in. `null`, `undefined` or `''`: none |
+| `options.testID` | `string` | Test identifier of the message's text under the card, besides the section's `<testID>-message-<index>` |
+
+Outside an iOS FormSection (Android, web, no section) the hook does nothing and returns `false`. Android and web keep every message in its row, as Material and the web do.
 
 Android and web render the children unchanged, so space them as the platform does there (for example `style={{ gap: 12 }}` on Android, between outlined fields).
 
@@ -91,4 +174,4 @@ The header is a header (`accessibilityRole="header"`, a heading on web), so Voic
 
 ### Testing
 
-The [Jest mock](/guides/testing) renders a view with the header (a `header`-role `Text`, `<testID>-header`), the children and the footer (`<testID>-footer`), without the card or separators. In Detox on iOS, the rows (`<testID>-row-<index>`) and separators (`<testID>-separator-<index>`) have frames you can assert.
+The [Jest mock](/guides/testing) renders a view with the header (a `header`-role `Text`, `<testID>-header`), the children and the footer (`<testID>-footer`), without the card or separators. In Detox on iOS, the rows (`<testID>-row-<index>`) and separators (`<testID>-separator-<index>`) have frames you can assert, counted in row order across direct children and `FormSection.Row`s. Each message under the card is `<testID>-message-<index>`, in order, with the message as its accessibility label; its text also carries the field's own error testID (a TextField's `supportingTextTestID`, or the hook's `testID` option), so a test that checks a field's message by that id keeps working. The Jest mock renders `FormSection.Row` as its children and leaves the messages in the rows, as Android does.

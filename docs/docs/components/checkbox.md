@@ -92,7 +92,7 @@ const all =
 `error` follows [TextField](/components/textfield)'s `error`: `true` shows the error look, and a string also shows that message. A string fits the usual form case, where the message says what is wrong ("Accept the terms to create your account") and appears only after a failed submit.
 
 - **Android**: Material 3's error state (`isErrorShown`), which draws the box in the theme's `colorError`. The message goes under the label, lined up with its start, in `colorError` and Material's supporting-text style (Body Small). TalkBack reads it with the checkbox (`errorAccessibilityLabel`); with `error={true}` it reads Material's localized "Error: invalid".
-- **iOS**: the symbol turns `systemRed`, and the message sits under the label in red (footnote), inside the row. VoiceOver reads it after the checkbox's state.
+- **iOS**: the symbol turns `systemRed`, and the message sits under the label in red (footnote), inside the row. VoiceOver reads it after the checkbox's state. In a [FormSection](/components/formsection#validation-messages) the message is listed under the card instead, in the section footer, and VoiceOver still reads it with the checkbox.
 
 ### Colors
 
