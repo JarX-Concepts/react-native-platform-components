@@ -1,10 +1,12 @@
 // web/Checkbox.tsx
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useContext, useEffect, useId, useRef } from 'react';
 import { View } from 'react-native';
 
 import type { CheckboxProps } from '../Checkbox';
+import type { RadioButtonProps } from '../RadioButton';
 import type { RadioGroupProps } from '../RadioGroup';
-import { cssColor, usePrimaryColor, type CSSStyle } from './shared';
+import { RadioButtonGroupContext } from '../radioButtonGroupContext';
+import { cssColor, cssFont, usePrimaryColor, type CSSStyle } from './shared';
 
 /** The Material 3 baseline error color. */
 const ERROR_COLOR = '#B3261E';
@@ -205,6 +207,86 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
       <div id={errorId} aria-live="polite" style={errorStyle()}>
         {errorText ?? ''}
       </div>
+    </View>
+  );
+}
+
+/**
+ * A native `<input type="radio">` inside its `<label>`, with the
+ * description under the label, tinted with `color` or the brand color.
+ * Inside a `RadioButtonGroup` the inputs share the group's `name`, so the
+ * browser's arrow keys move between them. `selected` and `onSelect` arrive
+ * already resolved from the group (see `components.tsx`).
+ */
+export function RadioButton(props: RadioButtonProps): React.ReactElement {
+  const primary = usePrimaryColor();
+  const group = useContext(RadioButtonGroupContext);
+  const {
+    selected,
+    onSelect,
+    value,
+    label,
+    description,
+    disabled,
+    error,
+    controlPosition,
+    color,
+    labelStyle,
+    haptics: _haptics,
+    // Browsers scale text with page zoom, which has no cap
+    maxFontSizeMultiplier: _maxFontSizeMultiplier,
+    accessibilityLabel,
+    testID,
+    ...viewProps
+  } = props;
+  const trailing = controlPosition === 'trailing';
+
+  return (
+    <View {...viewProps}>
+      <label
+        style={{
+          ...ROW,
+          flexDirection: trailing ? 'row-reverse' : 'row',
+          justifyContent: trailing ? 'space-between' : undefined,
+          cursor: disabled ? 'default' : 'pointer',
+          opacity: disabled ? 0.38 : 1,
+        }}
+      >
+        <input
+          type="radio"
+          name={value !== undefined ? group?.name : undefined}
+          value={value}
+          data-testid={testID}
+          // Controlled: React puts the choice back if the parent doesn't update
+          checked={!!selected}
+          disabled={disabled}
+          aria-label={accessibilityLabel}
+          aria-invalid={error ? true : undefined}
+          onChange={() => {
+            if (!selected) onSelect?.();
+          }}
+          style={{
+            ...INPUT,
+            accentColor: error ? ERROR_COLOR : (cssColor(color) ?? primary),
+            cursor: 'inherit',
+          }}
+        />
+        <span>
+          <span style={cssFont(labelStyle)}>{label}</span>
+          {description ? (
+            <span
+              style={{
+                display: 'block',
+                fontSize: 14,
+                lineHeight: '20px',
+                color: MUTED_COLOR,
+              }}
+            >
+              {description}
+            </span>
+          ) : null}
+        </span>
+      </label>
     </View>
   );
 }

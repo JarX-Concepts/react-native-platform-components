@@ -25,6 +25,7 @@ class PlatformComponentsViewPackage : BaseReactPackage() {
           PCSwitchViewManager(),
           PCCheckboxViewManager(),
           PCRadioGroupViewManager(),
+          PCRadioButtonViewManager(),
           PCFloatingToolbarViewManager(),
           PCLiquidGlassViewManager(),
           PCLiquidGlassContainerViewManager(),
