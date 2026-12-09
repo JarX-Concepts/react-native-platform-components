@@ -138,7 +138,8 @@ export interface ButtonProps extends ViewProps {
   /**
    * Largest scale the label's font can reach with the system text size
    * (Dynamic Type / font scale), as on `Text`: `undefined` or `0` means no
-   * cap; values of 1 or more cap it.
+   * cap; values of 1 or more cap it. On iOS it caps an SF Symbol icon too,
+   * so an icon button in a fixed frame keeps its symbol inside it.
    */
   maxFontSizeMultiplier?: number;
 

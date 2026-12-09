@@ -2522,6 +2522,77 @@ describe('Platform Components Example', () => {
     }
   });
 
+  // iOS: an icon-only bar button in a fixed 44pt frame keeps its SF Symbol
+  // inside the frame at the largest text size: maxFontSizeMultiplier caps the
+  // symbol as well as the title. The symbol is read from the button's image
+  // view, inside the inner UIButton that carries the testID.
+  it('should test an icon-only Button symbol at large text sizes', async () => {
+    if (isAndroid()) {
+      return;
+    }
+    await selectDemo('Button');
+    await scrollToId('button-bar-alerts');
+    const contentSize = (size: string) =>
+      execSync(`xcrun simctl ui ${device.id} content_size ${size}`);
+    type Frame = { x: number; y: number; width: number; height: number };
+    const measure = async () => {
+      const button = await frameOf(by.id('button-bar-alerts'));
+      const attributes = (await element(
+        by.type('UIImageView').withAncestor(by.id('button-bar-alerts'))
+      ).getAttributes()) as { frame: Frame } | { elements: { frame: Frame }[] };
+      // The glass may draw image views of its own; the symbol's is the
+      // largest
+      const frames =
+        'elements' in attributes
+          ? attributes.elements.map((e) => e.frame)
+          : [attributes.frame];
+      const symbol = frames.reduce((a, b) =>
+        b.width * b.height > a.width * a.height ? b : a
+      );
+      return { button, symbol };
+    };
+    const inside = ({ button, symbol }: { button: Frame; symbol: Frame }) =>
+      symbol.x >= button.x - 0.5 &&
+      symbol.y >= button.y - 0.5 &&
+      symbol.x + symbol.width <= button.x + button.width + 0.5 &&
+      symbol.y + symbol.height <= button.y + button.height + 0.5;
+    const before = await measure();
+    if (Math.abs(before.button.width - 44) > 0.5 || !inside(before)) {
+      throw new Error(`At the default size: ${JSON.stringify(before)}`);
+    }
+    let large: typeof before;
+    try {
+      contentSize('accessibility-extra-extra-extra-large');
+      await pause(1500);
+      large = await measure();
+    } finally {
+      contentSize('large');
+    }
+    // The symbol grows with the text, up to 1.5 times its default size,
+    // and stays inside the button's 44pt frame
+    if (
+      Math.abs(large.button.width - 44) > 0.5 ||
+      !inside(large) ||
+      large.symbol.height <= before.symbol.height ||
+      large.symbol.height > before.symbol.height * 1.5 + 1
+    ) {
+      throw new Error(
+        `At the largest text size ${JSON.stringify(large)}, default ${JSON.stringify(before)}: ` +
+          'the symbol is not capped'
+      );
+    }
+    await pause(1500);
+    const after = await measure();
+    if (
+      after.symbol.width !== before.symbol.width ||
+      after.symbol.height !== before.symbol.height
+    ) {
+      throw new Error(
+        `Back at the default size ${JSON.stringify(after)}, was ${JSON.stringify(before)}`
+      );
+    }
+  });
+
   it('should test Chip group selection', async () => {
     await selectDemo('Chip');
     await expect(element(by.id('chip-timeframe'))).toBeVisible();

@@ -84,7 +84,8 @@ public final class PCButtonView: UIView {
         didSet { applyConfiguration() }
     }
 
-    /// Cap on the title font's Dynamic Type scaling; below 1 = no cap.
+    /// Cap on the Dynamic Type scaling of the title font and the SF Symbol;
+    /// below 1 = no cap.
     public var maxFontSizeMultiplier: CGFloat = 0 {
         didSet { if oldValue != maxFontSizeMultiplier { applyConfiguration() } }
     }
