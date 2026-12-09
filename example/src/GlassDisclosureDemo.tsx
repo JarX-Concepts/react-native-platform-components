@@ -14,7 +14,7 @@ import {
   isLiquidGlassSupported,
   type PlatformIcon,
 } from 'react-native-platform-components';
-import { PillButton, Row, Section, ui, useDemoColors } from './DemoUI';
+import { Divider, PillButton, Row, Section, ui, useDemoColors } from './DemoUI';
 
 const MORE_ICON: PlatformIcon = {
   ios: { type: 'sfSymbol', name: 'ellipsis' },
@@ -69,11 +69,17 @@ const ROWS = [
 // The header's text, the pill's included, grows to 1.5x at most
 const HEADER_TEXT_CAP = 1.5;
 
+// A navigation title that wraps at the accessibility text sizes (#212)
+const ACCOUNT_TITLE = 'Traditional IRA (*6789)';
+
 export function GlassDisclosureDemo(): React.ReactElement {
   const colors = useDemoColors();
   const [expanded, setExpanded] = useState(false);
   const [notifications, setNotifications] = useState(true);
   const [lastEvent, setLastEvent] = useState('—');
+  // The pill as a navigation title: an account's name, on one line
+  const [accountTitle, setAccountTitle] = useState(false);
+  const [oneLine, setOneLine] = useState(false);
   // The header buttons grow with the text size: the pill keeps clear of the
   // wider of the two
   const [buttonWidths, setButtonWidths] = useState({
@@ -110,7 +116,12 @@ export function GlassDisclosureDemo(): React.ReactElement {
                   style={[styles.avatar, { backgroundColor: message.color }]}
                 />
                 <View style={ui.fullFlex}>
-                  <Text style={[styles.from, { color: colors.text }]}>
+                  <Text
+                    testID={
+                      index === 0 ? 'disclosure-first-message' : undefined
+                    }
+                    style={[styles.from, { color: colors.text }]}
+                  >
                     {message.from}
                   </Text>
                   <Text style={[styles.text, { color: colors.text }]}>
@@ -154,10 +165,14 @@ export function GlassDisclosureDemo(): React.ReactElement {
             // Between the header buttons; the panel opens across the stage
             pillStyle={{ marginHorizontal: buttonWidth + 8 }}
             maxFontSizeMultiplier={HEADER_TEXT_CAP}
+            // In a navigation-bar slot: one line keeps the pill in the
+            // header row, and "middle" keeps the account number visible
+            pillNumberOfLines={oneLine ? 1 : undefined}
+            pillEllipsizeMode={oneLine ? 'middle' : undefined}
             expanded={expanded}
             onExpandedChange={setOpen}
-            title="concept-plans"
-            subtitle="5 members • 3 tabs"
+            title={accountTitle ? ACCOUNT_TITLE : 'concept-plans'}
+            subtitle={accountTitle ? undefined : '5 members • 3 tabs'}
             headerRight={
               <Button
                 testID="disclosure-more"
@@ -209,6 +224,26 @@ export function GlassDisclosureDemo(): React.ReactElement {
             </View>
           </GlassDisclosure>
         </View>
+      </Section>
+
+      <Section title="Navigation title">
+        <Row label="Account title">
+          <Switch
+            style={ui.alignEnd}
+            testID="disclosure-account-switch"
+            value={accountTitle}
+            onValueChange={setAccountTitle}
+          />
+        </Row>
+        <Divider />
+        <Row label="One-line pill">
+          <Switch
+            style={ui.alignEnd}
+            testID="disclosure-one-line-switch"
+            value={oneLine}
+            onValueChange={setOneLine}
+          />
+        </Row>
       </Section>
 
       <Section title="Events">

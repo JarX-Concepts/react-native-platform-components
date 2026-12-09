@@ -77,6 +77,27 @@ Render it last in a screen-sized parent. The backdrop behind the open panel cove
 | --- |
 | ![Four iOS shots and four Android shots: the closed pill between a menu button and a search button above a chat, the open panel over the dimmed chat, then the same two in dark mode](/img/components/glassdisclosure/header-light-dark.webp) |
 
+#### One line in a navigation bar
+
+The pill is an overlay, so a second title line makes it taller than the row it sits in, and it covers the content below. When the pill takes the place of a navigation title, in a header row with content right under it, keep its title on one line with `pillNumberOfLines={1}`, as a navigation title does. With `maxFontSizeMultiplier={1.5}`, a pill with a title and no subtitle then stays at its 44-point height at every text size; a subtitle adds its own line. `pillEllipsizeMode="middle"` keeps the end of the title visible, such as an account number:
+
+```tsx
+<GlassDisclosure
+  pillStyle={{ marginHorizontal: 52 }}
+  pillNumberOfLines={1}
+  pillEllipsizeMode="middle" // "Traditi…(*6789)" when it doesn't fit
+  maxFontSizeMultiplier={1.5}
+  title="Traditional IRA (*6789)"
+  ...
+/>
+```
+
+The full title stays in the pill's accessibility label and in the panel's header, which still wraps onto two lines. Keep the default two lines where the pill has room to grow, such as over a full-screen map or a photo.
+
+| At the largest text size, capped at 1.5x: two lines (left) cover the first message; one line (right) keeps the header row's height. iOS 26 (top) and Android (bottom) |
+| --- |
+| ![Four shots of a header with a menu button, the pill and a search button over a chat. On the left the pill's title "Traditional IRA (*6789)" wraps onto two lines and the pill reaches down over the first message; on the right it reads "Traditi…(*6789)" on one line, clear of the message](/img/components/glassdisclosure/one-line-ax5.webp) |
+
 ### Props
 
 | Prop                      | Type                         | Description                                                                                                  |
@@ -90,6 +111,8 @@ Render it last in a screen-sized parent. The backdrop behind the open panel cove
 | `style`                   | `ViewStyle`                  | The overlay the component fills. Default: all of its parent. Pad it to place the pill and the panel          |
 | `panelStyle`              | `ViewStyle`                  | Style of the open panel, such as `maxHeight` or `padding`                                                    |
 | `pillStyle`               | `ViewStyle`                  | Style of the closed pill, such as `maxWidth` or `marginHorizontal`. See [Placement](#placement)              |
+| `pillNumberOfLines`       | `number`                     | Most lines of the closed pill's title before it truncates. Default: `2`. `1` in a navigation bar: see [One line in a navigation bar](#one-line-in-a-navigation-bar) |
+| `pillEllipsizeMode`       | `'head' \| 'middle' \| 'tail'` | Where the closed pill's title truncates. Default: `'tail'`. On web it truncates at the tail: CSS has no middle truncation |
 | `maxFontSizeMultiplier`   | `number`                     | Largest scale of the titles and subtitles at large text sizes, as on `Text`                                  |
 | `backdropColor`           | `ColorValue`                 | Color of the layer behind the panel. Default: black at 20%                                                   |
 | `closeAccessibilityLabel` | `string`                     | Screen-reader label of the close button. Default: `'Close'`                                                  |
@@ -148,7 +171,7 @@ The component never closes itself: like a `Modal`, it stays open until `expanded
 
 ### Accessibility
 
-- The pill is a button with an expanded state (`accessibilityState.expanded`) and the title and subtitle as its label.
+- The pill is a button with an expanded state (`accessibilityState.expanded`) and the full title and subtitle as its label, however the title truncates.
 - When the panel opens, screen-reader focus moves to its header; when it closes, focus goes back to the pill.
 - While the panel is open the component is modal for VoiceOver (`accessibilityViewIsModal`), so VoiceOver ignores the views beside it. On Android, TalkBack can still reach the screen behind the backdrop: hide it with `importantForAccessibility="no-hide-descendants"` while the panel is open if that matters.
 - Reduce Motion replaces the morph with a crossfade, and drops the card's scale.
