@@ -20,10 +20,10 @@ A single choice from a short list, such as an account type or a delivery method,
 - **iOS**: there is no system radio button. The component draws the list idiom of Settings (a table cell's checkmark accessory): rows separated by hairlines, with a trailing `checkmark` in the tint color on the chosen row. Rows highlight while pressed like list cells.
 - **Web**: native `<input type="radio">`s sharing one name, in a `radiogroup`.
 
-| iOS 26                                                                                                                                    | Android                                                                                                                           |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| ![Delivery options with descriptions and a disabled option, Express chosen with a trailing checkmark, on iOS 26](/img/components/radiogroup/chosen-ios.webp) | ![Material 3 radio buttons with descriptions and a disabled option, Express checked, on Android](/img/components/radiogroup/chosen-android.webp) |
-| ![No option chosen, with the validation message under the group, in dark mode on iOS 26](/img/components/radiogroup/radiogroup-ios-dark.webp) | ![No option chosen, with the validation message under the group, in dark mode on Android](/img/components/radiogroup/radiogroup-android-dark.webp) |
+| iOS 26                                                                                                                                                       | Android                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Delivery options with descriptions and a disabled option, Express chosen with a trailing checkmark, on iOS 26](/img/components/radiogroup/chosen-ios.webp) | ![Material 3 radio buttons with descriptions and a disabled option, Express checked, on Android](/img/components/radiogroup/chosen-android.webp)   |
+| ![No option chosen, with the validation message under the group, in dark mode on iOS 26](/img/components/radiogroup/radiogroup-ios-dark.webp)                | ![No option chosen, with the validation message under the group, in dark mode on Android](/img/components/radiogroup/radiogroup-android-dark.webp) |
 
 ```tsx
 import { RadioGroup } from 'react-native-platform-components';
@@ -57,31 +57,32 @@ const [error, setError] = useState<string>();
 
 ### Props
 
-| Prop                    | Type                                                                                           | Description                                                                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `options`               | `RadioGroupOption[]`                                                                           | Options, top to bottom. See [RadioGroupOption](#radiogroupoption)                                                                 |
-| `value`                 | `string \| null`                                                                               | Value of the chosen option (controlled). `null` / unset: none chosen yet. See [Controlled value](#controlled-value)               |
-| `onValueChange`         | `(value: string, index: number) => void`                                                       | Called when the user picks an option                                                                                              |
-| `error`                 | `boolean \| string`                                                                            | Error state. A string is the validation message shown under the group. See [Validation message](#validation-message)              |
-| `disabled`              | `boolean`                                                                                      | Disables every option                                                                                                             |
-| `color`                 | `ColorValue`                                                                                   | Color of the chosen option's mark. Default: the theme's. See [Colors](#colors)                                                    |
-| `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user picks an option. See [Haptics](/guides/haptics). Default: none                                        |
-| `maxFontSizeMultiplier` | `number`                                                                                       | Largest scale the labels may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap      |
-| `accessibilityLabel`    | `string`                                                                                       | Screen-reader name of the group, such as "Delivery method". See [Accessibility](#accessibility)                                   |
-| `testID`                | `string`                                                                                       | Test identifier of the group, and the prefix of the options' default test IDs                                                     |
+| Prop                    | Type                                                                                           | Description                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `options`               | `RadioGroupOption[]`                                                                           | Options, top to bottom. See [RadioGroupOption](#radiogroupoption)                                                            |
+| `value`                 | `string \| null`                                                                               | Value of the chosen option (controlled). `null` / unset: none chosen yet. See [Controlled value](#controlled-value)          |
+| `onValueChange`         | `(value: string, index: number) => void`                                                       | Called when the user picks an option                                                                                         |
+| `error`                 | `boolean \| string`                                                                            | Error state. A string is the validation message shown under the group. See [Validation message](#validation-message)         |
+| `disabled`              | `boolean`                                                                                      | Disables every option                                                                                                        |
+| `color`                 | `ColorValue`                                                                                   | Color of the chosen option's mark. Default: the theme's. See [Colors](#colors)                                               |
+| `labelStyle`            | `LabelStyle`                                                                                   | The options' label font, as on [Button](/components/button). See [Label font](#label-font)                                   |
+| `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user picks an option. See [Haptics](/guides/haptics). Default: none                                   |
+| `maxFontSizeMultiplier` | `number`                                                                                       | Largest scale the labels may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap |
+| `accessibilityLabel`    | `string`                                                                                       | Screen-reader name of the group, such as "Delivery method". See [Accessibility](#accessibility)                              |
+| `testID`                | `string`                                                                                       | Test identifier of the group, and the prefix of the options' default test IDs                                                |
 
 ### RadioGroupOption
 
 The option shape follows [ChipGroup](/components/chip#chipgroupitem)'s items.
 
-| Property             | Type      | Description                                                                         |
-| -------------------- | --------- | ----------------------------------------------------------------------------------- |
-| `value`              | `string`  | Unique value returned in callbacks                                                  |
-| `label`              | `string`  | Option text. It wraps                                                               |
-| `description`        | `string`  | Secondary text under the label, such as "3–5 business days"                         |
-| `disabled`           | `boolean` | Disables this option                                                                |
-| `testID`             | `string`  | Test identifier of the option. Default: `` `${testID}-${value}` ``                  |
-| `accessibilityLabel` | `string`  | Screen-reader label. Defaults to `label`                                            |
+| Property             | Type      | Description                                                        |
+| -------------------- | --------- | ------------------------------------------------------------------ |
+| `value`              | `string`  | Unique value returned in callbacks                                 |
+| `label`              | `string`  | Option text. It wraps                                              |
+| `description`        | `string`  | Secondary text under the label, such as "3–5 business days"        |
+| `disabled`           | `boolean` | Disables this option                                               |
+| `testID`             | `string`  | Test identifier of the option. Default: `` `${testID}-${value}` `` |
+| `accessibilityLabel` | `string`  | Screen-reader label. Defaults to `label`                           |
 
 ### Controlled value
 
@@ -111,6 +112,23 @@ Leave `color` unset to follow the theme: the tint color on iOS, which follows th
 - **iOS**: the color of the chosen row's `checkmark`. In the error state it stays red.
 - **Android**: the checked state of the `MaterialRadioButton`s' `buttonTintList`. In the error state the radio buttons take `colorError` instead.
 - **Web**: the inputs' `accent-color`, except in the error state.
+
+### Label font
+
+`labelStyle` sets the font of the options' labels (`fontFamily`, `fontSize`, `fontWeight`, `fontStyle`), as on [Button](/components/button#styling). Each field falls back to the platform's: UIKit's body style (17pt) on iOS, the Material theme's text appearance on Android.
+
+```tsx
+<RadioGroup
+  options={sortOrders}
+  value={sort}
+  onValueChange={setSort}
+  labelStyle={{ fontSize: 15, fontWeight: '600' }}
+/>
+```
+
+- The font scales with Dynamic Type and the font scale from the size you give, capped by `maxFontSizeMultiplier`.
+- Only the labels change: the descriptions, the validation message, the iOS checkmark and Material's radio buttons keep their platform style, and each row keeps its 44pt (iOS) / 48dp (Android) minimum height. On Android a description keeps the theme's typeface under a label with its own.
+- **Web**: the font goes on each label's `<span>`.
 
 ### Accessibility
 
