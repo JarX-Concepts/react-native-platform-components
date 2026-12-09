@@ -4,6 +4,7 @@ import {
   detoxSeesUnderGlass,
   expectDisabled,
   expectPopoverElement,
+  iosMajorVersion,
   shardIt,
   tapPopoverElement,
   waitForPopoverElement,
@@ -3761,6 +3762,205 @@ describe('Platform Components Example', () => {
       52,
       'Switch row height back at the default size'
     );
+  });
+
+  // Rows declared with FormSection.Row from the app's own components: an
+  // address component (one child of the section, four field rows and a
+  // suggestions row that comes and goes) and a section component shown on a
+  // condition. On iOS they get the row look and the separators between rows
+  // in order, none under the last; the fields' error messages are listed
+  // under the card in row order and the rows keep their height. Android
+  // keeps the messages in the rows.
+  it('should test Form Section nested rows and footer messages', async () => {
+    await selectDemo('Form Section');
+    await scrollToId('form-ship-check');
+    if (isAndroid()) {
+      await element(by.id('form-ship-check')).tap();
+      await expect(element(by.id('form-ship-street-error'))).toExist();
+      await expect(element(by.id('form-ship-message-0'))).not.toExist();
+      // The messages in the rows have moved the buttons down
+      await scrollToId('form-ship-reset');
+      await element(by.id('form-ship-reset')).tap();
+      await expect(element(by.id('form-ship-street-error'))).not.toExist();
+      return;
+    }
+    const rowHeight = iosMajorVersion() >= 26 ? 52 : 44;
+    const contentSize = (size: string) =>
+      execSync(`xcrun simctl ui ${device.id} content_size ${size}`);
+    const near = (a: number, b: number, what: string, tolerance = 1) => {
+      if (Math.abs(a - b) > tolerance) {
+        throw new Error(`${what}: ${a}, expected ${b}`);
+      }
+    };
+    const row = (index: number) => frameOf(by.id(`form-ship-row-${index}`));
+    const inside = async (id: string, index: number) => {
+      const outer = await row(index);
+      const inner = await frameOf(by.id(id));
+      const middle = inner.y + inner.height / 2;
+      if (middle < outer.y || middle > outer.y + outer.height) {
+        throw new Error(
+          `${id} ${JSON.stringify(inner)} is not in row ${index} ${JSON.stringify(outer)}`
+        );
+      }
+    };
+    // The rows stacked down the card with no gaps, in order; a separator at
+    // the bottom of each but the last, all at one inset
+    const expectRows = async (count: number, height?: number) => {
+      const card = await frameOf(by.id('form-ship-card'));
+      let y = card.y;
+      let inset: number | undefined;
+      for (let index = 0; index < count; index++) {
+        const frame = await row(index);
+        near(frame.y, y, `Row ${index} top`);
+        if (height != null) near(frame.height, height, `Row ${index} height`);
+        y = frame.y + frame.height;
+        if (index === count - 1) break;
+        const line = await frameOf(by.id(`form-ship-separator-${index}`));
+        near(line.y + line.height, y, `Separator ${index} end`);
+        inset ??= line.x - card.x;
+        near(line.x - card.x, inset, `Separator ${index} inset`);
+      }
+      near(card.y + card.height, y, 'Card bottom');
+      await expect(
+        element(by.id(`form-ship-separator-${count - 1}`))
+      ).not.toExist();
+      await expect(element(by.id(`form-ship-row-${count}`))).not.toExist();
+      return inset ?? 0;
+    };
+    // The footer lines, top to bottom, in row order, then the footer
+    const expectMessages = async (texts: string[]) => {
+      let y = (await frameOf(by.id('form-ship-card'))).y;
+      for (const [index, text] of texts.entries()) {
+        const id = `form-ship-message-${index}`;
+        const attributes = (await element(
+          by.id(id)
+        ).getAttributes()) as Detox.IosElementAttributes;
+        if (attributes.label !== text) {
+          throw new Error(`${id}: "${attributes.label}", expected "${text}"`);
+        }
+        if (attributes.frame.y < y) throw new Error(`${id} is out of order`);
+        y = attributes.frame.y;
+      }
+      await expect(
+        element(by.id(`form-ship-message-${texts.length}`))
+      ).not.toExist();
+      if (texts.length > 0) {
+        const footer = await frameOf(by.id('form-ship-footer'));
+        if (footer.y < y) throw new Error('The footer is above the messages');
+      }
+    };
+
+    // Switch, Street, City, State and ZIP: five rows of the native height
+    const inset = await expectRows(5, rowHeight);
+    await inside('form-ship-street', 1);
+    await inside('form-ship-zip', 4);
+    const card = await frameOf(by.id('form-ship-card'));
+    const label = await frameOf(by.text('Street'));
+    near(label.x - card.x, inset, 'Label inset');
+
+    // The suggestions row comes in under the street and goes again
+    await typeInto('form-ship-street', '1 Inf');
+    await waitFor(element(by.id('form-ship-suggestion')))
+      .toExist()
+      .withTimeout(4000);
+    await expectRows(6);
+    await inside('form-ship-suggestion', 2);
+    await inside('form-ship-city', 3);
+    // Off the keyboard, which can cover the row
+    await pressReturn('form-ship-street');
+    await scrollToId('form-ship-suggestion');
+    await device.takeScreenshot('form-section-nested-rows');
+    await element(by.id('form-ship-suggestion')).tap();
+    await expect(element(by.id('form-ship-suggestion'))).not.toExist();
+    await expectRows(5, rowHeight);
+    await pause(300);
+    const city = (await element(
+      by.id('form-ship-city')
+    ).getAttributes()) as Detox.IosElementAttributes;
+    if (city.text !== 'Cupertino') {
+      throw new Error(`City "${city.text}" after the suggestion`);
+    }
+    await scrollToId('form-ship-check');
+
+    // Messages under the card, in row order; the rows keep their height
+    await element(by.id('form-ship-reset')).tap();
+    await element(by.id('form-ship-check')).tap();
+    await expectMessages([
+      'Enter a street address.',
+      'Enter a city.',
+      'Enter a two-letter state code.',
+      'Enter a five-digit ZIP code.',
+    ]);
+    await expectRows(5, rowHeight);
+    // The field's own error testID is the message's text
+    await expectText('form-ship-street-error', 'Enter a street address.');
+
+    // The business rows: the custom field's message goes after the ZIP's
+    await element(by.id('form-ship-business')).tap();
+    await expect(element(by.id('form-ship-tax-id'))).toExist();
+    await expectRows(7, rowHeight);
+    await inside('form-ship-tax-id', 6);
+    await expectMessages([
+      'Enter a street address.',
+      'Enter a city.',
+      'Enter a two-letter state code.',
+      'Enter a five-digit ZIP code.',
+      'Enter the tax ID as 12-3456789.',
+    ]);
+    await expectText(
+      'form-ship-tax-id-error',
+      'Enter the tax ID as 12-3456789.'
+    );
+    await scrollToId('form-ship-check');
+    await device.takeScreenshot('form-section-footer-messages');
+
+    // A message goes when its field is fixed
+    await typeInto('form-ship-zip', '95014');
+    await pressReturn('form-ship-zip');
+    await expectMessages([
+      'Enter a street address.',
+      'Enter a city.',
+      'Enter a two-letter state code.',
+      'Enter the tax ID as 12-3456789.',
+    ]);
+
+    // The largest text size: the rows grow, still in order with their
+    // separators, and the messages wrap under the card
+    await scrollToId('form-ship-check');
+    try {
+      contentSize('accessibility-extra-extra-extra-large');
+      await pause(1500);
+      await expectRows(7);
+      if ((await row(1)).height < rowHeight * 1.5) {
+        throw new Error('The street row did not grow at AX5');
+      }
+      await expectMessages([
+        'Enter a street address.',
+        'Enter a city.',
+        'Enter a two-letter state code.',
+        'Enter the tax ID as 12-3456789.',
+      ]);
+      await scrollToId('form-ship-message-3');
+      await device.takeScreenshot('form-section-footer-messages-ax5');
+    } finally {
+      contentSize('large');
+    }
+    await pause(1500);
+    await expectRows(7, rowHeight);
+
+    // The rows of the conditional section go with their separators, and
+    // their messages with them
+    await element(by.id('form-ship-business')).tap();
+    await expect(element(by.id('form-ship-tax-id'))).not.toExist();
+    await expectRows(5, rowHeight);
+    await expectMessages([
+      'Enter a street address.',
+      'Enter a city.',
+      'Enter a two-letter state code.',
+    ]);
+    await element(by.id('form-ship-reset')).tap();
+    await expectMessages([]);
+    await expectRows(5, rowHeight);
   });
 
   it('should test Theme functionality', async () => {
