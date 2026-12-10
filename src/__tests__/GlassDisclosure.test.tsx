@@ -310,6 +310,53 @@ describe('GlassDisclosure', () => {
     expect(caps(tree)).toEqual([1.5, 1.5]);
   });
 
+  it("limits the closed pill's title lines, not the panel's", () => {
+    const title = 'Traditional IRA (*6789)';
+    // numberOfLines and ellipsizeMode of the Text that shows the title
+    const titleLines = (tree: renderer.ReactTestRenderer) =>
+      tree.root
+        .findAllByType(Text)
+        .filter((node) => node.props.children === title)
+        .map((node) => [node.props.numberOfLines, node.props.ellipsizeMode]);
+
+    for (const glassSupported of [true, false]) {
+      // Default: two lines, truncated at the tail
+      const tree = render({
+        title,
+        subtitle: undefined,
+        glass: glassSupported,
+      });
+      expect(titleLines(tree)).toEqual([[2, 'tail']]);
+
+      const oneLine = {
+        title,
+        subtitle: undefined,
+        glass: glassSupported,
+        pillNumberOfLines: 1,
+        pillEllipsizeMode: 'middle' as const,
+      };
+      const pill = render(oneLine);
+      expect(titleLines(pill)).toEqual([[1, 'middle']]);
+      // The label keeps the full title
+      expect(
+        byTestID(pill, 'disclosure-pill')[0]!.props.accessibilityLabel
+      ).toBe(title);
+
+      // The panel's title keeps two lines. The card opens over the pill,
+      // which stays laid out under it
+      rerender(pill, { ...oneLine, expanded: true });
+      settle();
+      expect(titleLines(pill)).toEqual(
+        glassSupported
+          ? [[2, undefined]]
+          : [
+              [1, 'middle'],
+              [2, undefined],
+            ]
+      );
+    }
+  });
+
   it('applies pillStyle to the closed pill only', () => {
     const pillStyle = { maxWidth: 200 };
     // The host views styled with pillStyle, as the parts they hold

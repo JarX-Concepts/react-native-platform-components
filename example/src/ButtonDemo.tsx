@@ -435,6 +435,23 @@ export function ButtonDemo(): React.JSX.Element {
             {...common}
           />
         </View>
+        <Divider />
+        {/* A bar button in a fixed 44pt frame: maxFontSizeMultiplier keeps
+            its symbol inside the circle at the largest text sizes, and a
+            long press there shows the Large Content Viewer */}
+        <Row label="Bar button">
+          <Button
+            testID="button-bar-alerts"
+            icon={ALERT_ICON}
+            variant="glass"
+            shape="round"
+            size="medium"
+            maxFontSizeMultiplier={1.5}
+            accessibilityLabel="Alerts"
+            onPress={() => setLastPressed('alerts (bar)')}
+            style={styles.barButton}
+          />
+        </Row>
       </Section>
 
       {/* The selection groups keep the small size: three labels at the large
@@ -926,6 +943,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   stretch: { alignSelf: 'stretch' },
+  barButton: { width: 44, height: 44 },
   backdrop: {
     backgroundColor: '#3B6E8F',
     paddingVertical: 12,

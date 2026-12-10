@@ -187,9 +187,24 @@ enum PCButtonSupport {
         var titleFont = font.map { font in
             traits.map { scaledFont(font, maxFontSizeMultiplier: maxFontSizeMultiplier, traits: $0) } ?? font
         }
-        if titleFont == nil, maxFontSizeMultiplier >= 1, !label.isEmpty, let traits,
-           let systemFont = defaultTitleFont(for: config) {
-            titleFont = cappedFont(systemFont, maxFontSizeMultiplier: maxFontSizeMultiplier, traits: traits)
+        if maxFontSizeMultiplier >= 1, let traits,
+           (titleFont == nil && !label.isEmpty) || image?.isSymbolImage == true {
+            // UIKit sizes the title and an SF Symbol with the same text
+            // style, the button size's; a probe with a title reads it
+            var probe = config
+            if probe.title == nil { probe.title = "A" }
+            if let systemFont = defaultTitleFont(for: probe) {
+                if titleFont == nil, !label.isEmpty {
+                    titleFont = cappedFont(systemFont, maxFontSizeMultiplier: maxFontSizeMultiplier, traits: traits)
+                }
+                if image?.isSymbolImage == true {
+                    config.preferredSymbolConfigurationForImage = cappedSymbolConfiguration(
+                        textStyleOf: systemFont,
+                        maxFontSizeMultiplier: maxFontSizeMultiplier,
+                        traits: traits
+                    )
+                }
+            }
         }
         if let titleFont {
             config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
@@ -246,6 +261,33 @@ enum PCButtonSupport {
         let fontTraits = font.fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any]
         let weight = (fontTraits?[.weight] as? CGFloat).map { UIFont.Weight($0) } ?? .regular
         return UIFont.systemFont(ofSize: cap, weight: weight)
+    }
+
+    /// The SF Symbol size UIKit gives a configuration's image (the text
+    /// style of `font`, the configuration's title font, at the large symbol
+    /// scale), capped at `maxFontSizeMultiplier` times its size at the
+    /// default content size category. It is always an explicit point size
+    /// for `traits`, so the symbol follows a runtime text size change even
+    /// in a button whose frame stays the same (UIKit's own text style
+    /// sizing doesn't there). nil when the font has no text style, which
+    /// keeps UIKit's sizing.
+    static func cappedSymbolConfiguration(
+        textStyleOf font: UIFont,
+        maxFontSizeMultiplier: CGFloat,
+        traits: UITraitCollection
+    ) -> UIImage.SymbolConfiguration? {
+        guard maxFontSizeMultiplier >= 1,
+              let style = font.fontDescriptor.object(forKey: .textStyle) as? String
+        else { return nil }
+        let textStyle = UIFont.TextStyle(rawValue: style)
+        let defaultTraits = UITraitCollection(preferredContentSizeCategory: .large)
+        let base = UIFont.preferredFont(forTextStyle: textStyle, compatibleWith: defaultTraits).pointSize
+        // Bold Text and the like come with the current font's weight
+        let current = UIFont.preferredFont(forTextStyle: textStyle, compatibleWith: traits)
+        let fontTraits = current.fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any]
+        let weight = (fontTraits?[.weight] as? CGFloat).map { UIFont.Weight($0) } ?? .regular
+        let pointSize = min(current.pointSize, base * maxFontSizeMultiplier)
+        return UIImage.SymbolConfiguration(font: .systemFont(ofSize: pointSize, weight: weight), scale: .large)
     }
 
     /// Resolves the icon's image. SF Symbols resolve synchronously; images

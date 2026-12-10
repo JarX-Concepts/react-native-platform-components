@@ -84,14 +84,18 @@ public final class PCButtonView: UIView {
         didSet { applyConfiguration() }
     }
 
-    /// Cap on the title font's Dynamic Type scaling; below 1 = no cap.
+    /// Cap on the Dynamic Type scaling of the title font and the SF Symbol;
+    /// below 1 = no cap.
     public var maxFontSizeMultiplier: CGFloat = 0 {
         didSet { if oldValue != maxFontSizeMultiplier { applyConfiguration() } }
     }
 
     /// Screen-reader label; empty uses the label
     public var spokenLabel: String = "" {
-        didSet { updateAccessibilityLabel() }
+        didSet {
+            updateAccessibilityLabel()
+            updateLargeContent()
+        }
     }
 
     /// The `testID`, on the inner button: it carries the label and takes the
@@ -199,6 +203,10 @@ public final class PCButtonView: UIView {
 
         button.addTarget(self, action: #selector(pressed), for: .touchUpInside)
         button.addTarget(self, action: #selector(touchedDown), for: .touchDown)
+        // An icon button shows the Large Content Viewer at the accessibility
+        // text sizes, as UIKit's bar buttons do (see updateLargeContent)
+        button.scalesLargeContentImage = true
+        addInteraction(UILargeContentViewerInteraction())
         // Rebuild the configuration when isEnabled flips (custom disabled
         // colors) or a toggle's isSelected does (see toggleVariant)
         button.configurationUpdateHandler = { [weak self] button in
@@ -344,12 +352,23 @@ public final class PCButtonView: UIView {
 
     private func applyConfiguration() {
         button.configuration = makeConfiguration()
+        updateLargeContent()
         invalidateIntrinsicContentSize()
         // A repeating effect starts over on the new image (and stops while
         // loading, which drops the image).
         if !symbolEffect.isEmpty && symbolEffectTrigger.isEmpty {
             restartSymbolEffect()
         }
+    }
+
+    /// An icon button (an icon and no label) shows its icon, enlarged, and
+    /// its accessibility label in the Large Content Viewer on a long press.
+    /// UIKit shows the viewer only at the accessibility text sizes.
+    private func updateLargeContent() {
+        let iconOnly = label.isEmpty && iconImage != nil
+        button.showsLargeContentViewer = iconOnly
+        button.largeContentImage = iconOnly ? iconImage : nil
+        button.largeContentTitle = iconOnly && !spokenLabel.isEmpty ? spokenLabel : nil
     }
 
     private var imagePlacement: NSDirectionalRectEdge {

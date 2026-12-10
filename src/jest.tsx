@@ -1546,6 +1546,10 @@ export function GlassDisclosure(
     children,
     style,
     panelStyle,
+    pillStyle,
+    pillNumberOfLines,
+    pillEllipsizeMode,
+    maxFontSizeMultiplier,
     backdropColor,
     closeAccessibilityLabel,
     ios,
@@ -1577,7 +1581,12 @@ export function GlassDisclosure(
           accessibilityState={{ expanded: false }}
           onPress={() => onExpandedChange(true)}
         >
-          <Text>{title}</Text>
+          <Text
+            numberOfLines={pillNumberOfLines ?? 2}
+            ellipsizeMode={pillEllipsizeMode ?? 'tail'}
+          >
+            {title}
+          </Text>
           {subtitle ? <Text>{subtitle}</Text> : null}
         </Pressable>
       )}
