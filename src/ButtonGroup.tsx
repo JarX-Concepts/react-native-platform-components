@@ -108,6 +108,16 @@ export interface ButtonGroupProps extends ViewProps {
   labelStyle?: LabelStyle;
 
   /**
+   * Largest scale the labels' font can reach with the system text size
+   * (Dynamic Type / font scale), as on `Text` and `Button`: `undefined` or
+   * `0` means no cap; values of 1 or more cap it. It applies to every
+   * button in the group. On iOS it caps SF Symbol icons too (and the
+   * overflow "…" button's), so a toolbar of icon buttons keeps its symbols
+   * in proportion at the accessibility text sizes.
+   */
+  maxFontSizeMultiplier?: number;
+
+  /**
    * What happens to buttons that don't fit the group's width. Default:
    * `'none'`. See {@link ButtonGroupOverflow}. A pick from the overflow menu
    * counts as a press of its button (`onPress`, and the selection).
@@ -173,6 +183,7 @@ export function ButtonGroup(props: ButtonGroupProps): React.ReactElement {
     color,
     tintColor,
     labelStyle,
+    maxFontSizeMultiplier,
     overflow,
     haptics,
     onPress,
@@ -248,6 +259,7 @@ export function ButtonGroup(props: ButtonGroupProps): React.ReactElement {
       androidRippleColor={android?.rippleColor}
       androidStrokeColor={android?.strokeColor}
       labelStyle={nativeLabelStyle}
+      maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       overflow={overflow ?? android?.overflow ?? 'none'}
       haptics={haptics ?? ''}
       onButtonPress={onPress ? handlePress : undefined}

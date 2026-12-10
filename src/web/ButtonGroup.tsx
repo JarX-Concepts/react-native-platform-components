@@ -54,6 +54,8 @@ export function ButtonGroup(props: ButtonGroupProps): React.ReactElement {
     color,
     tintColor,
     labelStyle,
+    // Browsers scale text with page zoom, which has no cap
+    maxFontSizeMultiplier: _maxFontSizeMultiplier,
     overflow,
     onPress,
     onSelectionChange,

@@ -58,6 +58,7 @@ import { ButtonGroup } from 'react-native-platform-components';
 | `color`             | `ColorValue`                                             | Container (background) color of the buttons                                                                  |
 | `tintColor`         | `ColorValue`                                             | Label and icon color of the buttons                                                                          |
 | `labelStyle`        | `{ fontFamily?, fontSize?, fontWeight?, fontStyle? }`    | Label font                                                                                                   |
+| `maxFontSizeMultiplier` | `number`                                             | Cap on every button's text-size scaling, as on `Text`, and on iOS on their SF Symbols'. `0` / unset = no cap. See [Text size](#text-size) |
 | `overflow`          | `'none' \| 'menu' \| 'wrap'`                             | What happens to buttons that don't fit. See [Overflow](#overflow). Default: `'none'`                         |
 | `haptics`           | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played on every press (an overflow-menu pick included), in every selection mode. See [Haptics](/guides/haptics). Default: none |
 | `onPress`           | `(value: string, index: number) => void`                 | Called when a button is pressed (or picked from the overflow menu), in every selection mode                 |
@@ -158,6 +159,27 @@ The group reports the width of all its buttons, so it takes the space its contai
 
 `color`, `tintColor`, `labelStyle` and the Android colors apply to every button; see [Button styling](/components/button#styling). Without them the buttons take their colors from the theme, including the brand color set with [`useNativeTheme`](/guides/theming) on Android.
 
+### Text size
+
+The labels grow with the system text size (Dynamic Type on iOS, font scale on Android), and on iOS so do SF Symbol icons, which UIKit sizes with the button size's text style. `maxFontSizeMultiplier` caps that growth for every button in the group, with the same meaning as on [Button](/components/button#styling) and `Text`: `1.5` lets a label or symbol reach one and a half times its default size and no more; unset or `0` means no cap. On iOS it caps the overflow "…" button's symbol too. Android sizes button icons in dp, so there it caps the labels only. On the web it does nothing: browsers scale text with page zoom, which has no cap.
+
+Set it on a toolbar of icon buttons whose layout can't grow much, so the symbols stay in proportion at the accessibility text sizes:
+
+```tsx
+<ButtonGroup
+  buttons={[
+    { value: 'share', icon: { ios: 'square.and.arrow.up', android: 'share' }, accessibilityLabel: 'Share' },
+    { value: 'favorite', icon: { ios: 'star', android: 'star' }, accessibilityLabel: 'Favorite' },
+    { value: 'alerts', icon: { ios: 'bell', android: 'notifications' }, accessibilityLabel: 'Alerts' },
+  ]}
+  size="medium"
+  maxFontSizeMultiplier={1.5}
+  onPress={(value) => run(value)}
+/>
+```
+
+On iOS an icon-only button (an icon and no label) shows the **Large Content Viewer** on a long press at the accessibility text sizes, as UIKit's bar buttons and an icon-only [Button](/components/button#icons) do: the icon, enlarged, with its `accessibilityLabel` under it. A long press can slide along the row from one icon button to the next. The "…" overflow button shows it too.
+
 ## SplitButton
 
 A main action with an attached menu, like "Send ▾": the main button calls `onPress`, and the trailing button opens a menu with the same items as [ContextMenu](/components/contextmenu).
@@ -208,6 +230,7 @@ It is a separate component rather than a ButtonGroup option because a split butt
 | `color`                  | `ColorValue`                                             | Container (background) color                                                                 |
 | `tintColor`              | `ColorValue`                                             | Label and icon color                                                                         |
 | `labelStyle`             | `{ fontFamily?, fontSize?, fontWeight?, fontStyle? }`    | Label font                                                                                   |
+| `maxFontSizeMultiplier`  | `number`                                                 | Cap on the label's text-size scaling, as on `Text`, and on iOS on the main button's SF Symbol and the chevron. `0` / unset = no cap. See [Text size](#text-size) |
 | `haptics`                | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the main button is pressed or a menu item is picked; an item's own `haptics` wins. See [Haptics](/guides/haptics). Default: none |
 | `onPress`                | `() => void`                                             | Called when the main button is pressed                                                       |
 | `onMenuSelect`           | `(id: string, title: string) => void`                    | Called when a menu item is picked                                                            |
@@ -215,5 +238,7 @@ It is a separate component rather than a ButtonGroup option because a split butt
 | `onMenuClose`            | `() => void`                                             | Called when the menu closes                                                                  |
 | `android`                | `{ rippleColor?, strokeColor?, material? }`              | As on [Button](/components/button#android-props-android)                                     |
 | `testID`                 | `string`                                                 | Test ID of the main button; the trailing button gets `${testID}-menu`. Each has its own label and takes its own touches |
+
+`maxFontSizeMultiplier` caps the main button's label and, on iOS, its SF Symbol and the chevron, as on ButtonGroup (see [Text size](#text-size)). On iOS the chevron shows the Large Content Viewer at the accessibility text sizes, titled with `menuAccessibilityLabel`; so does the main button when it is icon-only.
 
 SplitButton has no `shape` prop: Material's split button is always round on the outside, and on iOS the buttons keep UIKit's corner style. On the web only the main button renders.

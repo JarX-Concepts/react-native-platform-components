@@ -4,6 +4,8 @@ import {
   detoxSeesUnderGlass,
   expectDisabled,
   expectPopoverElement,
+  resetContentSize,
+  setContentSize,
   shardIt,
   tapPopoverElement,
   waitForPopoverElement,
@@ -772,6 +774,10 @@ describe('Platform Components Example', () => {
       await appReady();
     }
   });
+
+  // A flow that set the text size and then failed or timed out leaves it
+  // set (see setContentSize)
+  afterEach(resetContentSize);
 
   // The first flow runs on a simulator that is still cold, and CI's iOS
   // runner has taken 96 to 133 s for it, while its steps take about 27 s
@@ -2590,6 +2596,93 @@ describe('Platform Components Example', () => {
       throw new Error(
         `Back at the default size ${JSON.stringify(after)}, was ${JSON.stringify(before)}`
       );
+    }
+  });
+
+  // iOS: maxFontSizeMultiplier on ButtonGroup and SplitButton caps their SF
+  // Symbols (the split button's chevron included) and titles, as on Button.
+  // At the largest text size, set at runtime, each grows but stays within
+  // 1.5 times its default size; without the cap the same buttons grow past
+  // it. A symbol is read from the image view inside the native button that
+  // carries the testID, a title from its label.
+  it('should test Button Group and Split Button text size cap', async () => {
+    if (isAndroid()) {
+      return;
+    }
+    await selectDemo('Button');
+    await scrollToId('text-cap-switch');
+    type Frame = { x: number; y: number; width: number; height: number };
+    const largest = async (type: string, testID: string) => {
+      const attributes = (await element(
+        by.type(type).withAncestor(by.id(testID))
+      ).getAttributes()) as { frame: Frame } | { elements: { frame: Frame }[] };
+      // A button may draw image views of its own (the glass, the
+      // background); the symbol's is the largest
+      const frames =
+        'elements' in attributes
+          ? attributes.elements.map((e) => e.frame)
+          : [attributes.frame];
+      return frames.reduce((a, b) =>
+        b.width * b.height > a.width * a.height ? b : a
+      ).height;
+    };
+    // Only heights are compared, so the page may move as the text grows
+    const measure = async () => ({
+      toolbar: await largest('UIImageView', 'button-group-toolbar-share'),
+      send: await largest('UIImageView', 'split-button-capped'),
+      chevron: await largest('UIImageView', 'split-button-capped-menu'),
+      title: await largest('UILabel', 'split-button-capped'),
+    });
+    type Sizes = Awaited<ReturnType<typeof measure>>;
+    const ratios = (large: Sizes, base: Sizes) =>
+      (Object.keys(base) as (keyof Sizes)[]).map((key) => [
+        key,
+        large[key] / base[key],
+      ]) as [keyof Sizes, number][];
+
+    const before = await measure();
+    setContentSize('accessibility-extra-extra-extra-large');
+    await pause(1500);
+    const capped = await measure();
+    // Each grows with the text, up to 1.5 times its default size (a
+    // label's line height rounds up, hence the point of slack)
+    for (const [key, ratio] of ratios(capped, before)) {
+      if (ratio <= 1.05 || capped[key] > before[key] * 1.5 + 1) {
+        throw new Error(
+          `${key} is not capped at the largest text size: ${JSON.stringify(capped)}, ` +
+            `default ${JSON.stringify(before)}`
+        );
+      }
+    }
+
+    resetContentSize();
+    await pause(1500);
+    const after = await measure();
+    if (JSON.stringify(after) !== JSON.stringify(before)) {
+      throw new Error(
+        `Back at the default size ${JSON.stringify(after)}, was ${JSON.stringify(before)}`
+      );
+    }
+
+    // Without the cap the same buttons grow past it. The switch is flipped
+    // at the default size: at the largest one the page can't scroll it into
+    // view
+    await scrollToId('text-cap-switch');
+    await element(by.id('text-cap-switch')).tap();
+    await pause(1000);
+    setContentSize('accessibility-extra-extra-extra-large');
+    await pause(1500);
+    const uncapped = await measure();
+    resetContentSize();
+    await pause(1500);
+    await element(by.id('text-cap-switch')).tap();
+    for (const [key, ratio] of ratios(uncapped, before)) {
+      if (ratio <= 1.6) {
+        throw new Error(
+          `${key} without the cap: ${JSON.stringify(uncapped)}, ` +
+            `default ${JSON.stringify(before)}`
+        );
+      }
     }
   });
 

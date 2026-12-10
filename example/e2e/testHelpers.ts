@@ -45,6 +45,27 @@ export const shardIt = (test: jest.It): jest.It => {
 export const pause = async (ms = 500) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
+let contentSizeChanged = false;
+
+/**
+ * iOS: sets the simulator's text size (a UIContentSizeCategory name such as
+ * `accessibility-extra-extra-extra-large`). The test file's afterEach calls
+ * resetContentSize, so the size goes back to the default after a flow that
+ * failed or timed out too. A `finally` in the flow isn't enough: when Jest
+ * times a flow out, the flow is still waiting on Detox, and its `finally`
+ * runs late or never. The size left behind then breaks the flows after it
+ * (the demo menu clips at the accessibility sizes).
+ */
+export const setContentSize = (size: string) => {
+  execFileSync('xcrun', ['simctl', 'ui', device.id, 'content_size', size]);
+  contentSizeChanged = size !== 'large';
+};
+
+/** iOS: back to the default text size, if setContentSize changed it. */
+export const resetContentSize = () => {
+  if (contentSizeChanged) setContentSize('large');
+};
+
 let iosMajor: number | undefined;
 
 /** The iOS major version of the simulator under test; 0 on Android. */

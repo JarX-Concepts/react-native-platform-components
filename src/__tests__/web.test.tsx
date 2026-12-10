@@ -240,6 +240,20 @@ describe('ButtonGroup (web)', () => {
       tree.root.findAllByType('button').map((b) => b.props['data-testid'])
     ).toEqual(['g-a', 'own']);
   });
+
+  it('keeps maxFontSizeMultiplier off the DOM (page zoom has no cap)', () => {
+    const tree = render(
+      <ButtonGroup
+        testID="g"
+        maxFontSizeMultiplier={1.5}
+        buttons={[{ value: 'a', label: 'A' }]}
+      />
+    );
+    const group = tree.root.find(
+      (node) => node.props.testID === 'g' && typeof node.type === 'string'
+    );
+    expect(group.props.maxFontSizeMultiplier).toBeUndefined();
+  });
 });
 
 describe('Switch (web)', () => {

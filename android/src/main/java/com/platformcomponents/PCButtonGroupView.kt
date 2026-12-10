@@ -84,6 +84,7 @@ class PCButtonGroupView(context: Context) :
   var labelFontSize: Float = 0f
   var labelFontWeight: String = ""
   var labelFontStyle: String = ""
+  var maxFontSizeMultiplier: Float = 0f // < 1 = no cap; labels only, icons are dp
 
   /** The `haptics` prop: the manager plays it on a press (an overflow pick included), the split menu on a pick. */
   var haptics: String = ""
@@ -249,6 +250,12 @@ class PCButtonGroupView(context: Context) :
     rebuildUI()
   }
 
+  fun applyMaxFontSizeMultiplier(value: Float) {
+    if (maxFontSizeMultiplier == value) return
+    maxFontSizeMultiplier = value
+    rebuildUI()
+  }
+
   // The buttons have generated view ids, which React Native's touch handling would
   // take for React tags and dispatch JS touch events to unrelated views. Claim the
   // touch for this view instead; the buttons still receive it natively.
@@ -350,6 +357,7 @@ class PCButtonGroupView(context: Context) :
 
       PCButtonSupport.applyIcon(button, item.icon, { generation == rebuildGeneration }) { requestLayout() }
       PCButtonSupport.applyFont(button, labelFontFamily, labelFontSize, labelFontWeight, labelFontStyle)
+      PCButtonSupport.applyMaxFontSizeMultiplier(button, maxFontSizeMultiplier)
       PCButtonSupport.applyColors(button, containerColor, foregroundColor, rippleColor, strokeColor, item.icon.tinted)
 
       buttonIdToIndex[button.id] = index
@@ -414,6 +422,9 @@ class PCButtonGroupView(context: Context) :
       PCTestID.apply(this, menuTestID)
       isEnabled = interactivity == "enabled"
     }
+    // The chevron button has no text, but its (empty) line sets its height:
+    // capped like the leading button's label, the two stay the same height
+    PCButtonSupport.applyMaxFontSizeMultiplier(menuButton, maxFontSizeMultiplier)
     leading.setPaddingRelative(dp(metrics.leadingStart), leading.paddingTop, dp(metrics.leadingEnd), leading.paddingBottom)
     leading.minWidth = dp(SPLIT_MIN_WIDTH_DP)
     leading.minimumWidth = dp(SPLIT_MIN_WIDTH_DP)

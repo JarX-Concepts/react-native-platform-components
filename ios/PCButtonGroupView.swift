@@ -83,6 +83,12 @@ public final class PCButtonGroupView: UIView {
         didSet { applyConfigurations() }
     }
 
+    /// Cap on the Dynamic Type scaling of the titles and the SF Symbols (the
+    /// split chevron and the overflow "…" included); below 1 = no cap.
+    public var maxFontSizeMultiplier: CGFloat = 0 {
+        didSet { if oldValue != maxFontSizeMultiplier { applyConfigurations() } }
+    }
+
     /// "none" | "menu" | "wrap" (Android only; the same as "none" here)
     public var overflow: String = "none" {
         didSet {
@@ -108,7 +114,10 @@ public final class PCButtonGroupView: UIView {
 
     /// What VoiceOver announces for the split button's chevron.
     public var menuAccessibilityLabel: String = "" {
-        didSet { chevronButton?.accessibilityLabel = menuAccessibilityLabel.isEmpty ? nil : menuAccessibilityLabel }
+        didSet {
+            chevronButton?.accessibilityLabel = menuAccessibilityLabel.isEmpty ? nil : menuAccessibilityLabel
+            chevronButton?.largeContentTitle = menuAccessibilityLabel.isEmpty ? nil : menuAccessibilityLabel
+        }
     }
 
     /// The split button chevron's accessibilityIdentifier
@@ -173,6 +182,10 @@ public final class PCButtonGroupView: UIView {
         stack.alignment = .fill
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
+        // Icon buttons show the Large Content Viewer at the accessibility
+        // text sizes, as UIKit's bar buttons do (see applyConfigurations).
+        // One interaction for the row: a long press can slide across it.
+        addInteraction(UILargeContentViewerInteraction())
 
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: topAnchor),
@@ -222,6 +235,7 @@ public final class PCButtonGroupView: UIView {
             button.accessibilityIdentifier = item.testID.isEmpty ? nil : item.testID
             button.addTarget(self, action: #selector(tapped(_:)), for: .touchUpInside)
             button.addTarget(self, action: #selector(touchedDown), for: .touchDown)
+            button.scalesLargeContentImage = true
             // Before the overflow button, which stays last
             stack.insertArrangedSubview(button, at: index)
             uiButtons.append(button)
@@ -238,6 +252,9 @@ public final class PCButtonGroupView: UIView {
             let chevron = PCMenuButton(type: .system)
             chevron.accessibilityLabel = menuAccessibilityLabel.isEmpty ? nil : menuAccessibilityLabel
             chevron.accessibilityIdentifier = menuTestID.isEmpty ? nil : menuTestID
+            // The Large Content Viewer names the chevron with the menu
+            // button's accessibility label (see configureSymbolButton)
+            chevron.largeContentTitle = menuAccessibilityLabel.isEmpty ? nil : menuAccessibilityLabel
             chevron.onMenuOpen = { [weak self] in self?.onMenuOpen?() }
             chevron.onMenuClose = { [weak self] in self?.onMenuClose?() }
             stack.insertArrangedSubview(chevron, at: items.count)
@@ -273,12 +290,21 @@ public final class PCButtonGroupView: UIView {
                 containerColor: containerColor,
                 foregroundColor: foregroundColor,
                 font: labelFont,
+                maxFontSizeMultiplier: maxFontSizeMultiplier,
                 traits: traitCollection,
                 // Squeezed buttons wrap their titles; with overflow "menu"
                 // the buttons that don't fit fold into the menu instead
                 wrapsTitle: overflow != "menu" || split
             )
             button.accessibilityLabel = item.spokenLabel.isEmpty ? nil : item.spokenLabel
+            // An icon button (an icon and no label) shows its icon, enlarged,
+            // and its accessibility label in the Large Content Viewer on a
+            // long press, as Button does. UIKit shows the viewer only at the
+            // accessibility text sizes.
+            let iconOnly = item.label.isEmpty && iconImages[index] != nil
+            button.showsLargeContentViewer = iconOnly
+            button.largeContentImage = iconOnly ? iconImages[index] : nil
+            button.largeContentTitle = iconOnly && !item.spokenLabel.isEmpty ? item.spokenLabel : nil
         }
         if let chevron = chevronButton { configureSymbolButton(chevron, symbol: "chevron.down") }
         if let more = overflowButton { configureSymbolButton(more, symbol: "ellipsis") }
@@ -298,7 +324,8 @@ public final class PCButtonGroupView: UIView {
         updateOverflowMenu()
     }
 
-    /// The chevron and "…" buttons take the variant of the buttons.
+    /// The chevron and "…" buttons take the variant of the buttons. They are
+    /// icon buttons, so they show the Large Content Viewer too.
     private func configureSymbolButton(_ button: UIButton, symbol: String) {
         button.configuration = PCButtonSupport.makeConfiguration(
             variant: variant,
@@ -310,8 +337,12 @@ public final class PCButtonGroupView: UIView {
             containerColor: containerColor,
             foregroundColor: foregroundColor,
             font: labelFont,
+            maxFontSizeMultiplier: maxFontSizeMultiplier,
             traits: traitCollection
         )
+        button.showsLargeContentViewer = true
+        button.scalesLargeContentImage = true
+        button.largeContentImage = UIImage(systemName: symbol)
     }
 
     // The text size changed: the buttons are configured again (a labelStyle

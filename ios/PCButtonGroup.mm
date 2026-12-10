@@ -270,6 +270,10 @@ static UIFont *FontFromLabelStyle(const PCButtonGroupLabelStyleStruct &style) {
     _view.labelFont = FontFromLabelStyle(newProps.labelStyle);
   }
 
+  if (!prevProps || newProps.maxFontSizeMultiplier != prevProps->maxFontSizeMultiplier) {
+    _view.maxFontSizeMultiplier = newProps.maxFontSizeMultiplier;
+  }
+
   // overflow: 'none' | 'menu' | 'wrap' (Android only)
   if (!prevProps || newProps.overflow != prevProps->overflow) {
     _view.overflow = NSStringFromStd(newProps.overflow, @"none");
