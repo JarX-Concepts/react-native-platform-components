@@ -1,6 +1,6 @@
 ---
 title: "Quick Start"
-description: "Copy-paste examples for every component: TextField, DatePicker, ContextMenu, ActionSheet, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass."
+description: "Copy-paste examples for every component: TextField, DatePicker, ContextMenu, ActionSheet, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass."
 ---
 
 ### TextField
@@ -664,6 +664,35 @@ export function Example() {
         error={delivery ? undefined : 'Choose a delivery method'}
       />
     </>
+  );
+}
+```
+
+### RadioButton
+
+```tsx
+import { useState } from 'react';
+import { Button } from 'react-native';
+import { RadioButton, RadioButtonGroup } from 'react-native-platform-components';
+
+export function Example() {
+  const [payment, setPayment] = useState<string | null>('visa');
+
+  return (
+    <RadioButtonGroup
+      accessibilityLabel="Payment method"
+      value={payment}
+      onValueChange={setPayment}
+    >
+      <RadioButton value="visa" label="Visa •••• 4242" />
+      <Button title="Add card" onPress={() => {}} />
+      <RadioButton
+        value="account"
+        label="Account"
+        description="Not enough funds available."
+        disabled
+      />
+    </RadioButtonGroup>
   );
 }
 ```

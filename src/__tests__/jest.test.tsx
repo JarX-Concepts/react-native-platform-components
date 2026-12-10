@@ -16,6 +16,8 @@ import {
   ChipGroup,
   Checkbox,
   RadioGroup,
+  RadioButton,
+  RadioButtonGroup,
   ContextMenu,
   DatePicker,
   Dialog,
@@ -661,6 +663,61 @@ describe('Checkbox and RadioGroup (mock)', () => {
     expect(
       tree.root.findAllByType(Text).map((t) => t.props.children)
     ).toContain('Pick one');
+  });
+});
+
+describe('RadioButton and RadioButtonGroup (mock)', () => {
+  it('RadioButton reports a pick when unselected and stays controlled', () => {
+    const onSelect = jest.fn();
+    const tree = render(
+      <RadioButton
+        testID="account"
+        label="Account"
+        description="Not enough funds available."
+        selected={false}
+        onSelect={onSelect}
+      />
+    );
+    const radio = byTestID(tree, 'account');
+    expect(radio.props.accessibilityRole).toBe('radio');
+    expect(radio.props.accessibilityLabel).toBe('Account');
+    expect(radio.props.accessibilityState).toEqual({
+      disabled: false,
+      checked: false,
+    });
+    expect(tree.root.findAllByType(Text).map((t) => t.props.children)).toEqual([
+      'Account',
+      'Not enough funds available.',
+    ]);
+    press(radio);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(byTestID(tree, 'account').props.accessibilityState.checked).toBe(
+      false
+    );
+  });
+
+  it('RadioButtonGroup hands its value to the buttons inside it', () => {
+    const onValueChange = jest.fn();
+    const tree = render(
+      <RadioButtonGroup
+        testID="payment"
+        accessibilityLabel="Payment"
+        value="visa"
+        onValueChange={onValueChange}
+      >
+        <RadioButton testID="visa" value="visa" label="Visa" />
+        <Text>Add card</Text>
+        <RadioButton testID="account" value="account" label="Account" />
+      </RadioButtonGroup>
+    );
+    expect(byTestID(tree, 'payment').props.accessibilityRole).toBe(
+      'radiogroup'
+    );
+    expect(byTestID(tree, 'visa').props.accessibilityState.checked).toBe(true);
+    press(byTestID(tree, 'visa'));
+    expect(onValueChange).not.toHaveBeenCalled();
+    press(byTestID(tree, 'account'));
+    expect(onValueChange).toHaveBeenCalledWith('account');
   });
 });
 

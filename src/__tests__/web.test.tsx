@@ -16,6 +16,9 @@ import {
   ChipGroup,
   Checkbox,
   RadioGroup,
+  RadioButton,
+  RadioButtonGroup,
+  PlatformComponentsProvider,
   ContextMenu,
   DatePicker,
   DateRangePicker,
@@ -467,6 +470,88 @@ describe('Checkbox and RadioGroup (web)', () => {
       )
     );
     expect(accent(group)).toEqual(['#B3261E', '#B3261E']);
+  });
+});
+
+describe('RadioButton (web)', () => {
+  const change = (node: ReactTestInstance) => act(() => node.props.onChange());
+
+  it('is an <input type="radio"> inside its <label>, with the description', () => {
+    const onSelect = jest.fn();
+    const tree = render(
+      <RadioButton
+        testID="account"
+        label="Account"
+        description="Not enough funds available."
+        selected={false}
+        onSelect={onSelect}
+      />
+    );
+    const label = tree.root.findByType('label');
+    const input = label.findByType('input');
+    expect(input.props.type).toBe('radio');
+    expect(input.props['data-testid']).toBe('account');
+    expect(input.props.checked).toBe(false);
+    expect(input.props.name).toBeUndefined();
+    expect(label.props.style.flexDirection).toBe('row');
+    const text = label
+      .findAllByType('span')
+      .map((span) => span.props.children)
+      .filter((child) => typeof child === 'string');
+    expect(text).toEqual(['Account', 'Not enough funds available.']);
+
+    change(input);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    act(() => tree.update(<RadioButton selected onSelect={onSelect} error />));
+    change(tree.root.findByType('input'));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(tree.root.findByType('input').props['aria-invalid']).toBe(true);
+  });
+
+  it('puts the control at the trailing edge with controlPosition', () => {
+    const tree = render(
+      <RadioButton label="Newest first" controlPosition="trailing" />
+    );
+    const label = tree.root.findByType('label');
+    expect(label.props.style.flexDirection).toBe('row-reverse');
+    expect(label.props.style.justifyContent).toBe('space-between');
+  });
+
+  it('shares a name and the value of a RadioButtonGroup', () => {
+    const onValueChange = jest.fn();
+    const tree = render(
+      <RadioButtonGroup
+        accessibilityLabel="Payment"
+        value="visa"
+        onValueChange={onValueChange}
+      >
+        <RadioButton testID="visa" value="visa" label="Visa" />
+        <RadioButton testID="account" value="account" label="Account" />
+      </RadioButtonGroup>
+    );
+    const inputs = tree.root.findAllByType('input');
+    expect(inputs.map((i) => i.props.checked)).toEqual([true, false]);
+    expect(inputs[0]!.props.name).toBeTruthy();
+    expect(inputs[0]!.props.name).toBe(inputs[1]!.props.name);
+    change(inputs[1]!);
+    expect(onValueChange).toHaveBeenCalledWith('account');
+  });
+
+  it('gives a replacement the resolved selected and onSelect', () => {
+    const onValueChange = jest.fn();
+    const Replacement = jest.fn((_props: { selected?: boolean }) => null);
+    render(
+      <PlatformComponentsProvider web={{ RadioButton: Replacement }}>
+        <RadioButtonGroup value="b" onValueChange={onValueChange}>
+          <RadioButton value="a" />
+          <RadioButton value="b" />
+        </RadioButtonGroup>
+      </PlatformComponentsProvider>
+    );
+    const props = Replacement.mock.calls.map(([p]) => p);
+    expect(props.map((p) => p.selected)).toEqual([false, true]);
+    act(() => (props[0] as { onSelect: () => void }).onSelect());
+    expect(onValueChange).toHaveBeenCalledWith('a');
   });
 });
 

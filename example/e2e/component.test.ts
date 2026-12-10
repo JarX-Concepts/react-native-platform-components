@@ -2896,6 +2896,91 @@ describe('Platform Components Example', () => {
     await expectText('checkbox-last-event', 'delivery: pickup');
   });
 
+  it('should test Radio Button selection', async () => {
+    await selectDemo('Radio Button');
+    // The testID, the label and the state are on one element
+    await expect(element(by.id('rb-pay-visa'))).toBeVisible();
+    await expect(element(by.id('rb-pay-visa'))).toHaveLabel('Visa •••• 4242');
+    await expectRadio('rb-pay-visa', true, 'Expires 08/28');
+    await expectRadio('rb-pay-mastercard', false, 'Expires 01/27');
+    await expectText('rb-payment-value', 'Visa •••• 4242');
+
+    // The choice moves between buttons with other content between them
+    // (the Add card button, a divider)
+    await scrollToId('rb-pay-proceeds');
+    await element(by.id('rb-pay-proceeds')).tap();
+    const proceedsNote = 'Funds from the sale arrive in 2–3 business days.';
+    await expectText('rb-payment-value', 'Proceeds from sale');
+    await expectRadio('rb-pay-proceeds', true, proceedsNote);
+    await expectRadio('rb-pay-visa', false, 'Expires 08/28');
+
+    // A disabled button can't be picked
+    await expectDisabled('rb-pay-account');
+    await expectRadio('rb-pay-account', false, 'Not enough funds available.');
+    await element(by.id('rb-pay-account')).tap();
+    await pause(500);
+    await expectText('rb-payment-value', 'Proceeds from sale');
+    await expectRadio('rb-pay-account', false, 'Not enough funds available.');
+
+    // A button added to the group takes part in it
+    await scrollToId('rb-add-card', 'up');
+    await element(by.id('rb-add-card')).tap();
+    await waitFor(element(by.id('rb-pay-amex')))
+      .toBeVisible()
+      .withTimeout(5000);
+    await element(by.id('rb-pay-amex')).tap();
+    await expectText('rb-payment-value', 'Amex •••• 1005');
+    await expectRadio('rb-pay-amex', true, 'Expires 11/29');
+    await expectRadio('rb-pay-proceeds', false, proceedsNote);
+
+    // Payee cards: the radio button is each card's header
+    await scrollToId('rb-payee-sam');
+    await expect(element(by.id('rb-payee-sam'))).toHaveLabel('Sam Rivera');
+    await element(by.id('rb-payee-sam')).tap();
+    await expectText('rb-payee-value', 'Sam Rivera');
+    await expectRadio('rb-payee-sam', true);
+    await expectRadio('rb-payee-alex', false);
+    // Content between the buttons: deleting another payee keeps the choice
+    await element(by.id('rb-payee-alex-delete')).tap();
+    await waitFor(element(by.id('rb-payee-alex')))
+      .not.toExist()
+      .withTimeout(5000);
+    await expectText('rb-payee-value', 'Sam Rivera');
+    // Tapping the selected button does nothing (no event after the delete's)
+    await element(by.id('rb-payee-sam')).tap();
+    await pause(500);
+    await expectRadio('rb-payee-sam', true);
+    await scrollToId('rb-last-event');
+    await expectText('rb-last-event', 'deleted: alex');
+
+    // Filter sheet: the controls at the trailing edge
+    await scrollToId('rb-sort-newest', 'up');
+    await expectRadio('rb-sort-newest', true);
+    await element(by.id('rb-sort-distance')).tap();
+    await expectText('rb-sort-value', 'Distance');
+    await expectRadio('rb-sort-distance', true);
+    await expectRadio('rb-sort-newest', false);
+
+    // Without a group: the parent ignores the pick, so the button goes back
+    await scrollToId('rb-locked-value');
+    await element(by.id('rb-locked')).tap();
+    await expectText('rb-locked-value', '1');
+    await expectRadio('rb-locked', false);
+    await element(by.id('rb-locked')).tap();
+    await expectText('rb-locked-value', '2');
+    await expectRadio('rb-locked', false);
+
+    await expectRadio('rb-standalone', false);
+    await element(by.id('rb-standalone')).tap();
+    await expectRadio('rb-standalone', true);
+    await expectText('rb-last-event', 'standalone: selected');
+
+    await expectDisabled('rb-disabled-selected');
+    await expectRadio('rb-disabled-selected', true);
+    await expectRadio('rb-error', true);
+    await expectRadio('rb-color', true);
+  });
+
   it('should test Floating Action Button functionality', async () => {
     await selectDemo('Floating Action Button');
     await expect(element(by.id('fab-regular'))).toBeVisible();
@@ -3170,7 +3255,7 @@ describe('Platform Components Example', () => {
   // On Android a font scale change restarts the activity, so the demo is set
   // up again after each change.
   it('should test Glass Disclosure one-line pill at large text sizes', async () => {
-    const title = 'Traditional IRA (*6789)';
+    const title = 'Traditional IRA Rollover (*6789)';
     const toggle = async (testID: string) => {
       await scrollToId(testID);
       await element(by.id(testID)).tap();

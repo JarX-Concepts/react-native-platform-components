@@ -6,6 +6,7 @@ import type { SplitButtonProps } from './SplitButton';
 import type { ChipProps } from './Chip';
 import type { ChipGroupProps } from './ChipGroup';
 import type { CheckboxProps } from './Checkbox';
+import type { RadioButtonProps } from './RadioButton';
 import type { RadioGroupProps } from './RadioGroup';
 import type { ContextMenuProps } from './ContextMenu';
 import type { DatePickerProps, DateRangePickerProps } from './DatePicker';
@@ -34,6 +35,7 @@ export interface WebComponentProps {
   ChipGroup: ChipGroupProps;
   Checkbox: CheckboxProps;
   RadioGroup: RadioGroupProps;
+  RadioButton: RadioButtonProps;
   ContextMenu: ContextMenuProps;
   DatePicker: DatePickerProps;
   DateRangePicker: DateRangePickerProps;

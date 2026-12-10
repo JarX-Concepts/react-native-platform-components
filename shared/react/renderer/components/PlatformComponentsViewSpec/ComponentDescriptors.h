@@ -19,3 +19,4 @@
 #include "PCSwitchComponentDescriptors-custom.h"
 #include "PCCheckboxComponentDescriptors-custom.h"
 #include "PCRadioGroupComponentDescriptors-custom.h"
+#include "PCRadioButtonComponentDescriptors-custom.h"

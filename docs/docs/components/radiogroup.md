@@ -91,13 +91,13 @@ The option shape follows [ChipGroup](/components/chip#chipgroupitem)'s items.
 
 `error` follows [TextField](/components/textfield)'s `error`: a string is the message shown under the group, such as "Choose a delivery method", and `true` shows the error look without one.
 
-- **Android**: the message, lined up with the labels, in the theme's `colorError` and Material's supporting-text style (Body Small). TalkBack announces it when it appears (a polite live region). Material has no error state for radio buttons, so they keep their colors.
+- **Android**: the message, lined up with the labels, in the theme's `colorError` and Material's supporting-text style (Body Small). TalkBack announces it when it appears (a polite live region). Material defines no error state for radio buttons, so every enabled radio button takes the theme's `colorError`, as Material's checkbox does in its error state (and as [RadioButton](/components/radiobutton)'s `error`). Disabled options keep the disabled look.
 - **iOS**: the message under the last row in red (footnote), and the checkmark turns red. VoiceOver reaches the message after the options.
 - **Web**: the message is the group's description (`aria-describedby`) and a polite live region, and the group has `aria-invalid`.
 
 ### Colors
 
-Leave `color` unset to follow the theme: the tint color on iOS, which follows the brand color from [`useNativeTheme`](/guides/theming), and the Material theme's `colorPrimary` on Android. `color` replaces it on the chosen option, so a screen with its own palette can color its choices to match. Unchosen and disabled options keep the theme's colors.
+Leave `color` unset to follow the theme: the tint color on iOS, which follows the brand color from [`useNativeTheme`](/guides/theming), and the Material theme's `colorPrimary` on Android. `color` replaces it on the chosen option, so a screen with its own palette can color its choices to match. Unchosen and disabled options keep the theme's colors, and `error` wins over `color`.
 
 ```tsx
 <RadioGroup
@@ -109,7 +109,7 @@ Leave `color` unset to follow the theme: the tint color on iOS, which follows th
 ```
 
 - **iOS**: the color of the chosen row's `checkmark`. In the error state it stays red.
-- **Android**: the checked state of the `MaterialRadioButton`s' `buttonTintList`. Material has no error state for radio buttons, so the color stays in the error state too.
+- **Android**: the checked state of the `MaterialRadioButton`s' `buttonTintList`. In the error state the radio buttons take `colorError` instead.
 - **Web**: the inputs' `accent-color`, except in the error state.
 
 ### Accessibility

@@ -3,20 +3,12 @@ package com.platformcomponents
 import android.content.Context
 import android.content.res.ColorStateList
 import android.os.Build
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.AbsoluteSizeSpan
-import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.CompoundButton
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
-import com.google.android.material.R as MaterialR
-import com.google.android.material.color.MaterialColors
-import com.google.android.material.radiobutton.MaterialRadioButton
 
 /**
  * A Material 3 single choice (RadioGroup): `MaterialRadioButton`s in an
@@ -25,7 +17,9 @@ import com.google.android.material.radiobutton.MaterialRadioButton
  * whose text is the label and, under it, the description (Body Small in
  * `colorOnSurfaceVariant`), so the whole option is one touch target with
  * Material's ripple. The validation message goes under the group in the
- * theme's error color, announced when it appears (a polite live region).
+ * theme's error color, announced when it appears (a polite live region), and
+ * in the error state the enabled radio buttons take that color too, as
+ * RadioButton's.
  *
  * Controlled: a tap checks the option natively and reports it, and the
  * manager applies `value` again once JS has answered (valueEventCount), so a
@@ -98,6 +92,7 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
     if (errorState == nextState && errorText == text) return
     errorState = nextState
     errorText = text
+    applyButtonTints()
     applyErrorState()
   }
 
@@ -163,12 +158,12 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
       containerTitle = groupLabel
     }
     for ((index, option) in options.withIndex()) {
-      val radio = OptionButton(base).apply {
+      val radio = PCDescribedRadioButton(base).apply {
         id = View.generateViewId()
         isEnabled = groupEnabled && !option.disabled
         PCTestID.apply(this, option.testID)
         PCThemeSupport.capTextSize(this, maxFontSizeMultiplier)
-        text = optionText(this, option)
+        text = PCSelectionSupport.labelWithDescription(this, option.label, option.description, maxFontSizeMultiplier)
         description = option.description
         // TalkBack reads the label, then the description as the hint, so
         // the label alone is the option's accessibility label
@@ -207,30 +202,14 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
     requestLayout()
   }
 
-  /** The label, and the description under it in the secondary text style. */
-  private fun optionText(radio: TextView, option: Option): CharSequence {
-    if (option.description.isEmpty()) return option.label
-    val probe = TextView(radio.context)
-    PCSelectionSupport.applyTextAppearance(probe, MaterialR.attr.textAppearanceBodySmall)
-    PCThemeSupport.capTextSize(probe, maxFontSizeMultiplier)
-    var color = MaterialColors.getColor(radio, MaterialR.attr.colorOnSurfaceVariant)
-    if (!radio.isEnabled) {
-      // Material's disabled content opacity
-      color = ColorUtils.setAlphaComponent(color, (0.38f * 255).toInt())
-    }
-    return SpannableStringBuilder(option.label).apply {
-      append('\n')
-      val start = length
-      append(option.description)
-      setSpan(AbsoluteSizeSpan(probe.textSize.toInt()), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-      setSpan(ForegroundColorSpan(color), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
-  }
-
-  /** `color` on the checked option; the theme's in every other state. */
+  /**
+   * `color` on the checked option; in the error state, the theme's
+   * colorError on every enabled option, as RadioButton (see
+   * PCSelectionSupport.radioTint); the theme's in every other state.
+   */
   private fun applyButtonTints() {
     val g = group ?: return
-    val tint = PCSelectionSupport.withCheckedColor(themeButtonTint, color)
+    val tint = PCSelectionSupport.radioTint(g, themeButtonTint, color, errorState == "error")
     for (i in 0 until g.childCount) (g.getChildAt(i) as? CompoundButton)?.buttonTintList = tint
   }
 
@@ -277,18 +256,6 @@ class PCRadioGroupView(context: Context) : PCSelectionHostView(context) {
       super.onInitializeAccessibilityNodeInfo(info)
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && containerTitle.isNotEmpty()) {
         info.containerTitle = containerTitle
-      }
-    }
-  }
-
-  /** A MaterialRadioButton whose description TalkBack reads as its hint. */
-  private class OptionButton(context: Context) : MaterialRadioButton(context) {
-    var description: String = ""
-
-    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
-      super.onInitializeAccessibilityNodeInfo(info)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && description.isNotEmpty()) {
-        info.hintText = description
       }
     }
   }

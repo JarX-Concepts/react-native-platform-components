@@ -3,8 +3,17 @@ package com.platformcomponents
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
+import android.os.Build
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.MetricAffectingSpan
 import android.util.TypedValue
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.CompoundButton
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -22,7 +31,10 @@ import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.radiobutton.MaterialRadioButton
 
-/** Shared by Checkbox and RadioGroup: the error message, text styling and button colors. */
+/**
+ * Shared by Checkbox, RadioGroup and RadioButton: the error message, text
+ * styling and button colors.
+ */
 internal object PCSelectionSupport {
   // Material 3 baseline error color, used when the theme has no colorError.
   private const val FALLBACK_ERROR_COLOR = 0xFFB3261E.toInt()
@@ -49,6 +61,51 @@ internal object PCSelectionSupport {
       setTextColor(errorColor(this))
       visibility = View.GONE
     }
+
+  /**
+   * A radio button's text: the label, and the description under it in the
+   * secondary text style (Body Small in `colorOnSurfaceVariant`, at Material's
+   * disabled opacity when [radio] is disabled). [descriptionTypeface] keeps
+   * the description in the theme's typeface when the label has its own.
+   */
+  fun labelWithDescription(
+    radio: TextView,
+    label: String,
+    description: String,
+    maxFontSizeMultiplier: Float,
+    descriptionTypeface: Typeface? = null
+  ): CharSequence {
+    if (description.isEmpty()) return label
+    val probe = TextView(radio.context)
+    applyTextAppearance(probe, MaterialR.attr.textAppearanceBodySmall)
+    PCThemeSupport.capTextSize(probe, maxFontSizeMultiplier)
+    var color = MaterialColors.getColor(radio, MaterialR.attr.colorOnSurfaceVariant)
+    if (!radio.isEnabled) {
+      // Material's disabled content opacity
+      color = ColorUtils.setAlphaComponent(color, (0.38f * 255).toInt())
+    }
+    return SpannableStringBuilder(label).apply {
+      append('\n')
+      val start = length
+      append(description)
+      setSpan(AbsoluteSizeSpan(probe.textSize.toInt()), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+      setSpan(ForegroundColorSpan(color), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+      if (descriptionTypeface != null) {
+        setSpan(TypefaceSpanCompat(descriptionTypeface), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+      }
+    }
+  }
+
+  /** A span that sets a [Typeface] (TypefaceSpan takes one only from API 28). */
+  private class TypefaceSpanCompat(private val typeface: Typeface) : MetricAffectingSpan() {
+    override fun updateDrawState(paint: TextPaint) {
+      paint.typeface = typeface
+    }
+
+    override fun updateMeasureState(paint: TextPaint) {
+      paint.typeface = typeface
+    }
+  }
 
   /**
    * The theme's tint of a checkbox's box or a radio button's circle, read when
@@ -107,6 +164,27 @@ internal object PCSelectionSupport {
   }
 
   /**
+   * A radio button's tint: [base] (the theme's) with [color] while checked
+   * ([withCheckedColor]), or, when [error], the theme's colorError in every
+   * enabled state, as Material's checkbox in its error state (Material
+   * defines no error state for radio buttons). Disabled keeps the theme's.
+   */
+  fun radioTint(view: View, base: ColorStateList?, color: Int?, error: Boolean): ColorStateList? =
+    if (error) errorTint(base, errorColor(view)) else withCheckedColor(base, color)
+
+  /** [base] with every enabled state in [error]; disabled keeps the theme's. */
+  private fun errorTint(base: ColorStateList?, error: Int): ColorStateList {
+    val enabled = android.R.attr.state_enabled
+    val checked = android.R.attr.state_checked
+    val fallback = base?.defaultColor ?: error
+    fun theme(vararg state: Int): Int = base?.getColorForState(state, fallback) ?: fallback
+    return ColorStateList(
+      arrayOf(intArrayOf(-enabled, checked), intArrayOf(-enabled), intArrayOf()),
+      intArrayOf(theme(checked), theme(), error)
+    )
+  }
+
+  /**
    * The check mark for a box drawn in [color]: black or white, whichever
    * contrasts more. The theme's mark (`colorOnPrimary`) is chosen to go with
    * `colorPrimary`, not with a color set from JS. Null when [color] is null.
@@ -120,8 +198,20 @@ internal object PCSelectionSupport {
   }
 }
 
+/** A MaterialRadioButton whose description TalkBack reads as its hint. */
+internal open class PCDescribedRadioButton(context: Context) : MaterialRadioButton(context) {
+  var description: String = ""
+
+  override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+    super.onInitializeAccessibilityNodeInfo(info)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && description.isNotEmpty()) {
+      info.hintText = description
+    }
+  }
+}
+
 /**
- * Base of the Checkbox and RadioGroup host views: a vertical column of
+ * Base of the Checkbox, RadioGroup and RadioButton host views: a vertical column of
  * Material widgets that React Native lays out at the width Yoga gives it.
  * It reports its one-line width and its height at the laid-out width to
  * Fabric (the labels wrap), lays itself out when its subtree changes, and
