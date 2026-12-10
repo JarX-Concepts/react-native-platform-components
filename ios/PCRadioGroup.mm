@@ -54,6 +54,11 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 @implementation PCRadioGroup {
   PCRadioGroupView *_view;
   MeasuringPCRadioGroupShadowNode::ConcreteState::Shared _state;
+  // While updateProps applies the props: the view's own remeasure requests
+  // wait for the one at the end. A size measured between two props (a
+  // message shown, then hidden) would otherwise be sent, and the final one
+  // compared with the committed state, which doesn't have it yet.
+  BOOL _applyingProps;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -86,7 +91,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 
     _view.onNeedsRemeasure = ^{
       __typeof(self) strongSelf = weakSelf;
-      if (!strongSelf) return;
+      if (!strongSelf || strongSelf->_applyingProps) return;
       [strongSelf updateMeasurements];
     };
   }
@@ -95,6 +100,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 
 - (void)updateProps:(Props::Shared const &)props
            oldProps:(Props::Shared const &)oldProps {
+  _applyingProps = YES;
   const auto &newProps = *std::static_pointer_cast<const PCRadioGroupProps>(props);
   const auto prevProps = std::static_pointer_cast<const PCRadioGroupProps>(oldProps);
 
@@ -128,6 +134,10 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
     _view.errorText = NSStringFromStd(newProps.errorText, @"");
   }
 
+  if (!prevProps || newProps.errorTextDisplay != prevProps->errorTextDisplay) {
+    _view.errorTextDisplay = NSStringFromStd(newProps.errorTextDisplay, @"inline");
+  }
+
   if (!prevProps || newProps.interactivity != prevProps->interactivity) {
     _view.interactivity = NSStringFromStd(newProps.interactivity, @"enabled");
   }
@@ -158,6 +168,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
   [super updateProps:props oldProps:oldProps];
 
   // Update measurements when props change that affect layout
+  _applyingProps = NO;
   [self updateMeasurements];
 }
 

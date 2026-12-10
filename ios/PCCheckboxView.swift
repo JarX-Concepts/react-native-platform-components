@@ -32,6 +32,13 @@ public final class PCCheckboxView: UIView {
         didSet { if oldValue != errorText { apply() } }
     }
 
+    /// "inline" | "accessibility": "accessibility" leaves the error message
+    /// out of the view (an iOS FormSection lists it under the card) and
+    /// gives it to VoiceOver with the control
+    public var errorTextDisplay: String = "inline" {
+        didSet { if oldValue != errorTextDisplay { apply() } }
+    }
+
     /// "enabled" | "disabled"
     public var interactivity: String = "enabled" {
         didSet { if oldValue != interactivity { apply() } }
@@ -132,7 +139,7 @@ public final class PCCheckboxView: UIView {
 
         row.configure(PCSelectionRow.Model(
             title: label,
-            detail: showsError ? errorText : "",
+            detail: showsError && errorTextDisplay != "accessibility" ? errorText : "",
             symbolName: symbolName,
             symbolPlacement: .leading,
             symbolColor: symbolColor,

@@ -62,6 +62,7 @@ export {
   FloatingActionButton,
   FloatingToolbar,
   FormSection,
+  FormSectionRow,
   GlassDisclosure,
   LiquidGlass,
   LiquidGlassContainer,
@@ -74,5 +75,7 @@ export {
   TextField,
 } from './web/components';
 export { isDateRangePickerSupported } from './web/DateRangePicker';
+// Outside an iOS FormSection's card the hook does nothing and returns false
+export { useFormSectionMessage } from './FormSectionContext';
 export { isLiquidGlassSupported } from './web/containers';
 export { setNativeTheme, useNativeTheme } from './web/NativeTheme';

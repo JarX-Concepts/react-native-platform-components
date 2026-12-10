@@ -139,6 +139,13 @@ export interface TextFieldNativeProps extends ViewProps {
   /** Error message shown instead of the supporting text. */
   errorText?: string;
 
+  /**
+   * 'inline' | 'accessibility': 'accessibility' leaves the error message
+   * out of the view (an iOS FormSection lists it under the card) and gives
+   * it to VoiceOver with the control. iOS only.
+   */
+  errorTextDisplay?: string;
+
   /** E2E identifier of the supporting / error line below the field. */
   supportingTextTestID?: string;
 

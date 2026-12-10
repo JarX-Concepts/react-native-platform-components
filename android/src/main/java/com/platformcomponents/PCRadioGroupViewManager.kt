@@ -100,6 +100,10 @@ class PCRadioGroupViewManager :
     view.applyError(view.errorState, value ?: "")
   }
 
+  // iOS only: an iOS FormSection lists the message under the card. Material
+  // keeps it with the control.
+  override fun setErrorTextDisplay(view: PCRadioGroupView, value: String?) = Unit
+
   override fun setInteractivity(view: PCRadioGroupView, value: String?) {
     view.applyInteractivity(value)
   }

@@ -93,7 +93,7 @@ The option shape follows [ChipGroup](/components/chip#chipgroupitem)'s items.
 `error` follows [TextField](/components/textfield)'s `error`: a string is the message shown under the group, such as "Choose a delivery method", and `true` shows the error look without one.
 
 - **Android**: the message, lined up with the labels, in the theme's `colorError` and Material's supporting-text style (Body Small). TalkBack announces it when it appears (a polite live region). Material defines no error state for radio buttons, so every enabled radio button takes the theme's `colorError`, as Material's checkbox does in its error state (and as [RadioButton](/components/radiobutton)'s `error`). Disabled options keep the disabled look.
-- **iOS**: the message under the last row in red (footnote), and the checkmark turns red. VoiceOver reaches the message after the options.
+- **iOS**: the message under the last row in red (footnote), and the checkmark turns red. VoiceOver reaches the message after the options. In a [FormSection](/components/formsection#validation-messages) the message is listed under the card instead, in the section footer, and VoiceOver reads it with each option, after its state.
 - **Web**: the message is the group's description (`aria-describedby`) and a polite live region, and the group has `aria-invalid`.
 
 ### Colors

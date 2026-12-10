@@ -48,6 +48,13 @@ export interface RadioGroupNativeProps extends ViewProps {
   /** Validation message shown under the group in the error state. */
   errorText?: string;
 
+  /**
+   * 'inline' | 'accessibility': 'accessibility' leaves the error message
+   * out of the view (an iOS FormSection lists it under the card) and gives
+   * it to VoiceOver with the control. iOS only.
+   */
+  errorTextDisplay?: string;
+
   /** 'enabled' | 'disabled' */
   interactivity?: string;
 

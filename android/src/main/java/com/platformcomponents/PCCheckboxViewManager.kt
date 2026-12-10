@@ -84,6 +84,10 @@ class PCCheckboxViewManager :
     view.applyError(view.errorState, value ?: "")
   }
 
+  // iOS only: an iOS FormSection lists the message under the card. Material
+  // keeps it with the control.
+  override fun setErrorTextDisplay(view: PCCheckboxView, value: String?) = Unit
+
   override fun setInteractivity(view: PCCheckboxView, value: String?) {
     view.applyInteractivity(value)
   }

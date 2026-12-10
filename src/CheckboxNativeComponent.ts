@@ -38,6 +38,13 @@ export interface CheckboxNativeProps extends ViewProps {
   /** Message shown under the label in the error state; empty = none. */
   errorText?: string;
 
+  /**
+   * 'inline' | 'accessibility': 'accessibility' leaves the error message
+   * out of the view (an iOS FormSection lists it under the card) and gives
+   * it to VoiceOver with the control. iOS only.
+   */
+  errorTextDisplay?: string;
+
   /** 'enabled' | 'disabled' */
   interactivity?: string;
 

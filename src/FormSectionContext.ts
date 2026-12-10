@@ -4,7 +4,7 @@
 // A module of its own so components can read it without importing
 // FormSection.
 
-import { createContext, useContext, useLayoutEffect } from 'react';
+import { createContext, useContext, useId, useLayoutEffect } from 'react';
 
 /**
  * What a component in a row is, for the row's height:
@@ -15,6 +15,12 @@ import { createContext, useContext, useLayoutEffect } from 'react';
  *   the rest of its height.
  */
 export type FormSectionRowContent = 'field' | 'touchTarget';
+
+/** A line of the section footer, from `useFormSectionMessage`. */
+export interface FormSectionMessageLine {
+  /** Test identifier of the line's text, besides the section's own. */
+  testID?: string;
+}
 
 export interface FormSectionRowContext {
   /** The section's `labelWidth`, the default for its TextFields. */
@@ -28,6 +34,16 @@ export interface FormSectionRowContext {
    * itself for it. Returns the unregister function.
    */
   register: (content: FormSectionRowContent) => () => void;
+
+  /**
+   * Lists `message` in the section footer under the card, in the row's
+   * place, under `id`; `null` takes it away.
+   */
+  showMessage: (
+    id: string,
+    message: string | null,
+    line?: FormSectionMessageLine
+  ) => void;
 }
 
 export const FormSectionContext = createContext<FormSectionRowContext | null>(
@@ -48,4 +64,46 @@ export function useFormSectionRow(
     [register, content]
   );
   return row;
+}
+
+/** Options of `useFormSectionMessage`. */
+export interface FormSectionMessageOptions {
+  /**
+   * Test identifier of the message's line in the section footer, besides
+   * the section's `<testID>-message-<n>`: the field's own error testID, so
+   * a test finds the message where it is shown.
+   */
+  testID?: string;
+}
+
+/**
+ * Lists a row's validation message in the section footer, under the card,
+ * as UIKit's inset grouped lists do: the row keeps its height. In an iOS
+ * `FormSection` a non-empty `message` is shown there, in row order, for as
+ * long as the component is mounted with it; `null`, `undefined` or `''`
+ * shows nothing.
+ *
+ * Returns whether the section shows the message, so the component leaves
+ * its own in-row text out. Outside an iOS `FormSection` (Android, web, no
+ * section) it does nothing and returns `false`: show the message in the
+ * row there.
+ *
+ * TextField, Checkbox and RadioGroup do this for a string `error`; use it
+ * for your own fields.
+ */
+export function useFormSectionMessage(
+  message: string | null | undefined,
+  options?: FormSectionMessageOptions
+): boolean {
+  const row = useContext(FormSectionContext);
+  const id = useId();
+  const showMessage = row?.showMessage;
+  const text = typeof message === 'string' && message !== '' ? message : null;
+  const testID = options?.testID;
+  useLayoutEffect(() => {
+    if (showMessage == null || text == null) return undefined;
+    showMessage(id, text, { testID });
+    return () => showMessage(id, null);
+  }, [showMessage, id, text, testID]);
+  return showMessage != null && text != null;
 }
