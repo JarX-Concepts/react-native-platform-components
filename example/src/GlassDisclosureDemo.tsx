@@ -70,7 +70,7 @@ const ROWS = [
 const HEADER_TEXT_CAP = 1.5;
 
 // A navigation title that wraps at the accessibility text sizes (#212)
-const ACCOUNT_TITLE = 'Traditional IRA (*6789)';
+const ACCOUNT_TITLE = 'Traditional IRA Rollover (*6789)';
 
 export function GlassDisclosureDemo(): React.ReactElement {
   const colors = useDemoColors();

@@ -3542,7 +3542,7 @@ describe('Platform Components Example', () => {
   // On Android a font scale change restarts the activity, so the demo is set
   // up again after each change.
   it('should test Glass Disclosure one-line pill at large text sizes', async () => {
-    const title = 'Traditional IRA (*6789)';
+    const title = 'Traditional IRA Rollover (*6789)';
     const toggle = async (testID: string) => {
       await scrollToId(testID);
       await element(by.id(testID)).tap();
