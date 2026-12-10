@@ -73,6 +73,21 @@ export interface GlassDisclosureProps extends Omit<ViewProps, 'children'> {
   pillStyle?: StyleProp<ViewStyle>;
 
   /**
+   * Most lines of the closed pill's title before it truncates. Default: 2.
+   * Give `1` in a navigation-bar slot, so the pill keeps the header row's
+   * height at large text sizes, as a navigation title does. The panel's
+   * title and the pill's accessibility label keep the full title.
+   */
+  pillNumberOfLines?: number;
+
+  /**
+   * Where the closed pill's title truncates, as `Text`'s `ellipsizeMode`.
+   * Default: `'tail'`. `'middle'` keeps the end of the title, such as an
+   * account number, visible. Web truncates at the tail.
+   */
+  pillEllipsizeMode?: 'head' | 'middle' | 'tail';
+
+  /**
    * Largest scale of the pill's and the panel's title and subtitle at large
    * text sizes, as on `Text`.
    */

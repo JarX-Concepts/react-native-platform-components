@@ -42,7 +42,7 @@ import { Button } from 'react-native-platform-components';
 | `disabledColor`      | `ColorValue`                                             | Container color while disabled. Unset keeps the platform's disabled look                 |
 | `disabledTintColor`  | `ColorValue`                                             | Label and icon color while disabled. Unset keeps the platform's disabled look            |
 | `labelStyle`         | `{ fontFamily?, fontSize?, fontWeight?, fontStyle? }`    | Label font. See [Styling](#styling)                                                      |
-| `maxFontSizeMultiplier` | `number`                                              | Cap on the label's text-size scaling, as on `Text`. `0` / unset = no cap. See [Styling](#styling) |
+| `maxFontSizeMultiplier` | `number`                                              | Cap on the label's text-size scaling, as on `Text`, and on iOS on the SF Symbol's. `0` / unset = no cap. See [Styling](#styling) |
 | `accessibilityLabel` | `string`                                                 | Screen-reader label. Defaults to `label`; give icon-only buttons one                     |
 | `haptics`            | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played on a press (a toggle's included) and on a menu pick, not when a menu opens or while `loading` or disabled. See [Haptics](/guides/haptics). Default: none |
 | `onPress`            | `() => void`                                             | Called when the button is pressed. A button with a `menu` opens the menu instead         |
@@ -193,6 +193,20 @@ The icon sits before the label by default. `iconPosition="trailing"` puts it aft
 
 A button with an icon and no label is an **icon button**: on Android it uses the Material 3 Expressive icon button styles (a square container that keeps the `variant`), on iOS an image-only `UIButton`. Always give it an `accessibilityLabel`.
 
+On iOS an icon button shows the **Large Content Viewer** on a long press at the accessibility text sizes, as UIKit's bar buttons do: the icon, enlarged, with the `accessibilityLabel` under it. A bar button in a fixed frame should also set `maxFontSizeMultiplier`, which caps the SF Symbol's growth with Dynamic Type so it stays inside the frame (see [Styling](#styling)):
+
+```tsx
+<Button
+  icon="bell"
+  variant="glass"
+  shape="round"
+  size="medium"
+  maxFontSizeMultiplier={1.5}
+  accessibilityLabel="Alerts"
+  style={{ width: 44, height: 44 }}
+/>
+```
+
 ### Toggle
 
 `selected` makes the button a toggle, like Bold in a text editor or a favorite star. It is controlled: a press calls `onSelectedChange` with the opposite of `selected`, and the button shows the new state once `selected` changes. A press the parent doesn't take goes back, as React Native's `Switch` does. `onPress` is still called on every press.
@@ -294,11 +308,11 @@ Colors take any React Native `ColorValue`. Fonts follow the `Text` style convent
 | `disabledColor`       | Disabled state of `backgroundTint` | Background color while `!isEnabled` (`configurationUpdateHandler`) |
 | `disabledTintColor`   | Disabled state of the text color and `iconTint` | Title and image color while `!isEnabled` |
 | `labelStyle`          | Typeface and size              | Title font            |
-| `maxFontSizeMultiplier` | Scaled sp size capped at the multiplier | Dynamic Type size capped at the multiplier |
+| `maxFontSizeMultiplier` | Scaled sp size capped at the multiplier | Dynamic Type size of the title and SF Symbol capped at the multiplier |
 | `android.rippleColor` | Press ripple                   | —                     |
 | `android.strokeColor` | Outline (`outlined` variant)   | —                     |
 
-The label grows with the system text size (Dynamic Type on iOS, font scale on Android). `maxFontSizeMultiplier` caps that growth with the `Text` semantics: `2` lets the label reach twice its default size and no more; unset or `0` means no cap. On iOS a `labelStyle.fontSize` scales with Dynamic Type as a `Text` fontSize does (along the body text style's curve), and the cap applies to it as it does to the system title font.
+The label grows with the system text size (Dynamic Type on iOS, font scale on Android). `maxFontSizeMultiplier` caps that growth with the `Text` semantics: `2` lets the label reach twice its default size and no more; unset or `0` means no cap. On iOS a `labelStyle.fontSize` scales with Dynamic Type as a `Text` fontSize does (along the body text style's curve), and the cap applies to it as it does to the system title font. On iOS the cap also applies to an SF Symbol icon, which UIKit scales with the button size's text style: the symbol stops growing at the multiplier times its default size, so an icon and its label stay in proportion and an icon button in a fixed frame keeps its symbol inside it. Android sizes button icons in dp, so they don't follow the font scale.
 
 A label longer than the width the button gets wraps onto more lines, as UIKit's own button titles do, rather than being cut off: the button reports the width of its label on one line, and takes the height of the wrapped label when its container makes it narrower. This matters most at the accessibility text sizes.
 
