@@ -166,6 +166,11 @@ class PCButtonGroupViewManager :
     )
   }
 
+  // 0 (or below 1) = no cap
+  override fun setMaxFontSizeMultiplier(view: PCButtonGroupView, value: Double) {
+    view.applyMaxFontSizeMultiplier(value.toFloat())
+  }
+
   // "none" | "menu" | "wrap"
   override fun setOverflow(view: PCButtonGroupView, value: String?) {
     view.applyOverflow(value)

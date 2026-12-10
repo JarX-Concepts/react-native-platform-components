@@ -122,6 +122,18 @@ describe('SplitButton', () => {
     act(() => tree.unmount());
   });
 
+  it('passes maxFontSizeMultiplier; unset means no cap (0)', () => {
+    const tree = render(<SplitButton label="Send" menu={MENU} />);
+    expect(lastNativeProps().maxFontSizeMultiplier).toBe(0);
+    act(() =>
+      tree.update(
+        <SplitButton label="Send" menu={MENU} maxFontSizeMultiplier={1.5} />
+      )
+    );
+    expect(lastNativeProps().maxFontSizeMultiplier).toBe(1.5);
+    act(() => tree.unmount());
+  });
+
   it('routes the press and the menu events', () => {
     const onPress = jest.fn();
     const onMenuSelect = jest.fn();

@@ -187,6 +187,13 @@ const ACTION_BUTTONS = [
   { label: 'Cut', value: 'cut', icon: CUT_ICON, disabled: true },
 ];
 
+// An icon-only toolbar: each button needs an accessibilityLabel
+const TOOLBAR_BUTTONS = [
+  { value: 'share', icon: SHARE_ICON, accessibilityLabel: 'Share' },
+  { value: 'favorite', icon: STAR_ICON, accessibilityLabel: 'Favorite' },
+  { value: 'alerts', icon: ALERT_ICON, accessibilityLabel: 'Alerts' },
+];
+
 const RANGE_BUTTONS = [
   { label: 'Day', value: 'day' },
   { label: 'Week', value: 'week' },
@@ -240,6 +247,7 @@ export function ButtonDemo(): React.JSX.Element {
   const [splitAction, setSplitAction] = useState<string | null>(null);
   const [overflowPressed, setOverflowPressed] = useState<string | null>(null);
   const [statementPicked, setStatementPicked] = useState(false);
+  const [textCap, setTextCap] = useState(true);
 
   const menu = useMemo(() => sortMenu(sortBy), [sortBy]);
   const toggled = [
@@ -922,6 +930,44 @@ export function ButtonDemo(): React.JSX.Element {
             buttons={LONG_BUTTONS}
             variant="tonal"
             onPress={(value) => setLastPressed(value)}
+          />
+        </View>
+      </Section>
+
+      {/* maxFontSizeMultiplier caps the labels and, on iOS, the SF Symbols
+          (the split button's chevron included); try it at the largest text
+          sizes. A long press there on an icon button shows the Large
+          Content Viewer. */}
+      <Section title="Text Size Cap">
+        <Row label="Cap at 1.5×">
+          <Switch
+            style={ui.alignEnd}
+            testID="text-cap-switch"
+            value={textCap}
+            onValueChange={setTextCap}
+          />
+        </Row>
+        <Divider />
+        <View style={styles.wrap}>
+          <ButtonGroup
+            testID="button-group-toolbar"
+            buttons={TOOLBAR_BUTTONS}
+            variant="tonal"
+            size="medium"
+            maxFontSizeMultiplier={textCap ? 1.5 : undefined}
+            onPress={(value) => setLastPressed(`${value} (toolbar)`)}
+          />
+        </View>
+        <View style={styles.wrap}>
+          <SplitButton
+            testID="split-button-capped"
+            label="Send"
+            icon={SEND_ICON}
+            menu={REPLY_MENU}
+            menuAccessibilityLabel="Send options"
+            maxFontSizeMultiplier={textCap ? 1.5 : undefined}
+            onPress={() => setSplitAction('send')}
+            onMenuSelect={(id) => setSplitAction(id)}
           />
         </View>
       </Section>

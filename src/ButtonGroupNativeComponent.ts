@@ -146,6 +146,12 @@ export interface ButtonGroupNativeProps extends ViewProps {
   labelStyle?: ButtonGroupLabelStyleProps;
 
   /**
+   * Cap on the text-size scaling of the labels and, on iOS, the SF Symbols
+   * (the split button's chevron included); below 1 = no cap.
+   */
+  maxFontSizeMultiplier?: Double;
+
+  /**
    * What happens to buttons that don't fit: 'none' | 'menu' | 'wrap'
    * ('wrap' is Android only)
    */

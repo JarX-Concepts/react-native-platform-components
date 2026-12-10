@@ -59,6 +59,14 @@ export interface SplitButtonProps extends ViewProps {
   labelStyle?: LabelStyle;
 
   /**
+   * Largest scale the label's font can reach with the system text size
+   * (Dynamic Type / font scale), as on `Text` and `Button`: `undefined` or
+   * `0` means no cap; values of 1 or more cap it. On iOS it caps the main
+   * button's SF Symbol and the menu button's chevron too.
+   */
+  maxFontSizeMultiplier?: number;
+
+  /**
    * Haptic played when the main button is pressed or a menu item is picked
    * (not when the menu opens); a menu item's own `haptics` wins. Default:
    * none, like the native buttons. See {@link Haptics}.
@@ -122,6 +130,7 @@ export function SplitButton(props: SplitButtonProps): React.ReactElement {
     color,
     tintColor,
     labelStyle,
+    maxFontSizeMultiplier,
     haptics,
     onPress,
     onMenuSelect,
@@ -191,6 +200,7 @@ export function SplitButton(props: SplitButtonProps): React.ReactElement {
       androidRippleColor={android?.rippleColor}
       androidStrokeColor={android?.strokeColor}
       labelStyle={nativeLabelStyle}
+      maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       overflow="none"
       haptics={haptics ?? ''}
       onButtonPress={onPress ? handlePress : undefined}

@@ -187,6 +187,16 @@ describe('ButtonGroup', () => {
     act(() => tree.unmount());
   });
 
+  it('passes maxFontSizeMultiplier; unset means no cap (0)', () => {
+    const tree = render(<ButtonGroup buttons={BUTTONS} />);
+    expect(lastNativeProps().maxFontSizeMultiplier).toBe(0);
+    act(() =>
+      tree.update(<ButtonGroup buttons={BUTTONS} maxFontSizeMultiplier={1.5} />)
+    );
+    expect(lastNativeProps().maxFontSizeMultiplier).toBe(1.5);
+    act(() => tree.unmount());
+  });
+
   it('passes the classic Material 3 style through', () => {
     const tree = render(
       <ButtonGroup buttons={BUTTONS} android={{ material: 'm3' }} />
