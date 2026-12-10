@@ -1,5 +1,23 @@
 # Changelog
 
+# [1.15.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.14.0...v1.15.0) (2026-12-10)
+
+### Bug Fixes
+
+* **button:** cap the SF Symbol at maxFontSizeMultiplier on iOS ([4499af6](https://github.com/JarX-Concepts/react-native-platform-components/commit/4499af6f581e0fde7e5c8a36bf2208e40d1642a7))
+* **form-section:** type the Row ref and the demo's error color for every typecheck ([87f64a2](https://github.com/JarX-Concepts/react-native-platform-components/commit/87f64a296707b5bef90558cf23614ea9a28b9083))
+* **web:** draw the adapters' text in React Native Web's system font ([f45c4b0](https://github.com/JarX-Concepts/react-native-platform-components/commit/f45c4b02c5d0641485ae38ae709c350172c1db5c))
+
+### Features
+
+* **button-group:** maxFontSizeMultiplier on ButtonGroup and SplitButton ([c1b8c42](https://github.com/JarX-Concepts/react-native-platform-components/commit/c1b8c42ec683123a5c43eb2c68d5457aa7b077d5)), closes [#219](https://github.com/JarX-Concepts/react-native-platform-components/issues/219)
+* **button:** show the Large Content Viewer for iOS icon buttons ([09ee462](https://github.com/JarX-Concepts/react-native-platform-components/commit/09ee462fa5d4c79ecb56cf0bd6a53a181376947d))
+* **checkbox:** add labelStyle to Checkbox, Switch and RadioGroup ([f0c3eed](https://github.com/JarX-Concepts/react-native-platform-components/commit/f0c3eed8761bfdfc77431f9626e999fae5584644))
+* **form-section:** rows from nested components and validation messages in the footer ([8fc6987](https://github.com/JarX-Concepts/react-native-platform-components/commit/8fc698750cdb35add3cf2c08f51ed76c4c3620b5))
+* **glass-disclosure:** add pillNumberOfLines and pillEllipsizeMode ([0c54170](https://github.com/JarX-Concepts/react-native-platform-components/commit/0c541706aee0e775c50e09080de9ed6a4c0d6c84)), closes [#212](https://github.com/JarX-Concepts/react-native-platform-components/issues/212)
+* **radio-button:** add RadioButton and RadioButtonGroup ([63918b2](https://github.com/JarX-Concepts/react-native-platform-components/commit/63918b215cc5d662c2781ce49fce377ad7492fe9)), closes [#214](https://github.com/JarX-Concepts/react-native-platform-components/issues/214)
+* **radio-group:** tint Android radios in the error color ([95ae7f5](https://github.com/JarX-Concepts/react-native-platform-components/commit/95ae7f56c0c7ad1066e6ae4cb368b237f79df461))
+
 # [1.14.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.13.0...v1.14.0) (2026-11-30)
 
 ### Bug Fixes
