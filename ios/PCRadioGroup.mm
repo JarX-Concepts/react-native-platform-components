@@ -20,6 +20,7 @@
 #import "PCRadioGroupComponentDescriptors-custom.h"
 #import "PCRadioGroupShadowNode-custom.h"
 #import "PCRadioGroupState-custom.h"
+#import "PCLabelStyleFont.h"
 
 using namespace facebook::react;
 
@@ -134,6 +135,12 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
   // Colors arrive as SharedColor (already processed by React Native)
   if (!prevProps || newProps.color != prevProps->color) {
     _view.color = RCTUIColorFromSharedColor(newProps.color);
+  }
+
+  // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}
+  if (!prevProps ||
+      !platformcomponents::PCLabelStyleEqual(newProps.labelStyle, prevProps->labelStyle)) {
+    _view.labelFont = platformcomponents::PCBodyLabelFont(newProps.labelStyle);
   }
 
   if (!prevProps || newProps.maxFontSizeMultiplier != prevProps->maxFontSizeMultiplier) {

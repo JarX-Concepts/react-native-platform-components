@@ -4,12 +4,19 @@ import { StyleSheet, Text } from 'react-native';
 import { Switch } from 'react-native-platform-components';
 import { Divider, Row, Section, ui } from './DemoUI';
 
+const CELLULAR =
+  "Download over cellular data when Wi-Fi isn't available, which your carrier may charge for";
+
+// A smaller label than the platform's, as in a dense settings list
+const SMALL_LABEL = { fontSize: 13 } as const;
+
 export function SwitchDemo(): React.JSX.Element {
   const [wifi, setWifi] = useState(true);
   const [cellular, setCellular] = useState(false);
   const [notifications, setNotifications] = useState(false);
   const [checkIcon, setCheckIcon] = useState(true);
   const [starIcon, setStarIcon] = useState(false);
+  const [smallCellular, setSmallCellular] = useState(false);
   const [brand, setBrand] = useState(true);
   const [brandOff, setBrandOff] = useState(false);
   const [lastEvent, setLastEvent] = useState('(none)');
@@ -32,7 +39,7 @@ export function SwitchDemo(): React.JSX.Element {
         <Switch
           testID="switch-cellular"
           style={styles.row}
-          label="Download over cellular data when Wi-Fi isn't available, which your carrier may charge for"
+          label={CELLULAR}
           value={cellular}
           onValueChange={(value) => {
             setCellular(value);
@@ -47,6 +54,20 @@ export function SwitchDemo(): React.JSX.Element {
           value
           disabled
           onValueChange={(value) => setLastEvent(`bluetooth: ${value}`)}
+        />
+      </Section>
+
+      <Section title="Label style">
+        <Switch
+          testID="switch-small"
+          style={styles.row}
+          label={CELLULAR}
+          labelStyle={SMALL_LABEL}
+          value={smallCellular}
+          onValueChange={(value) => {
+            setSmallCellular(value);
+            setLastEvent(`small: ${value}`);
+          }}
         />
       </Section>
 

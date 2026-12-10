@@ -3,7 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import type { SwitchProps } from '../Switch';
-import { cssColor, usePrimaryColor } from './shared';
+import { cssColor, cssFont, SYSTEM_FONT, usePrimaryColor } from './shared';
 
 // Safari 17.4+ draws `<input type="checkbox" switch>` as a native switch;
 // other browsers ignore the attribute and draw a checkbox. React passes an
@@ -27,6 +27,7 @@ export function Switch(props: SwitchProps): React.ReactElement {
     // Browsers don't color a checkbox's track or thumb
     trackColor: _trackColor,
     thumbColor: _thumbColor,
+    labelStyle,
     haptics: _haptics,
     // Browsers scale text with page zoom, which has no cap
     maxFontSizeMultiplier: _maxFontSizeMultiplier,
@@ -77,12 +78,13 @@ export function Switch(props: SwitchProps): React.ReactElement {
           gap: 16,
           minHeight: 48,
           color: 'CanvasText',
+          fontFamily: SYSTEM_FONT,
           fontSize: 16,
           opacity: disabled ? 0.38 : 1,
           cursor: disabled ? 'default' : 'pointer',
         }}
       >
-        <span>{label}</span>
+        <span style={cssFont(labelStyle)}>{label}</span>
         {input}
       </label>
     </View>

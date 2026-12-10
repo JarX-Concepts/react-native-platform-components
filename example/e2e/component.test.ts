@@ -397,6 +397,18 @@ const waitForWidth = async (
   }
 };
 
+// The smallest touch target of a control's row: 44pt on iOS; 48dp on
+// Android, in pixels as Detox reports frames there
+const minTouchTarget = (): number => {
+  if (!isAndroid()) return 44;
+  const output = execSync(
+    `"${adbPath()}" -s ${device.id} shell wm density`
+  ).toString();
+  // "Physical density: 420", and "Override density: …" when one is set
+  const dpi = Number(output.trim().split('\n').pop()?.split(':')[1]);
+  return Math.floor(48 * (dpi / 160));
+};
+
 // A view's height (points on iOS, pixels on Android)
 const heightOf = async (testID: string): Promise<number> => {
   const attributes = (await element(by.id(testID)).getAttributes()) as {
@@ -404,6 +416,24 @@ const heightOf = async (testID: string): Promise<number> => {
     frame?: { height: number };
   };
   return attributes.frame?.height ?? attributes.height ?? 0;
+};
+
+// A view's height once it is no longer `from`, after something changed it
+// (the last height read when it doesn't change within the timeout)
+const heightChange = async (
+  testID: string,
+  from: number,
+  timeout = 5000
+): Promise<number> => {
+  const start = Date.now();
+  let height = await heightOf(testID);
+  while (height === from && Date.now() - start < timeout) {
+    await pause(250);
+    height = await heightOf(testID);
+  }
+  // Let the layout settle
+  await pause(300);
+  return heightOf(testID);
 };
 
 // Polls a Switch's on / off state (Detox's waitFor has no toggle check).
@@ -2979,6 +3009,169 @@ describe('Platform Components Example', () => {
     await expectRadio('rb-disabled-selected', true);
     await expectRadio('rb-error', true);
     await expectRadio('rb-color', true);
+  });
+
+  // labelStyle on Checkbox, RadioGroup and Switch (#220): the font sets the
+  // row's measured height, within the platform's touch target
+  it('should test selection label styles', async () => {
+    const touchTarget = minTouchTarget();
+    await selectDemo('Checkbox & Radio Group');
+    await scrollToId('checkbox-legal-size');
+    // The agreement in the fine print's 13pt wraps onto fewer lines than the
+    // same text in the default font
+    const terms = await heightOf('checkbox-terms');
+    const legal = await heightOf('checkbox-legal');
+    if (legal >= terms || legal < touchTarget) {
+      throw new Error(
+        `13pt agreement ${legal} tall, the default-size one ${terms}, touch target ${touchTarget}`
+      );
+    }
+    await expect(element(by.id('checkbox-legal'))).toHaveLabel(
+      'I have read and agree to the Terms of Service and the Privacy ' +
+        'Policy, and I agree to receive account notices by email.'
+    );
+    await element(by.id('checkbox-legal')).tap();
+    await expectCheckbox('checkbox-legal', true);
+    await expectText('checkbox-last-event', 'legal: true');
+
+    // A new labelStyle is measured again
+    await element(by.id('checkbox-legal-size')).tap();
+    const larger = await heightChange('checkbox-legal', legal);
+    if (larger <= legal) {
+      throw new Error(
+        `At 17pt the agreement is ${larger} tall, at 13pt ${legal}`
+      );
+    }
+    await element(by.id('checkbox-legal-size')).tap();
+    const back = await heightChange('checkbox-legal', larger);
+    if (Math.abs(back - legal) > 1) {
+      throw new Error(
+        `Back at 13pt the agreement is ${back} tall, was ${legal}`
+      );
+    }
+
+    // Radio group options: one line each, still the touch target, and no
+    // taller than a default option
+    await scrollToId('radio-sort-rating');
+    const sortRow = await heightOf('radio-sort-newest');
+    const defaultRow = await heightOf('radio-account-personal');
+    if (sortRow < touchTarget || sortRow > defaultRow + 1) {
+      throw new Error(
+        `Styled option ${sortRow} tall, default option ${defaultRow}, touch target ${touchTarget}`
+      );
+    }
+    await expect(element(by.id('radio-sort-price'))).toHaveLabel(
+      'Price, low to high'
+    );
+    await element(by.id('radio-sort-price')).tap();
+    await expectRadio('radio-sort-price', true);
+    await expectRadio('radio-sort-newest', false);
+    await expectText('checkbox-last-event', 'sort: price');
+
+    // Switch: the same long label at 13pt makes a shorter row
+    await element(by.id('demo-scroll')).scrollTo('top');
+    await selectDemo('Switch');
+    await scrollToId('switch-small');
+    const small = await heightOf('switch-small');
+    const cellular = await heightOf('switch-cellular');
+    if (small >= cellular) {
+      throw new Error(
+        `13pt switch row ${small} tall, the default-size one ${cellular}`
+      );
+    }
+    await element(by.id('switch-small')).tap();
+    await expectToggle('switch-small', true);
+    await expectText('switch-last-event', 'small: true');
+  });
+
+  // The styled labels still follow the system text size: they wrap onto more
+  // lines at AX5 (iOS) / font scale 2.0 (Android)
+  it('should test selection label styles at large text sizes', async () => {
+    const heights = async () => ({
+      legal: await heightOf('checkbox-legal'),
+      sort: await heightOf('radio-sort-newest'),
+    });
+    // On Android a one-line option's text (30sp at font scale 2.0) still
+    // fits the radio button's 48dp minimum height, so it doesn't grow there
+    const fitsMinimum = (key: string) => isAndroid() && key === 'sort';
+    const expectGrown = (
+      large: { [key: string]: number },
+      before: { [key: string]: number }
+    ) => {
+      for (const key of Object.keys(before)) {
+        const factor = fitsMinimum(key) ? 1 : 1.5;
+        if (large[key]! < before[key]! * factor) {
+          throw new Error(
+            `At the largest text size ${JSON.stringify(large)}, default ${JSON.stringify(before)}: ` +
+              `${key} did not grow`
+          );
+        }
+      }
+    };
+
+    if (isAndroid()) {
+      const fontScale = (scale: string) =>
+        execSync(
+          `"${adbPath()}" -s ${device.id} shell settings put system font_scale ${scale}`
+        );
+      const measure = async () => {
+        await waitFor(element(by.id('demo-picker')))
+          .toBeVisible()
+          .withTimeout(10000);
+        await selectDemo('Checkbox & Radio Group');
+        await scrollToId('radio-sort-rating');
+        const selection = await heights();
+        await selectDemo('Switch');
+        await scrollToId('switch-small');
+        return { ...selection, small: await heightOf('switch-small') };
+      };
+      const before = await measure();
+      try {
+        fontScale('2.0');
+        await device.launchApp({ newInstance: true });
+        expectGrown(await measure(), before);
+      } finally {
+        fontScale('1.0');
+      }
+      await device.launchApp({ newInstance: true });
+      return;
+    }
+
+    const contentSize = (size: string) =>
+      execSync(`xcrun simctl ui ${device.id} content_size ${size}`);
+    // At runtime: the rows re-measure when the text size changes, and again
+    // when it goes back. Frames are read without scrolling: the page moves
+    // as the text grows
+    const atLargestSize = async <T extends { [key: string]: number }>(
+      read: () => Promise<T>
+    ) => {
+      const before = await read();
+      try {
+        contentSize('accessibility-extra-extra-extra-large');
+        await pause(1500);
+        expectGrown(await read(), before);
+      } finally {
+        contentSize('large');
+      }
+      await pause(1500);
+      const after = await read();
+      if (JSON.stringify(after) !== JSON.stringify(before)) {
+        throw new Error(
+          `Back at the default size ${JSON.stringify(after)}, was ${JSON.stringify(before)}`
+        );
+      }
+    };
+
+    await selectDemo('Checkbox & Radio Group');
+    await scrollToId('radio-sort-rating');
+    await atLargestSize(heights);
+
+    await element(by.id('demo-scroll')).scrollTo('top');
+    await selectDemo('Switch');
+    await scrollToId('switch-small');
+    await atLargestSize(async () => ({
+      small: await heightOf('switch-small'),
+    }));
   });
 
   it('should test Floating Action Button functionality', async () => {

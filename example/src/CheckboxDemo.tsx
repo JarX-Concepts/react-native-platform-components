@@ -7,11 +7,25 @@ import {
   type CheckboxState,
   type RadioGroupOption,
 } from 'react-native-platform-components';
-import { Divider, PillButton, Row, Section, ui } from './DemoUI';
+import { Divider, PillButton, Row, Section, ui, useDemoColors } from './DemoUI';
 
 const TERMS =
   'I have read and agree to the Terms of Service and the Privacy Policy, ' +
   'and I agree to receive account notices by email.';
+
+const LEGAL =
+  'Your account is held by Example Bank, N.A., Member FDIC. Rates and fees ' +
+  'may change. Transfers made after 8 p.m. ET are processed the next ' +
+  'business day.';
+
+const SORT_ORDERS: readonly RadioGroupOption[] = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'price', label: 'Price, low to high' },
+  { value: 'rating', label: 'Highest rated' },
+];
+
+// Bolder option labels than the platform's
+const SORT_LABEL_STYLE = { fontSize: 15, fontWeight: '600' } as const;
 
 const CHANNELS = [
   { value: 'email', label: 'Email' },
@@ -54,10 +68,16 @@ function labelOf(options: readonly RadioGroupOption[], value: string | null) {
 }
 
 export function CheckboxDemo(): React.JSX.Element {
+  const colors = useDemoColors();
   // Agreement, validated on submit
   const [terms, setTerms] = useState(false);
   const [termsError, setTermsError] = useState<string | undefined>();
   const [submitted, setSubmitted] = useState('Not submitted');
+
+  // An agreement in the fine print's size
+  const [legal, setLegal] = useState(false);
+  const [finePrintSize, setFinePrintSize] = useState(13);
+  const [sort, setSort] = useState('newest');
 
   // A parent checkbox over its children
   const [channels, setChannels] = useState<Channel[]>(['email']);
@@ -118,6 +138,39 @@ export function CheckboxDemo(): React.JSX.Element {
             {terms ? 'Accepted' : 'Not accepted'} · {submitted}
           </Text>
         </Row>
+      </Section>
+
+      <Section title="Small legal text (labelStyle)">
+        <View style={styles.content}>
+          <Text
+            testID="checkbox-legal-text"
+            style={[
+              styles.legal,
+              { color: colors.placeholder, fontSize: finePrintSize },
+            ]}
+          >
+            {LEGAL}
+          </Text>
+          {/* The agreement matches the fine print's size */}
+          <Checkbox
+            testID="checkbox-legal"
+            label={TERMS}
+            labelStyle={{ fontSize: finePrintSize }}
+            checked={legal}
+            onCheckedChange={(checked) => {
+              setLegal(checked);
+              setLastEvent(`legal: ${checked}`);
+            }}
+          />
+        </View>
+        <Divider />
+        <View style={styles.actions}>
+          <PillButton
+            testID="checkbox-legal-size"
+            label={`Text size ${finePrintSize}`}
+            onPress={() => setFinePrintSize((size) => (size === 13 ? 17 : 13))}
+          />
+        </View>
       </Section>
 
       <Section title="Indeterminate (parent and children)">
@@ -236,6 +289,22 @@ export function CheckboxDemo(): React.JSX.Element {
         </Row>
       </Section>
 
+      <Section title="Radio group label style">
+        <View style={styles.content}>
+          <RadioGroup
+            testID="radio-sort"
+            accessibilityLabel="Sort by"
+            options={SORT_ORDERS}
+            value={sort}
+            labelStyle={SORT_LABEL_STYLE}
+            onValueChange={(value) => {
+              setSort(value);
+              setLastEvent(`sort: ${value}`);
+            }}
+          />
+        </View>
+      </Section>
+
       <Section title="Disabled group">
         <View style={styles.content}>
           <RadioGroup
@@ -291,6 +360,7 @@ export function CheckboxDemo(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 14, paddingVertical: 4 },
+  legal: { paddingTop: 8 },
   // A child checkbox starts under its parent's label
   children: { marginStart: 34 },
   actions: {

@@ -1,5 +1,5 @@
 // Checkbox.tsx
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import type { ColorValue, ViewProps } from 'react-native';
 
 import NativeCheckbox, {
@@ -7,6 +7,7 @@ import NativeCheckbox, {
 } from './CheckboxNativeComponent';
 import { useFormSectionRow } from './FormSectionContext';
 import type { Haptics } from './haptics';
+import { normalizeLabelStyle, type LabelStyle } from './labelStyle';
 
 /**
  * A checkbox's state. `'indeterminate'` is the mixed state of a parent
@@ -58,6 +59,15 @@ export interface CheckboxProps extends ViewProps {
   error?: boolean | string;
 
   /**
+   * Label font, such as a 13pt label to match the legal text above an
+   * agreement checkbox. Each field falls back to the platform's (iOS: the
+   * body style; Android: the Material theme's). It scales with Dynamic Type
+   * / the font scale (capped by `maxFontSizeMultiplier`). The box and the
+   * error message keep their own size.
+   */
+  labelStyle?: LabelStyle;
+
+  /**
    * Haptic played when the user toggles the checkbox. Default: none, like
    * the native controls. See {@link Haptics}.
    */
@@ -92,12 +102,18 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
     disabled,
     color,
     error,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     accessibilityLabel,
     testID,
     ...viewProps
   } = props;
+
+  const nativeLabelStyle = useMemo(
+    () => normalizeLabelStyle(labelStyle),
+    [labelStyle]
+  );
 
   // Controlled, like React Native's Switch: every toggle re-renders with a
   // new event count, so native applies `checked` again and a toggle the
@@ -126,6 +142,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
       errorText={typeof error === 'string' ? error : ''}
       interactivity={disabled ? 'disabled' : 'enabled'}
       color={color}
+      labelStyle={nativeLabelStyle}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       spokenLabel={accessibilityLabel ?? ''}
       haptics={haptics ?? ''}

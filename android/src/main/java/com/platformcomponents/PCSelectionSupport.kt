@@ -20,11 +20,14 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.widget.TextViewCompat
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableNativeMap
 import com.facebook.react.uimanager.PixelUtil
 import com.facebook.react.uimanager.ReactCompoundViewGroup
 import com.facebook.react.uimanager.StateWrapper
 import com.facebook.react.views.scroll.ReactScrollViewHelper
+import com.platformcomponents.PCButtonSupport.doubleOr
+import com.platformcomponents.PCButtonSupport.stringOr
 import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
 import com.google.android.material.checkbox.MaterialCheckBox
@@ -355,6 +358,38 @@ abstract class PCSelectionHostView(context: Context) :
         putDouble("height", heightDp.toDouble())
       }
       wrapper.updateState(stateData)
+    }
+  }
+}
+
+/**
+ * The `labelStyle` of Checkbox, RadioGroup and Switch: the label's font
+ * fields, empty / 0 = the theme's.
+ */
+data class PCLabelStyle(
+  val fontFamily: String = "",
+  val fontSize: Float = 0f,
+  val fontWeight: String = "",
+  val fontStyle: String = ""
+) {
+  /** Whether it sets the typeface, not only the size. */
+  val setsTypeface: Boolean
+    get() = fontFamily.isNotEmpty() || fontWeight.isNotEmpty() || fontStyle.isNotEmpty()
+
+  /** Applies the fields that are set to [view]'s font; call before capping its size. */
+  fun applyTo(view: TextView) =
+    PCButtonSupport.applyFont(view, fontFamily, fontSize, fontWeight, fontStyle)
+
+  companion object {
+    /** Reads the prop's map; null = the theme's font. */
+    fun from(map: ReadableMap?): PCLabelStyle {
+      if (map == null) return PCLabelStyle()
+      return PCLabelStyle(
+        fontFamily = map.stringOr("fontFamily", ""),
+        fontSize = map.doubleOr("fontSize", 0.0).toFloat(),
+        fontWeight = map.stringOr("fontWeight", ""),
+        fontStyle = map.stringOr("fontStyle", "")
+      )
     }
   }
 }

@@ -5,6 +5,7 @@ import type { ColorValue, NativeSyntheticEvent, ViewProps } from 'react-native';
 import NativeSwitch, { type SwitchChangeEvent } from './SwitchNativeComponent';
 import type { Haptics } from './haptics';
 import { NO_ICON, resolveIcon, type PlatformIcon } from './icons';
+import { normalizeLabelStyle, type LabelStyle } from './labelStyle';
 
 /**
  * The icon on an Android switch's thumb. `'check'` is Material's check
@@ -74,6 +75,14 @@ export interface SwitchProps extends ViewProps {
   thumbColor?: ColorValue;
 
   /**
+   * Font of the row's `label`, such as a smaller label to match the text
+   * around it. Each field falls back to the platform's (iOS: the body style;
+   * Android: Material's Body Large). It scales with Dynamic Type / the font
+   * scale (capped by `maxFontSizeMultiplier`). The switch keeps its size.
+   */
+  labelStyle?: LabelStyle;
+
+  /**
    * Haptic played when the user toggles the switch. Default: none beyond
    * the platform switch's own. See {@link Haptics}.
    */
@@ -114,12 +123,18 @@ export function Switch(props: SwitchProps): React.ReactElement {
     color,
     trackColor,
     thumbColor,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     accessibilityLabel,
     android,
     ...viewProps
   } = props;
+
+  const nativeLabelStyle = useMemo(
+    () => normalizeLabelStyle(labelStyle),
+    [labelStyle]
+  );
 
   const thumbIcon = android?.thumbIcon;
   const nativeThumbIcon = useMemo(
@@ -149,6 +164,7 @@ export function Switch(props: SwitchProps): React.ReactElement {
       trackColor={trackColor}
       thumbColor={thumbColor}
       thumbIcon={nativeThumbIcon}
+      labelStyle={nativeLabelStyle}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       spokenLabel={accessibilityLabel ?? ''}
       haptics={haptics ?? ''}

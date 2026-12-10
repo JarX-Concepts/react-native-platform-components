@@ -1,6 +1,7 @@
 // labelStyle.ts
 //
-// Label font props shared by SegmentedControl, Button and ButtonGroup.
+// Label font props shared by the controls with a `labelStyle` (Button,
+// ButtonGroup, SegmentedControl, the selection controls, ...).
 import type { TextStyle } from 'react-native';
 
 /**

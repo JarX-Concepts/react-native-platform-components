@@ -10,7 +10,12 @@ import {
   isWithinInputBounds,
   parseInputValue,
 } from './dateInput';
-import { BUTTON_BASE, eventValue, usePrimaryColor } from './shared';
+import {
+  BUTTON_BASE,
+  eventValue,
+  usePrimaryColor,
+  SYSTEM_FONT,
+} from './shared';
 
 const INPUT_STYLE = {
   boxSizing: 'border-box',
@@ -19,7 +24,7 @@ const INPUT_STYLE = {
   padding: '0 12px',
   border: '1px solid color-mix(in srgb, CanvasText 30%, transparent)',
   borderRadius: 8,
-  fontFamily: 'inherit',
+  fontFamily: SYSTEM_FONT,
   fontSize: 16,
   color: 'inherit',
   backgroundColor: 'transparent',
