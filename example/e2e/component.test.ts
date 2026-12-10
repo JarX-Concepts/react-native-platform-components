@@ -3091,6 +3091,90 @@ describe('Platform Components Example', () => {
     await expectPillBetweenButtons();
   });
 
+  // #212: in a navigation-bar slot the pill's title stays on one line
+  // (pillNumberOfLines={1}). At AX5 on iOS and font scale 2.0 on Android,
+  // capped at 1.5x, the pill is no taller than at the default size and stays
+  // clear of the first message under the header, and its label is still the
+  // full title. With the default two lines the title wraps and overlaps it.
+  // On Android a font scale change restarts the activity, so the demo is set
+  // up again after each change.
+  it('should test Glass Disclosure one-line pill at large text sizes', async () => {
+    const title = 'Traditional IRA (*6789)';
+    const toggle = async (testID: string) => {
+      await scrollToId(testID);
+      await element(by.id(testID)).tap();
+      // Back up to the header, without scrolling a page already at the top
+      await scrollToId('disclosure-header-channels', 'up');
+      await pause(800);
+    };
+    const showAccount = async () => {
+      await waitFor(element(by.id('demo-picker')))
+        .toBeVisible()
+        .withTimeout(10000);
+      await selectDemo('Glass Disclosure');
+      await toggle('disclosure-account-switch');
+      await toggle('disclosure-one-line-switch');
+      await expectLabel('disclosure-pill', title);
+    };
+    // The pill's frame, and whether it ends above the first message
+    const measure = async () => {
+      const pill = await frameOf(by.id('disclosure-pill'));
+      const message = await frameOf(by.id('disclosure-first-message'));
+      return { pill, clear: pill.y + pill.height <= message.y };
+    };
+    const textSize = (large: boolean) =>
+      isAndroid()
+        ? execSync(
+            `"${adbPath()}" -s ${device.id} shell settings put system font_scale ${large ? '2.0' : '1.0'}`
+          )
+        : execSync(
+            `xcrun simctl ui ${device.id} content_size ${large ? 'accessibility-extra-extra-extra-large' : 'large'}`
+          );
+
+    await showAccount();
+    const normal = await measure();
+    if (!normal.clear) {
+      throw new Error(
+        `At the default size the pill ${JSON.stringify(normal.pill)} overlaps the first message`
+      );
+    }
+    try {
+      textSize(true);
+      if (isAndroid()) {
+        await device.launchApp({ newInstance: true });
+        await showAccount();
+      } else {
+        await pause(1500);
+      }
+      // One line: the header row's height, above the first message
+      const large = await measure();
+      if (large.pill.height > normal.pill.height + 1 || !large.clear) {
+        throw new Error(
+          `At the largest text size the one-line pill is ${JSON.stringify(large.pill)} ` +
+            `(${JSON.stringify(normal.pill)} at the default size), clear of the first message: ${large.clear}`
+        );
+      }
+      await expectLabel('disclosure-pill', title);
+
+      // Two lines, the default: taller, over the first message
+      await toggle('disclosure-one-line-switch');
+      const wrapped = await measure();
+      if (wrapped.pill.height <= large.pill.height || wrapped.clear) {
+        throw new Error(
+          `With two lines the pill is ${JSON.stringify(wrapped.pill)}: expected it to wrap over the first message`
+        );
+      }
+      await expectLabel('disclosure-pill', title);
+    } finally {
+      textSize(false);
+    }
+    if (isAndroid()) {
+      await device.launchApp({ newInstance: true });
+    } else {
+      await pause(1500);
+    }
+  });
+
   it('should test Progress Indicator functionality', async () => {
     await selectDemo('Progress Indicator');
 
