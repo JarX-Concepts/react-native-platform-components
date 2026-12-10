@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import type { ActionSheetProps } from '../ActionSheet';
 import { ModalDialog } from './ModalDialog';
 import { Icon } from './Icon';
+import { SYSTEM_FONT } from './shared';
 
 // Material 3 baseline error color, as on Android
 const DESTRUCTIVE_COLOR = '#B3261E';
@@ -81,7 +82,7 @@ export function ActionSheet(props: ActionSheetProps): React.ReactElement {
                     padding: '0 12px',
                     border: 'none',
                     borderRadius: 8,
-                    fontFamily: 'inherit',
+                    fontFamily: SYSTEM_FONT,
                     fontSize: 16,
                     textAlign: 'start',
                     color,
@@ -111,7 +112,7 @@ export function ActionSheet(props: ActionSheetProps): React.ReactElement {
                 padding: '0 12px',
                 border: 'none',
                 borderRadius: 8,
-                fontFamily: 'inherit',
+                fontFamily: SYSTEM_FONT,
                 fontSize: 16,
                 fontWeight: 600,
                 color: 'inherit',

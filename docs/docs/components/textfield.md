@@ -212,6 +212,8 @@ A field without a `label` has the placeholder as its only hint and, on Android, 
 />
 ```
 
+In an iOS [FormSection](/components/formsection#validation-messages) a string `error` is listed under the card, in the section footer, as UIKit's grouped lists do, so the row keeps its height. The field keeps its red caption and its supporting text, VoiceOver reads the message as the field's hint, and `supportingTextTestID` identifies the message there. Android and web keep it below the field.
+
 The line below the field comes and goes with its text, so a message appearing moves whatever is under the field. `reserveSupportingText` keeps the line, one line tall, while it's empty, so a form stays still as errors come and go. That's Material's `app:errorEnabled="true"` set up front, and a fixed-height message label on iOS:
 
 ```tsx

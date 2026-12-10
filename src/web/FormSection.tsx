@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { FormSectionProps } from '../FormSection';
+import type { FormSectionProps, FormSectionRowProps } from '../FormSection';
 
 /**
  * The children as they are, as on Android, with the header above them (a
@@ -36,6 +36,11 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
       ) : null}
     </View>
   );
+}
+
+/** The children as they are, as on Android. */
+export function FormSectionRow(props: FormSectionRowProps): React.ReactElement {
+  return <>{props.children}</>;
 }
 
 // CSS system colors follow the page's color scheme

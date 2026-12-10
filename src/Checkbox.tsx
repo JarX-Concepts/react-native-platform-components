@@ -1,12 +1,13 @@
 // Checkbox.tsx
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import type { ColorValue, ViewProps } from 'react-native';
 
 import NativeCheckbox, {
   type CheckboxChangeEvent,
 } from './CheckboxNativeComponent';
-import { useFormSectionRow } from './FormSectionContext';
+import { useFormSectionMessage, useFormSectionRow } from './FormSectionContext';
 import type { Haptics } from './haptics';
+import { normalizeLabelStyle, type LabelStyle } from './labelStyle';
 
 /**
  * A checkbox's state. `'indeterminate'` is the mixed state of a parent
@@ -53,9 +54,20 @@ export interface CheckboxProps extends ViewProps {
   /**
    * Error state. `true` shows the error look (Material 3's error colors on
    * Android, a red symbol on iOS). A string also shows that message under
-   * the label, and screen readers announce it with the checkbox.
+   * the label, and screen readers announce it with the checkbox. In an iOS
+   * `FormSection` the message is listed under the card instead, in the
+   * section footer, and VoiceOver still reads it with the checkbox.
    */
   error?: boolean | string;
+
+  /**
+   * Label font, such as a 13pt label to match the legal text above an
+   * agreement checkbox. Each field falls back to the platform's (iOS: the
+   * body style; Android: the Material theme's). It scales with Dynamic Type
+   * / the font scale (capped by `maxFontSizeMultiplier`). The box and the
+   * error message keep their own size.
+   */
+  labelStyle?: LabelStyle;
 
   /**
    * Haptic played when the user toggles the checkbox. Default: none, like
@@ -92,12 +104,24 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
     disabled,
     color,
     error,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     accessibilityLabel,
     testID,
     ...viewProps
   } = props;
+
+  // In an iOS FormSection the message is listed under the card; VoiceOver
+  // still reads it with the checkbox
+  const inFooter = useFormSectionMessage(
+    error && typeof error === 'string' ? error : null
+  );
+
+  const nativeLabelStyle = useMemo(
+    () => normalizeLabelStyle(labelStyle),
+    [labelStyle]
+  );
 
   // Controlled, like React Native's Switch: every toggle re-renders with a
   // new event count, so native applies `checked` again and a toggle the
@@ -124,8 +148,10 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
       label={label ?? ''}
       errorState={error ? 'error' : 'none'}
       errorText={typeof error === 'string' ? error : ''}
+      errorTextDisplay={inFooter ? 'accessibility' : 'inline'}
       interactivity={disabled ? 'disabled' : 'enabled'}
       color={color}
+      labelStyle={nativeLabelStyle}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       spokenLabel={accessibilityLabel ?? ''}
       haptics={haptics ?? ''}

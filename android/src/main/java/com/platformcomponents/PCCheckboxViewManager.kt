@@ -1,6 +1,7 @@
 package com.platformcomponents
 
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.ReactStylesDiffMap
 import com.facebook.react.uimanager.SimpleViewManager
@@ -52,10 +53,13 @@ class PCCheckboxViewManager :
     }
   }
 
-  /** Applies `checked` again once JS has answered a toggle (checkedEventCount). */
+  /**
+   * Rebuilds the checkbox if a prop needed it, then applies `checked` again,
+   * also once JS has answered a toggle (checkedEventCount).
+   */
   override fun onAfterUpdateTransaction(view: PCCheckboxView) {
     super.onAfterUpdateTransaction(view)
-    view.syncChecked()
+    view.commit()
   }
 
   // "true" | "false" | "indeterminate"
@@ -80,6 +84,10 @@ class PCCheckboxViewManager :
     view.applyError(view.errorState, value ?: "")
   }
 
+  // iOS only: an iOS FormSection lists the message under the card. Material
+  // keeps it with the control.
+  override fun setErrorTextDisplay(view: PCCheckboxView, value: String?) = Unit
+
   override fun setInteractivity(view: PCCheckboxView, value: String?) {
     view.applyInteractivity(value)
   }
@@ -87,6 +95,11 @@ class PCCheckboxViewManager :
   // Colors arrive already processed by React Native (ARGB ints)
   override fun setColor(view: PCCheckboxView, value: Int?) {
     view.applyColor(value)
+  }
+
+  // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}; empty / 0 = default
+  override fun setLabelStyle(view: PCCheckboxView, value: ReadableMap?) {
+    view.applyLabelStyle(PCLabelStyle.from(value))
   }
 
   override fun setMaxFontSizeMultiplier(view: PCCheckboxView, value: Double) {

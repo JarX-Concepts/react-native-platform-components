@@ -50,15 +50,76 @@ export function cssColor(color: ColorValue | undefined): string | undefined {
   return typeof color === 'string' ? color : undefined;
 }
 
-/** A label font as CSS. */
+/**
+ * The font of the text these components draw in DOM elements (`<label>`,
+ * `<span>`, `<button>`, `<input>`): React Native Web's `System` stack, the
+ * font of its `Text` (`font: 14px System` in react-native-web's Text). The
+ * DOM text would otherwise take the page's font, which is the browser's
+ * default serif on a page that sets none, as React Native Web's own pages
+ * don't. Form controls don't inherit a font at all.
+ */
+export const SYSTEM_FONT =
+  '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+
+const GENERIC_FAMILIES = new Set([
+  'serif',
+  'sans-serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+  'ui-serif',
+  'ui-sans-serif',
+  'ui-monospace',
+  'ui-rounded',
+  'math',
+  'emoji',
+  'fangsong',
+]);
+
+/**
+ * A `fontFamily` prop as CSS. As React Native Web does, `System` is its
+ * system stack and `monospace` the browser's monospace. A font list that
+ * doesn't end in a generic family gets `sans-serif`, so a web font that
+ * hasn't loaded (or a native-only family) falls back to a sans-serif font
+ * rather than the browser's default serif. No family: {@link SYSTEM_FONT}.
+ */
+export function cssFontFamily(family: string | undefined): string {
+  const names = (family ?? '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
+  if (names.length === 0) return SYSTEM_FONT;
+  if (names.length === 1 && names[0] === 'monospace') {
+    return 'monospace,monospace';
+  }
+  const stack = names.map((name) => {
+    if (name === 'System') return SYSTEM_FONT;
+    // Quoted, so a name with spaces or digits stays one family
+    if (/^["']/.test(name) || GENERIC_FAMILIES.has(name)) return name;
+    return `"${name.replace(/"/g, '\\"')}"`;
+  });
+  const last = names[names.length - 1]!;
+  if (!GENERIC_FAMILIES.has(last) && last !== 'System') {
+    stack.push('sans-serif');
+  }
+  return stack.join(',');
+}
+
+/** A label font as CSS: only the fields that are set. */
 export function cssFont(labelStyle: LabelStyle | undefined): CSSStyle {
-  if (!labelStyle) return {};
-  return {
-    fontFamily: labelStyle.fontFamily,
-    fontSize: labelStyle.fontSize,
-    fontWeight: labelStyle.fontWeight,
-    fontStyle: labelStyle.fontStyle,
-  };
+  const style: CSSStyle = {};
+  if (!labelStyle) return style;
+  if (labelStyle.fontFamily) {
+    style.fontFamily = cssFontFamily(labelStyle.fontFamily);
+  }
+  if (labelStyle.fontSize !== undefined) style.fontSize = labelStyle.fontSize;
+  if (labelStyle.fontWeight !== undefined) {
+    style.fontWeight = labelStyle.fontWeight;
+  }
+  if (labelStyle.fontStyle !== undefined)
+    style.fontStyle = labelStyle.fontStyle;
+  return style;
 }
 
 /**
@@ -187,7 +248,7 @@ export const BUTTON_BASE: CSSStyle = {
   justifyContent: 'center',
   gap: 8,
   boxSizing: 'border-box',
-  fontFamily: 'inherit',
+  fontFamily: SYSTEM_FONT,
   fontWeight: 500,
   cursor: 'pointer',
   whiteSpace: 'nowrap',

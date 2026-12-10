@@ -1,12 +1,22 @@
 // FormSectionDemo.tsx
 import React, { useState } from 'react';
-import { Platform, PlatformColor, StyleSheet, Text, View } from 'react-native';
 import {
+  Platform,
+  PlatformColor,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {
+  Button,
   Checkbox,
   FormSection,
   SelectionMenu,
   Switch,
   TextField,
+  useFormSectionMessage,
+  type TextFieldProps,
 } from 'react-native-platform-components';
 import { useDemoColors } from './DemoUI';
 
@@ -108,12 +118,255 @@ export function FormSectionDemo(): React.JSX.Element {
         />
       </FormSection>
 
+      <ShippingForm />
+
       <Text style={[styles.note, { color: colors.placeholder }]}>
         {Platform.OS === 'ios'
           ? "The second section's header stops growing at twice the default text size (maxFontSizeMultiplier)."
           : 'Android shows the rows as they are, with the header and footer as text.'}
       </Text>
     </View>
+  );
+}
+
+// A form built from the app's own components: an address component with
+// four fields and a suggestions row that comes and goes, and a section
+// component shown on a condition, with a custom field one level down. Each
+// field wraps itself in a FormSection.Row; validation messages go under the
+// card on iOS and stay in the rows on Android.
+interface Address {
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+}
+
+type Errors = Partial<Record<keyof Address | 'company' | 'taxID', string>>;
+
+const EMPTY_ADDRESS: Address = { street: '', city: '', state: '', zip: '' };
+
+const SUGGESTION: Address = {
+  street: '1 Infinite Loop',
+  city: 'Cupertino',
+  state: 'CA',
+  zip: '95014',
+};
+
+function validate(address: Address, business: boolean, taxID: string) {
+  const errors: Errors = {};
+  if (!address.street.trim()) errors.street = 'Enter a street address.';
+  if (!address.city.trim()) errors.city = 'Enter a city.';
+  if (!/^[A-Za-z]{2}$/.test(address.state)) {
+    errors.state = 'Enter a two-letter state code.';
+  }
+  if (!/^\d{5}$/.test(address.zip)) errors.zip = 'Enter a five-digit ZIP code.';
+  if (business && !/^\d{2}-\d{7}$/.test(taxID)) {
+    errors.taxID = 'Enter the tax ID as 12-3456789.';
+  }
+  return errors;
+}
+
+function ShippingForm(): React.JSX.Element {
+  const [address, setAddress] = useState(EMPTY_ADDRESS);
+  const [business, setBusiness] = useState(false);
+  const [company, setCompany] = useState('');
+  const [taxID, setTaxID] = useState('');
+  // Messages show once the form has been checked, and update as you type
+  const [checked, setChecked] = useState(false);
+  const errors = checked ? validate(address, business, taxID) : {};
+
+  return (
+    <View style={styles.shipping}>
+      <FormSection
+        testID="form-ship"
+        header="Shipping address"
+        footer="We ship within the United States."
+        labelWidth={90}
+        style={styles.section}
+      >
+        <Switch
+          testID="form-ship-business"
+          label="Business address"
+          value={business}
+          onValueChange={setBusiness}
+        />
+        <AddressFields value={address} onChange={setAddress} errors={errors} />
+        {business && (
+          <BusinessFields
+            company={company}
+            onCompanyChange={setCompany}
+            taxID={taxID}
+            onTaxIDChange={setTaxID}
+            errors={errors}
+          />
+        )}
+      </FormSection>
+      <View style={styles.buttons}>
+        <Button
+          testID="form-ship-check"
+          label="Check"
+          variant="tonal"
+          onPress={() => setChecked(true)}
+        />
+        <Button
+          testID="form-ship-reset"
+          label="Reset"
+          variant="text"
+          onPress={() => {
+            setChecked(false);
+            setAddress(EMPTY_ADDRESS);
+            setTaxID('');
+            setCompany('');
+          }}
+        />
+      </View>
+    </View>
+  );
+}
+
+// The app's field wrapper: a FormSection row with a TextField, its error
+// string listed under the card on iOS
+function FormField(props: TextFieldProps): React.JSX.Element {
+  return (
+    <FormSection.Row>
+      <TextField
+        {...props}
+        supportingTextTestID={
+          props.testID ? `${props.testID}-error` : undefined
+        }
+      />
+    </FormSection.Row>
+  );
+}
+
+// An address component: one child of the section, five rows
+function AddressFields(props: {
+  value: Address;
+  onChange: (value: Address) => void;
+  errors: Errors;
+}): React.JSX.Element {
+  const { value, onChange, errors } = props;
+  const colors = useDemoColors();
+  const set = (part: Partial<Address>) => onChange({ ...value, ...part });
+  // A suggestion for a partial street, in its own row under the street
+  const query = value.street.trim().toLowerCase();
+  const suggest =
+    query.length > 0 &&
+    value.street !== SUGGESTION.street &&
+    SUGGESTION.street.toLowerCase().startsWith(query);
+  return (
+    <View>
+      <FormField
+        testID="form-ship-street"
+        label="Street"
+        placeholder="Required"
+        value={value.street}
+        onChangeText={(street) => set({ street })}
+        autoComplete="off"
+        error={errors.street}
+      />
+      {suggest && (
+        <FormSection.Row>
+          <Pressable
+            testID="form-ship-suggestion"
+            accessibilityRole="button"
+            onPress={() => onChange(SUGGESTION)}
+          >
+            <Text style={[styles.suggestion, { color: colors.link }]}>
+              {SUGGESTION.street}, {SUGGESTION.city}, {SUGGESTION.state}{' '}
+              {SUGGESTION.zip}
+            </Text>
+          </Pressable>
+        </FormSection.Row>
+      )}
+      <FormField
+        testID="form-ship-city"
+        label="City"
+        placeholder="Required"
+        value={value.city}
+        onChangeText={(city) => set({ city })}
+        error={errors.city}
+      />
+      <FormField
+        testID="form-ship-state"
+        label="State"
+        placeholder="CA"
+        value={value.state}
+        onChangeText={(state) => set({ state })}
+        autoCapitalize="characters"
+        maxLength={2}
+        error={errors.state}
+      />
+      <FormField
+        testID="form-ship-zip"
+        label="ZIP"
+        placeholder="95014"
+        value={value.zip}
+        onChangeText={(zip) => set({ zip })}
+        keyboardType="numbers-and-punctuation"
+        error={errors.zip}
+      />
+    </View>
+  );
+}
+
+// A section component shown on a condition, with a custom field inside
+function BusinessFields(props: {
+  company: string;
+  onCompanyChange: (company: string) => void;
+  taxID: string;
+  onTaxIDChange: (taxID: string) => void;
+  errors: Errors;
+}): React.JSX.Element {
+  return (
+    <>
+      <FormField
+        testID="form-ship-company"
+        label="Company"
+        placeholder="Optional"
+        value={props.company}
+        onChangeText={props.onCompanyChange}
+      />
+      <View>
+        <TaxIDField
+          value={props.taxID}
+          onChangeText={props.onTaxIDChange}
+          message={props.errors.taxID}
+        />
+      </View>
+    </>
+  );
+}
+
+// A custom field: its own label and message, with useFormSectionMessage to
+// list the message under the card on iOS
+function TaxIDField(props: {
+  value: string;
+  onChangeText: (value: string) => void;
+  message?: string;
+}): React.JSX.Element {
+  const inFooter = useFormSectionMessage(props.message, {
+    testID: 'form-ship-tax-id-error',
+  });
+  return (
+    <FormSection.Row>
+      <View style={styles.taxID}>
+        <TextField
+          testID="form-ship-tax-id"
+          label="Tax ID"
+          placeholder="12-3456789"
+          value={props.value}
+          onChangeText={props.onChangeText}
+          keyboardType="numbers-and-punctuation"
+          error={!!props.message}
+        />
+        {props.message && !inFooter ? (
+          <Text testID="form-ship-tax-id-error" style={styles.inlineError}>
+            {props.message}
+          </Text>
+        ) : null}
+      </View>
+    </FormSection.Row>
   );
 }
 
@@ -146,4 +399,18 @@ const styles = StyleSheet.create({
   },
   menuLabel: { flexShrink: 1, fontSize: 17 },
   note: { fontSize: 12, paddingHorizontal: 4 },
+  shipping: { gap: 16 },
+  buttons: Platform.select({
+    ios: { flexDirection: 'row', gap: 12, paddingHorizontal: 16 },
+    default: { flexDirection: 'row', gap: 12 },
+  }),
+  suggestion: { fontSize: 15 },
+  taxID: { gap: 4 },
+  // Android and web: the message in the row, in Material's error color
+  inlineError: {
+    fontSize: 12,
+    paddingHorizontal: 16,
+    color:
+      Platform.OS === 'android' ? PlatformColor('?attr/colorError') : '#B3261E',
+  },
 });

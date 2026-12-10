@@ -2,6 +2,7 @@ package com.platformcomponents
 
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableArray
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.ReactStylesDiffMap
 import com.facebook.react.uimanager.SimpleViewManager
@@ -99,6 +100,10 @@ class PCRadioGroupViewManager :
     view.applyError(view.errorState, value ?: "")
   }
 
+  // iOS only: an iOS FormSection lists the message under the card. Material
+  // keeps it with the control.
+  override fun setErrorTextDisplay(view: PCRadioGroupView, value: String?) = Unit
+
   override fun setInteractivity(view: PCRadioGroupView, value: String?) {
     view.applyInteractivity(value)
   }
@@ -106,6 +111,11 @@ class PCRadioGroupViewManager :
   // Colors arrive already processed by React Native (ARGB ints)
   override fun setColor(view: PCRadioGroupView, value: Int?) {
     view.applyColor(value)
+  }
+
+  // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}; empty / 0 = default
+  override fun setLabelStyle(view: PCRadioGroupView, value: ReadableMap?) {
+    view.applyLabelStyle(PCLabelStyle.from(value))
   }
 
   override fun setMaxFontSizeMultiplier(view: PCRadioGroupView, value: Double) {

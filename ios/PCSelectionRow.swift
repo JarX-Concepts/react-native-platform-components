@@ -1,6 +1,6 @@
 import UIKit
 
-/// One row of a selection control (Checkbox, RadioGroup): a title that
+/// One row of a selection control (Checkbox, RadioGroup, RadioButton): a title that
 /// wraps, an optional detail line under it, and an SF Symbol at the leading
 /// or trailing edge, as in UIKit lists. UIKit has no checkbox or radio
 /// button; a checkbox is a row with a leading `circle` /
@@ -28,6 +28,9 @@ final class PCSelectionRow: UIControl {
         /// The symbol's color; nil = the tint color
         var symbolColor: UIColor?
         var titleColor: UIColor = .label
+        /// The title's font at the default text size, scaled like the body
+        /// style; nil = the body style
+        var titleFont: UIFont?
         var detailColor: UIColor = .secondaryLabel
         /// The detail line's text style
         var detailStyle = UIFont.TextStyle.subheadline
@@ -114,7 +117,7 @@ final class PCSelectionRow: UIControl {
         titleLabel.textColor = model.titleColor
         detailLabel.textColor = model.detailColor
         if model.symbolName != old.symbolName || model.symbolPlacement != old.symbolPlacement
-            || model.detailStyle != old.detailStyle {
+            || model.detailStyle != old.detailStyle || model.titleFont != old.titleFont {
             applyFonts()
         }
         // nil inherits the tint color (useNativeTheme sets the window's)
@@ -157,19 +160,35 @@ final class PCSelectionRow: UIControl {
 
     private var titleFont: UIFont { titleLabel.font }
 
+    /// A custom title font at the current text size, scaled as the body
+    /// style is and capped like it.
+    private func scaledTitleFont(_ font: UIFont) -> UIFont {
+        let metrics = UIFontMetrics(forTextStyle: .body)
+        if maxFontSizeMultiplier >= 1 {
+            return metrics.scaledFont(
+                for: font,
+                maximumPointSize: font.pointSize * maxFontSizeMultiplier,
+                compatibleWith: traitCollection
+            )
+        }
+        return metrics.scaledFont(for: font, compatibleWith: traitCollection)
+    }
+
     private func applyFonts() {
-        let title = scaledFont(.body)
-        titleLabel.font = title
+        let body = scaledFont(.body)
+        titleLabel.font = model.titleFont.map(scaledTitleFont) ?? body
         detailLabel.font = scaledFont(model.detailStyle)
 
         // A checkbox circle a little larger than the text, as in Reminders;
-        // a checkmark accessory in the body font's semibold weight
+        // a checkmark accessory in the body font's semibold weight. Both
+        // follow the body style, as a list's accessories do, whatever the
+        // title's font.
         let configuration: UIImage.SymbolConfiguration
         switch model.symbolPlacement {
         case .leading:
-            configuration = UIImage.SymbolConfiguration(font: title, scale: .large)
+            configuration = UIImage.SymbolConfiguration(font: body, scale: .large)
         case .trailing:
-            configuration = UIImage.SymbolConfiguration(font: title, scale: .medium)
+            configuration = UIImage.SymbolConfiguration(font: body, scale: .medium)
                 .applying(UIImage.SymbolConfiguration(weight: .semibold))
         }
         symbolView.preferredSymbolConfiguration = configuration

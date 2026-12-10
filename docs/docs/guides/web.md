@@ -36,6 +36,7 @@ The web entry point takes the same props as iOS and Android and uses the same ty
 | `Chip`, `ChipGroup`    | Pill-shaped toggle `<button>`s (`aria-pressed` when selectable) in a wrapping row, or one scrolling row with `wrap={false}`; a close `<button>` beside each removable chip |
 | `Checkbox`             | A native `<input type="checkbox">` inside its `<label>`, tinted with `color`; `indeterminate` is the input's DOM flag, and the error message its description |
 | `RadioGroup`           | Native `<input type="radio">`s sharing one name in a `role="radiogroup"`, each in a `<label>` with its description, tinted with `color`; the validation message is a polite live region |
+| `RadioButton`          | A native `<input type="radio">` inside its `<label>` with its description, tinted with `color`; `controlPosition: 'trailing'` puts the input at the far edge. In a `RadioButtonGroup` (a `role="radiogroup"` view) the inputs share one name, so the arrow keys move between them |
 | `SegmentedControl`     | A radio group of `<button>`s in a track, like the iOS control                                                                                                                      |
 | `TabBar`               | A `tablist` of `<button>` tabs, icon over label, the selected icon in a pill                                                                                                       |
 | `NavigationRail`       | A vertical `tablist` of `<button>` destinations, icon over label (beside it when expanded), with the header above                                                                  |
@@ -58,7 +59,7 @@ Events and controlled props work the way they do on native:
 - **`Dialog`**: the cancel action, Escape and a click outside call `onCancel` (Escape and the click do nothing with `dismissable={false}`); the other actions call `onSelect`. `onShow` follows the dialog opening and `onDismiss` its closing through `visible`. Like Android, a dialog asked for while another `Dialog` is open calls `onPresentFailed('busy')`. Each button carries its action's `testID` as `data-testid`; the preferred action is bold and focused, destructive ones use the Material 3 error red, and more than three actions stack.
 - **`Chip`, `ChipGroup`**: selection follows the native rules and stays controlled. Each chip button carries its `testID` and each close button its `closeTestID` as `data-testid`. Only image icons render.
 - **`Switch`**: controlled: React puts back a change the parent didn't take. The input carries the `testID` as `data-testid`; `trackColor`, `thumbColor` and `android.thumbIcon` are ignored.
-- **`Checkbox`, `RadioGroup`**: controlled like the native ones: React puts the input back when the parent doesn't update. `testID` (and each option's `testID`) lands on the `<input>` as `data-testid`. Browsers scale text with page zoom, so `maxFontSizeMultiplier` is ignored, as are `haptics`.
+- **`Checkbox`, `RadioGroup`, `RadioButton`**: controlled like the native ones: React puts the input back when the parent doesn't update. `testID` (and each option's `testID`) lands on the `<input>` as `data-testid`. Browsers scale text with page zoom, so `maxFontSizeMultiplier` is ignored, as are `haptics`.
 - **`SegmentedControl`**: as on iOS, clicking the selected segment keeps it selected. `labelVisibility: 'auto'` shows both the icon and the label.
 - **`TabBar`**: clicking the selected tab calls `onReselect`. `labelVisibility: 'auto'` labels every tab.
 
@@ -66,7 +67,9 @@ Events and controlled props work the way they do on native:
 
 The browser handles keyboard input for embedded date fields and selection menus. Custom button controls support Tab to focus and Enter or Space to activate. `TabBar`, `NavigationRail`, `SegmentedControl`, single-selection `ButtonGroup`, and modal `SelectionMenu` currently do not implement arrow-key navigation within their groups. The modal selection menu also lacks type-ahead search. Use your own web component when your application requires those keyboard interactions.
 
-## Theme and icons
+## Theme, fonts and icons
+
+The text the web components draw in their own DOM elements (labels, buttons, inputs, menus, dialogs) uses React Native Web's system font stack, the font its `Text` uses (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`), so it matches the rest of the screen whatever the page's own font is. A `labelStyle.fontFamily` (or a TextField's `textStyle.fontFamily`) goes first, with `sans-serif` after it, so a web font that hasn't loaded falls back to a sans-serif font rather than the browser's default serif.
 
 `useNativeTheme` and `setNativeTheme` set the brand color the web components use for filled buttons, focus and selection, and the browser's own controls through `accent-color`. Without a theme they use the Material 3 baseline purple. `PlatformColor` and `DynamicColorIOS` values don't exist on the web and fall back to the defaults.
 
@@ -203,7 +206,7 @@ on iOS and Android. There is no per-screen platform branch or custom import.
 ## Adapter contract
 
 `WebComponents` accepts these keys: `ActionSheet`, `Button`, `ButtonGroup`,
-`SplitButton`, `Chip`, `ChipGroup`, `Checkbox`, `RadioGroup`, `ContextMenu`, `DatePicker`, `DateRangePicker`, `Dialog`, `FloatingActionButton`,
+`SplitButton`, `Chip`, `ChipGroup`, `Checkbox`, `RadioGroup`, `RadioButton`, `ContextMenu`, `DatePicker`, `DateRangePicker`, `Dialog`, `FloatingActionButton`,
 `FloatingToolbar`, `FormSection`, `GlassDisclosure`, `LiquidGlass`, `LiquidGlassContainer`, `NavigationRail`,
 `SegmentedControl`, `SelectionMenu`, `Switch`, `TabBar` and `TextField`.
 

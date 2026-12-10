@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import type { TabBarProps } from '../TabBar';
 import { Icon } from './Icon';
-import { cssColor, cssFont, usePrimaryColor } from './shared';
+import { cssColor, cssFont, usePrimaryColor, SYSTEM_FONT } from './shared';
 
 /**
  * A `tablist` of `<button>` tabs, icon over label, with the selected tab's
@@ -84,7 +84,7 @@ export function TabBar(props: TabBarProps): React.ReactElement {
               gap: 4,
               padding: '10px 4px',
               border: 'none',
-              fontFamily: 'inherit',
+              fontFamily: SYSTEM_FONT,
               fontSize: 12,
               fontWeight: isSelected ? 600 : 500,
               color,

@@ -1,6 +1,6 @@
 ---
 title: 'Switch'
-description: 'A native switch for React Native: Material 3 MaterialSwitch on Android (with thumb icons) and UISwitch on iOS, controlled like React Native''s Switch, with an optional settings-row label where the whole row toggles and is one accessible, testable element.'
+description: "A native switch for React Native: Material 3 MaterialSwitch on Android (with thumb icons) and UISwitch on iOS, controlled like React Native's Switch, with an optional settings-row label where the whole row toggles and is one accessible, testable element."
 ---
 
 <table>
@@ -20,10 +20,10 @@ An on / off control. With a `label`, it is a settings row: the label at the lead
 - **iOS**: `UISwitch` (Liquid Glass on iOS 26).
 - **Web**: a checkbox with the switch role (`role="switch"`), drawn as a switch by Safari 17.4+.
 
-| iOS 26                                                                                                         | Android                                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| ![Settings rows with UISwitch on iOS 26: a one-line label, a wrapping label and a disabled row](/img/components/switch/rows-ios.webp)             | ![Settings rows with the Material 3 switch on Android: a one-line label, a wrapping label and a disabled row](/img/components/switch/rows-android.webp)             |
-| ![The same settings rows on iOS 26 in dark mode](/img/components/switch/rows-ios-dark.webp)                    | ![The same settings rows on Android in dark mode](/img/components/switch/rows-android-dark.webp)                            |
+| iOS 26                                                                                                                                | Android                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Settings rows with UISwitch on iOS 26: a one-line label, a wrapping label and a disabled row](/img/components/switch/rows-ios.webp) | ![Settings rows with the Material 3 switch on Android: a one-line label, a wrapping label and a disabled row](/img/components/switch/rows-android.webp) |
+| ![The same settings rows on iOS 26 in dark mode](/img/components/switch/rows-ios-dark.webp)                                           | ![The same settings rows on Android in dark mode](/img/components/switch/rows-android-dark.webp)                                                        |
 
 ```tsx
 import { Switch } from 'react-native-platform-components';
@@ -43,20 +43,21 @@ const [wifi, setWifi] = useState(true);
 
 ### Props
 
-| Prop                    | Type                                                                                           | Description                                                                                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`                 | `boolean`                                                                                      | Whether the switch is on (controlled). See [Controlled value](#controlled-value). Default: `false`                                                  |
-| `onValueChange`         | `(value: boolean) => void`                                                                     | Called with the new value when the user toggles the switch                                                                                          |
-| `disabled`              | `boolean`                                                                                      | Disables the switch (and its row)                                                                                                                   |
-| `label`                 | `string`                                                                                       | Makes it a settings row with this text at the leading edge. See [Settings row](#settings-row)                                                       |
-| `color`                 | `ColorValue`                                                                                   | Track color while on. Default: the theme's. See [Colors](#colors)                                                                                   |
-| `trackColor`            | `ColorValue`                                                                                   | Track color while off. Default: the theme's                                                                                                         |
-| `thumbColor`            | `ColorValue`                                                                                   | Thumb color, on and off. Default: the theme's                                                                                                       |
-| `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user toggles the switch. See [Haptics](/guides/haptics). Default: none                                                       |
-| `maxFontSizeMultiplier` | `number`                                                                                       | Largest scale the label may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap                         |
-| `accessibilityLabel`    | `string`                                                                                       | Screen-reader label. Defaults to `label`. Give a switch without a `label` one                                                                       |
-| `testID`                | `string`                                                                                       | Test identifier of the element that has the label and the state and takes the touches: the row with a `label`, the switch without one             |
-| `android.thumbIcon`     | `'check' \| PlatformIcon`                                                                      | Icon on the thumb. See [Thumb icons](#thumb-icons-android)                                                                                         |
+| Prop                    | Type                                                                                           | Description                                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                 | `boolean`                                                                                      | Whether the switch is on (controlled). See [Controlled value](#controlled-value). Default: `false`                                    |
+| `onValueChange`         | `(value: boolean) => void`                                                                     | Called with the new value when the user toggles the switch                                                                            |
+| `disabled`              | `boolean`                                                                                      | Disables the switch (and its row)                                                                                                     |
+| `label`                 | `string`                                                                                       | Makes it a settings row with this text at the leading edge. See [Settings row](#settings-row)                                         |
+| `color`                 | `ColorValue`                                                                                   | Track color while on. Default: the theme's. See [Colors](#colors)                                                                     |
+| `trackColor`            | `ColorValue`                                                                                   | Track color while off. Default: the theme's                                                                                           |
+| `thumbColor`            | `ColorValue`                                                                                   | Thumb color, on and off. Default: the theme's                                                                                         |
+| `labelStyle`            | `LabelStyle`                                                                                   | Font of the row's `label`, as on [Button](/components/button). See [Settings row](#settings-row)                                      |
+| `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user toggles the switch. See [Haptics](/guides/haptics). Default: none                                         |
+| `maxFontSizeMultiplier` | `number`                                                                                       | Largest scale the label may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap           |
+| `accessibilityLabel`    | `string`                                                                                       | Screen-reader label. Defaults to `label`. Give a switch without a `label` one                                                         |
+| `testID`                | `string`                                                                                       | Test identifier of the element that has the label and the state and takes the touches: the row with a `label`, the switch without one |
+| `android.thumbIcon`     | `'check' \| PlatformIcon`                                                                      | Icon on the thumb. See [Thumb icons](#thumb-icons-android)                                                                            |
 
 `Switch` also takes the usual view props (`style` and so on).
 
@@ -84,6 +85,7 @@ With `label`, the component is a row: the label at the leading edge in the platf
 
 - The whole row toggles the switch: a tap on the label, on the space between, or on the row's padding. A tap or drag on the switch itself goes to the switch, as usual.
 - The label wraps onto more lines when the row is narrow (or the text is large), and the row grows to fit it. It follows the system text size, up to `maxFontSizeMultiplier`.
+- `labelStyle` sets the label's font (`fontFamily`, `fontSize`, `fontWeight`, `fontStyle`), as on [Button](/components/button#styling), such as a smaller label in a dense list. Each field falls back to the body text above, and the font still scales with the system text size from the size you give. The switch keeps its size, and the row is never shorter than the switch.
 - The row has no padding or height of its own: give it the spacing your list uses through `style`. Padding is part of the row, so a tap there toggles it too.
 - On Android the row has Material's ripple (`selectableItemBackground`), as Material list items do. iOS rows don't highlight, as in UIKit.
 - Disabled, the label dims with the switch: UIKit's disabled label color on iOS, Material's 38% content opacity on Android.
@@ -115,9 +117,9 @@ Leave the colors unset to follow the theme:
 
 `color` replaces the on track color, `trackColor` the off track color, and `thumbColor` the thumb in both states. Disabled switches keep the theme's disabled colors.
 
-| iOS 26                                                                                                                | Android                                                                                                                                         |
-| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Custom on, off and thumb colors on iOS 26](/img/components/switch/colors-ios.webp)                                  | ![Custom colors, the check thumb icon and a star thumb icon on the Material 3 switch on Android](/img/components/switch/colors-android.webp) |
+| iOS 26                                                                               | Android                                                                                                                                      |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Custom on, off and thumb colors on iOS 26](/img/components/switch/colors-ios.webp) | ![Custom colors, the check thumb icon and a star thumb icon on the Material 3 switch on Android](/img/components/switch/colors-android.webp) |
 
 - **iOS**: `color` is `onTintColor` and `thumbColor` is `thumbTintColor`. UIKit has no off track color: `trackColor` goes behind the switch, where it shows through UIKit's translucent off track (as with React Native's `Switch`), so it looks lighter than the color you pass.
 - **Android**: the `MaterialSwitch`'s `trackTintList` (on and off) and `thumbTintList`. Material's outline around the off track stays.
@@ -169,4 +171,4 @@ The switch is built from the app's Material theme, so it takes your colors, and 
 
 ### Web
 
-A checkbox with `role="switch"` (and Safari's `switch` attribute, which draws a native switch in Safari 17.4+), tinted with `color` or the brand color through `accent-color`. With a `label` it is a `<label>` row, so a click anywhere on it toggles the box. The input carries the `testID` as `data-testid`. `trackColor`, `thumbColor`, `haptics`, `maxFontSizeMultiplier` and `android` are ignored.
+A checkbox with `role="switch"` (and Safari's `switch` attribute, which draws a native switch in Safari 17.4+), tinted with `color` or the brand color through `accent-color`. With a `label` it is a `<label>` row, so a click anywhere on it toggles the box; `labelStyle` goes on the label's `<span>`. The input carries the `testID` as `data-testid`. `trackColor`, `thumbColor`, `haptics`, `maxFontSizeMultiplier` and `android` are ignored.

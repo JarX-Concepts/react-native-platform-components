@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import type { NavigationRailProps } from '../NavigationRail';
 import { Icon } from './Icon';
-import { cssColor, cssFont, usePrimaryColor } from './shared';
+import { cssColor, cssFont, usePrimaryColor, SYSTEM_FONT } from './shared';
 
 const JUSTIFY = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
 
@@ -90,7 +90,7 @@ export function NavigationRail(props: NavigationRailProps): React.ReactElement {
                 gap: expanded ? 12 : 4,
                 padding: expanded ? '0 12px' : '4px',
                 border: 'none',
-                fontFamily: 'inherit',
+                fontFamily: SYSTEM_FONT,
                 fontSize: 12,
                 fontWeight: isSelected ? 600 : 500,
                 color,

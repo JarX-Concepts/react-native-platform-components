@@ -42,6 +42,13 @@ public final class PCRadioGroupView: UIView {
         didSet { if oldValue != errorText { apply() } }
     }
 
+    /// "inline" | "accessibility": "accessibility" leaves the error message
+    /// out of the view (an iOS FormSection lists it under the card) and
+    /// gives it to VoiceOver with the control
+    public var errorTextDisplay: String = "inline" {
+        didSet { if oldValue != errorTextDisplay { apply() } }
+    }
+
     /// "enabled" | "disabled"
     public var interactivity: String = "enabled" {
         didSet { if oldValue != interactivity { apply() } }
@@ -50,6 +57,11 @@ public final class PCRadioGroupView: UIView {
     /// Color of the chosen row's checkmark; nil = the tint color
     public var color: UIColor? {
         didSet { if oldValue != color { apply() } }
+    }
+
+    /// The options' label font at the default text size; nil = the body style
+    public var labelFont: UIFont? {
+        didSet { if oldValue != labelFont { apply() } }
     }
 
     public var maxFontSizeMultiplier: CGFloat = 0 {
@@ -167,6 +179,9 @@ public final class PCRadioGroupView: UIView {
     }
 
     private func apply() {
+        let inlineError = errorTextDisplay != "accessibility"
+        // A message shown elsewhere is read with each option, after its state
+        let spokenError = showsError && !inlineError ? errorText : ""
         for (index, row) in rows.enumerated() where index < items.count {
             let item = items[index]
             let disabled = isDisabled || item.disabled
@@ -178,6 +193,7 @@ public final class PCRadioGroupView: UIView {
                 symbolPlacement: .trailing,
                 symbolColor: disabled ? .tertiaryLabel : (showsError ? .systemRed : color),
                 titleColor: disabled ? .tertiaryLabel : .label,
+                titleFont: labelFont,
                 detailColor: disabled ? .tertiaryLabel : .secondaryLabel,
                 detailStyle: .subheadline,
                 disabled: disabled
@@ -187,12 +203,13 @@ public final class PCRadioGroupView: UIView {
                 item.description,
                 PCSelectionAccessibility.radioButton,
                 chosen ? PCSelectionAccessibility.checked : PCSelectionAccessibility.unchecked,
+                spokenError,
             ])
             row.accessibilityTraits = disabled ? .notEnabled : []
             row.accessibilityIdentifier = item.testID.isEmpty ? nil : item.testID
         }
 
-        let message = showsError ? errorText : ""
+        let message = showsError && inlineError ? errorText : ""
         errorLabel.text = message
         errorLabel.isHidden = message.isEmpty
         setNeedsLayout()

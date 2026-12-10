@@ -32,6 +32,13 @@ public final class PCCheckboxView: UIView {
         didSet { if oldValue != errorText { apply() } }
     }
 
+    /// "inline" | "accessibility": "accessibility" leaves the error message
+    /// out of the view (an iOS FormSection lists it under the card) and
+    /// gives it to VoiceOver with the control
+    public var errorTextDisplay: String = "inline" {
+        didSet { if oldValue != errorTextDisplay { apply() } }
+    }
+
     /// "enabled" | "disabled"
     public var interactivity: String = "enabled" {
         didSet { if oldValue != interactivity { apply() } }
@@ -40,6 +47,11 @@ public final class PCCheckboxView: UIView {
     /// Color of the symbol while checked or indeterminate; nil = the tint color
     public var color: UIColor? {
         didSet { if oldValue != color { apply() } }
+    }
+
+    /// The label's font at the default text size; nil = the body style
+    public var labelFont: UIFont? {
+        didSet { if oldValue != labelFont { apply() } }
     }
 
     public var maxFontSizeMultiplier: CGFloat = 0 {
@@ -127,11 +139,12 @@ public final class PCCheckboxView: UIView {
 
         row.configure(PCSelectionRow.Model(
             title: label,
-            detail: showsError ? errorText : "",
+            detail: showsError && errorTextDisplay != "accessibility" ? errorText : "",
             symbolName: symbolName,
             symbolPlacement: .leading,
             symbolColor: symbolColor,
             titleColor: isDisabled ? .tertiaryLabel : .label,
+            titleFont: labelFont,
             detailColor: .systemRed,
             detailStyle: .footnote,
             disabled: isDisabled

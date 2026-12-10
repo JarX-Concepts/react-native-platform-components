@@ -6,8 +6,9 @@ import NativeRadioGroup, {
   type RadioGroupChangeEvent,
   type RadioGroupNativeOption,
 } from './RadioGroupNativeComponent';
-import { useFormSectionRow } from './FormSectionContext';
+import { useFormSectionMessage, useFormSectionRow } from './FormSectionContext';
 import type { Haptics } from './haptics';
+import { normalizeLabelStyle, type LabelStyle } from './labelStyle';
 import { warnSelectionIdentifiers } from './selectionIdentifiers';
 
 export interface RadioGroupOption {
@@ -52,7 +53,10 @@ export interface RadioGroupProps extends ViewProps {
   /**
    * Error state. A string is the validation message shown under the group
    * (such as "Choose a delivery method"); `true` shows the error look
-   * without a message.
+   * without a message: a red checkmark on iOS, and on Android every enabled
+   * radio button in the theme's `colorError` (as RadioButton's error look).
+   * In an iOS `FormSection` the message is listed under the card instead,
+   * in the section footer, and VoiceOver reads it with the options.
    */
   error?: boolean | string;
 
@@ -63,14 +67,22 @@ export interface RadioGroupProps extends ViewProps {
    * Color of the chosen option's mark. Default: the theme's (iOS: the tint
    * color, which follows the brand color set with `useNativeTheme`;
    * Android: the Material theme's `colorPrimary`). Unchosen and disabled
-   * options keep the theme's look, and so does the error state on iOS (a
-   * red checkmark). Material has no error look for radio buttons, so
-   * Android keeps `color` there.
+   * options keep the theme's look, and the error state wins over `color`
+   * (iOS: a red checkmark; Android: the theme's `colorError`).
    *
    * iOS: the chosen row's `checkmark`. Android: the `MaterialRadioButton`s'
    * `buttonTintList` (checked).
    */
   color?: ColorValue;
+
+  /**
+   * Font of the options' labels. Each field falls back to the platform's
+   * (iOS: the body style; Android: the Material theme's). It scales with
+   * Dynamic Type / the font scale (capped by `maxFontSizeMultiplier`). The
+   * descriptions, the validation message and the radio buttons / checkmark
+   * keep their own size.
+   */
+  labelStyle?: LabelStyle;
 
   /**
    * Haptic played when the user picks an option. Default: none, like the
@@ -106,12 +118,18 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
     error,
     disabled,
     color,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     accessibilityLabel,
     testID,
     ...viewProps
   } = props;
+
+  const nativeLabelStyle = useMemo(
+    () => normalizeLabelStyle(labelStyle),
+    [labelStyle]
+  );
 
   const nativeOptions = useMemo((): RadioGroupNativeOption[] => {
     warnSelectionIdentifiers(
@@ -127,6 +145,12 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
       accessibilityLabel: option.accessibilityLabel ?? '',
     }));
   }, [options, testID]);
+
+  // In an iOS FormSection the message is listed under the card; VoiceOver
+  // reads it with the options
+  const inFooter = useFormSectionMessage(
+    error && typeof error === 'string' ? error : null
+  );
 
   // Controlled: every pick re-renders with a new event count, so native
   // applies `value` again and a pick the parent didn't take goes back.
@@ -146,8 +170,10 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
       valueEventCount={valueEventCount}
       errorState={error ? 'error' : 'none'}
       errorText={typeof error === 'string' ? error : ''}
+      errorTextDisplay={inFooter ? 'accessibility' : 'inline'}
       interactivity={disabled ? 'disabled' : 'enabled'}
       color={color}
+      labelStyle={nativeLabelStyle}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       groupLabel={accessibilityLabel ?? ''}
       haptics={haptics ?? ''}
