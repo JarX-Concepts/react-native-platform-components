@@ -19,6 +19,16 @@ export type RadioGroupChangeEvent = Readonly<{
   value: string;
 }>;
 
+/**
+ * Label font. Empty strings / 0 mean "platform default".
+ */
+export type RadioGroupLabelStyleProps = Readonly<{
+  fontFamily?: string;
+  fontSize?: Double;
+  fontWeight?: string; // 'normal' | 'bold' | '100'..'900'
+  fontStyle?: string; // 'normal' | 'italic'
+}>;
+
 export interface RadioGroupNativeProps extends ViewProps {
   /** Options to display, top to bottom. */
   options: ReadonlyArray<RadioGroupNativeOption>;
@@ -50,6 +60,9 @@ export interface RadioGroupNativeProps extends ViewProps {
 
   /** Color of the chosen option's mark; unset = the theme's. */
   color?: ColorValue;
+
+  /** Font of the options' labels (not their descriptions). */
+  labelStyle?: RadioGroupLabelStyleProps;
 
   /** Cap on the labels' font scaling; 0 (or below 1) = no cap. */
   maxFontSizeMultiplier?: Double;

@@ -59,6 +59,11 @@ public final class PCRadioGroupView: UIView {
         didSet { if oldValue != color { apply() } }
     }
 
+    /// The options' label font at the default text size; nil = the body style
+    public var labelFont: UIFont? {
+        didSet { if oldValue != labelFont { apply() } }
+    }
+
     public var maxFontSizeMultiplier: CGFloat = 0 {
         didSet {
             guard oldValue != maxFontSizeMultiplier else { return }
@@ -188,6 +193,7 @@ public final class PCRadioGroupView: UIView {
                 symbolPlacement: .trailing,
                 symbolColor: disabled ? .tertiaryLabel : (showsError ? .systemRed : color),
                 titleColor: disabled ? .tertiaryLabel : .label,
+                titleFont: labelFont,
                 detailColor: disabled ? .tertiaryLabel : .secondaryLabel,
                 detailStyle: .subheadline,
                 disabled: disabled

@@ -49,6 +49,11 @@ public final class PCCheckboxView: UIView {
         didSet { if oldValue != color { apply() } }
     }
 
+    /// The label's font at the default text size; nil = the body style
+    public var labelFont: UIFont? {
+        didSet { if oldValue != labelFont { apply() } }
+    }
+
     public var maxFontSizeMultiplier: CGFloat = 0 {
         didSet {
             guard oldValue != maxFontSizeMultiplier else { return }
@@ -139,6 +144,7 @@ public final class PCCheckboxView: UIView {
             symbolPlacement: .leading,
             symbolColor: symbolColor,
             titleColor: isDisabled ? .tertiaryLabel : .label,
+            titleFont: labelFont,
             detailColor: .systemRed,
             detailStyle: .footnote,
             disabled: isDisabled

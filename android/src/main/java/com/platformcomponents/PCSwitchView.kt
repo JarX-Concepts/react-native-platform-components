@@ -64,6 +64,7 @@ class PCSwitchView(context: Context) :
   var thumbColor: Int? = null
   var thumbIcon: PCButtonSupport.Icon = PCButtonSupport.NO_ICON
   var maxFontSizeMultiplier: Float = 0f // < 1 = no cap
+  var labelStyle: PCLabelStyle = PCLabelStyle()
   var spokenLabel: String = ""
 
   /** The `haptics` prop: the manager plays it on a toggle. */
@@ -166,6 +167,12 @@ class PCSwitchView(context: Context) :
   fun applyMaxFontSizeMultiplier(value: Float) {
     if (maxFontSizeMultiplier == value) return
     maxFontSizeMultiplier = value
+    needsRebuild = true
+  }
+
+  fun applyLabelStyle(value: PCLabelStyle) {
+    if (labelStyle == value) return
+    labelStyle = value
     needsRebuild = true
   }
 
@@ -283,6 +290,7 @@ class PCSwitchView(context: Context) :
         tv.text = label
         tv.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         tv.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        labelStyle.applyTo(tv)
         PCThemeSupport.capTextSize(tv, maxFontSizeMultiplier)
         addView(tv, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
       }

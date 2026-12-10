@@ -22,6 +22,8 @@ export type * from './ChipGroup';
 export type * from './Switch';
 export type * from './Checkbox';
 export type * from './RadioGroup';
+export type * from './RadioButton';
+export type * from './RadioButtonGroup';
 export type * from './FloatingToolbar';
 export type * from './FormSection';
 export type * from './GlassDisclosure';
@@ -42,6 +44,7 @@ export type {
   WebComponentProps,
 } from './webComponents';
 export { PlatformComponentsProvider } from './web/PlatformComponentsProvider';
+export { RadioButtonGroup } from './RadioButtonGroup';
 export {
   ActionSheet,
   Button,
@@ -51,6 +54,7 @@ export {
   ChipGroup,
   Checkbox,
   RadioGroup,
+  RadioButton,
   ContextMenu,
   DatePicker,
   DateRangePicker,

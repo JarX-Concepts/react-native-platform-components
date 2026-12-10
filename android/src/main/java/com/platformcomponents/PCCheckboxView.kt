@@ -23,6 +23,7 @@ import com.google.android.material.checkbox.MaterialCheckBox
 class PCCheckboxView(context: Context) : PCSelectionHostView(context) {
 
   // --- Props ---
+  // Declared above init: rebuildUI() reads them.
   var checked: String = "false" // "true" | "false" | "indeterminate"
   var label: String = ""
   var errorState: String = "none" // "none" | "error"
@@ -32,6 +33,7 @@ class PCCheckboxView(context: Context) : PCSelectionHostView(context) {
   var spokenLabel: String = ""
   var testID: String = ""
   var maxFontSizeMultiplier: Float = 0f // < 1 = no cap
+  var labelStyle: PCLabelStyle = PCLabelStyle()
 
   /** The `haptics` prop: the manager plays it on a toggle. */
   var haptics: String = ""
@@ -43,6 +45,9 @@ class PCCheckboxView(context: Context) : PCSelectionHostView(context) {
   private var checkbox: MaterialCheckBox? = null
   private var errorView: TextView? = null
   private var suppressCallbacks = false
+
+  /** Set by the apply* calls that need a new checkbox; see commit(). */
+  private var needsRebuild = false
 
   /** The style's errorAccessibilityLabel (Material's localized "Error: invalid"). */
   private var defaultErrorAccessibilityLabel: CharSequence? = null
@@ -121,7 +126,23 @@ class PCCheckboxView(context: Context) : PCSelectionHostView(context) {
   fun applyMaxFontSizeMultiplier(value: Float) {
     if (maxFontSizeMultiplier == value) return
     maxFontSizeMultiplier = value
-    rebuildUI()
+    needsRebuild = true
+  }
+
+  fun applyLabelStyle(value: PCLabelStyle) {
+    if (labelStyle == value) return
+    labelStyle = value
+    needsRebuild = true
+  }
+
+  /** Rebuilds the checkbox if a prop needs it, then applies `checked`. */
+  fun commit() {
+    if (needsRebuild) {
+      needsRebuild = false
+      rebuildUI()
+    } else {
+      syncChecked()
+    }
   }
 
   /** Applies `checked` again, after JS answered a toggle. */
@@ -162,6 +183,7 @@ class PCCheckboxView(context: Context) : PCSelectionHostView(context) {
       text = label
       isEnabled = interactivity == "enabled"
       PCTestID.apply(this, testID)
+      labelStyle.applyTo(this)
       PCThemeSupport.capTextSize(this, maxFontSizeMultiplier)
       addOnCheckedStateChangedListener { _, state ->
         if (suppressCallbacks) return@addOnCheckedStateChangedListener

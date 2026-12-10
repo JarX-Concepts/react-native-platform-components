@@ -17,6 +17,7 @@ module.exports = {
           'MeasuringPCSwitchComponentDescriptor',
           'MeasuringPCCheckboxComponentDescriptor',
           'MeasuringPCRadioGroupComponentDescriptor',
+          'MeasuringPCRadioButtonComponentDescriptor',
         ],
         cmakeListsPath: 'src/main/jni/CMakeLists.txt',
       },

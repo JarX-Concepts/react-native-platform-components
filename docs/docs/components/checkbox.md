@@ -20,10 +20,10 @@ A checkbox with a label that wraps, for agreements ("I have read the …") and l
 - **iOS**: there is no system checkbox. The component draws the list idiom: a row with a leading `circle` that fills into `checkmark.circle.fill` in the tint color when checked (`minus.circle.fill` when indeterminate), as in Reminders. The row highlights while pressed like a list cell. In the error state the symbol turns red and the message sits under the label.
 - **Web**: a native `<input type="checkbox">` inside its `<label>`.
 
-| iOS 26                                                                                                                         | Android                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| iOS 26                                                                                                                                                          | Android                                                                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![An agreement checkbox with a long label and an error message, and a parent checkbox over its children, on iOS 26](/img/components/checkbox/checkbox-ios.webp) | ![Material 3 checkboxes: an agreement in the error state, and an indeterminate parent over its children, on Android](/img/components/checkbox/checkbox-android.webp) |
-| ![The same checkboxes in dark mode on iOS 26](/img/components/checkbox/checkbox-ios-dark.webp) | ![The same Material 3 checkboxes in dark mode on Android](/img/components/checkbox/checkbox-android-dark.webp) |
+| ![The same checkboxes in dark mode on iOS 26](/img/components/checkbox/checkbox-ios-dark.webp)                                                                  | ![The same Material 3 checkboxes in dark mode on Android](/img/components/checkbox/checkbox-android-dark.webp)                                                       |
 
 ```tsx
 import { Checkbox } from 'react-native-platform-components';
@@ -51,18 +51,19 @@ const [error, setError] = useState<string>();
 
 ### Props
 
-| Prop                    | Type                                                                                           | Description                                                                                                                                     |
-| ----------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `checked`               | `boolean \| 'indeterminate'`                                                                   | The controlled state (required). See [Controlled state](#controlled-state) and [Indeterminate](#indeterminate)                                  |
-| `onCheckedChange`       | `(checked: boolean) => void`                                                                   | Called when the user toggles the checkbox, with the state asked for: the opposite of `checked`, and `true` from `'indeterminate'`               |
-| `label`                 | `string`                                                                                       | Text beside the box. It wraps onto as many lines as it needs                                                                                    |
-| `disabled`              | `boolean`                                                                                      | Disables the checkbox                                                                                                                           |
-| `color`                 | `ColorValue`                                                                                   | Color of the box while checked or indeterminate. Default: the theme's. See [Colors](#colors)                                                    |
-| `error`                 | `boolean \| string`                                                                            | Error state. A string is also the message shown under the label. See [Error](#error)                                                            |
-| `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user toggles the checkbox. See [Haptics](/guides/haptics). Default: none                                                 |
-| `maxFontSizeMultiplier` | `number`                                                                                       | Largest scale the label may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap                     |
-| `accessibilityLabel`    | `string`                                                                                       | Screen-reader label. Defaults to `label`                                                                                                        |
-| `testID`                | `string`                                                                                       | Test identifier, on the element that carries the label, the state and the touches. See [Testing](#testing)                                      |
+| Prop                    | Type                                                                                           | Description                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `checked`               | `boolean \| 'indeterminate'`                                                                   | The controlled state (required). See [Controlled state](#controlled-state) and [Indeterminate](#indeterminate)                            |
+| `onCheckedChange`       | `(checked: boolean) => void`                                                                   | Called when the user toggles the checkbox, with the state asked for: the opposite of `checked`, and `true` from `'indeterminate'`         |
+| `label`                 | `string`                                                                                       | Text beside the box. It wraps onto as many lines as it needs                                                                              |
+| `disabled`              | `boolean`                                                                                      | Disables the checkbox                                                                                                                     |
+| `color`                 | `ColorValue`                                                                                   | Color of the box while checked or indeterminate. Default: the theme's. See [Colors](#colors)                                              |
+| `error`                 | `boolean \| string`                                                                            | Error state. A string is also the message shown under the label. See [Error](#error)                                                      |
+| `labelStyle`            | `LabelStyle`                                                                                   | The label's font (`fontFamily`, `fontSize`, `fontWeight`, `fontStyle`), as on [Button](/components/button). See [Label font](#label-font) |
+| `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user toggles the checkbox. See [Haptics](/guides/haptics). Default: none                                           |
+| `maxFontSizeMultiplier` | `number`                                                                                       | Largest scale the label may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap               |
+| `accessibilityLabel`    | `string`                                                                                       | Screen-reader label. Defaults to `label`                                                                                                  |
+| `testID`                | `string`                                                                                       | Test identifier, on the element that carries the label, the state and the touches. See [Testing](#testing)                                |
 
 ### Controlled state
 
@@ -111,6 +112,26 @@ Leave `color` unset to follow the theme: the tint color on iOS, which follows th
 - **Android**: the checked and indeterminate states of the `MaterialCheckBox`'s `buttonTintList`. The check mark inside the box turns black or white, whichever contrasts more with `color`, so it stays readable in light and dark mode.
 - **Web**: the input's `accent-color`.
 
+### Label font
+
+`labelStyle` sets the label's font, as on [Button](/components/button#styling). Each field falls back to the platform's: UIKit's body style (17pt) on iOS, the Material theme's text appearance on Android. It fits a checkbox into smaller text, such as an agreement under a block of 13pt legal text, where a body-size label would read like a heading:
+
+```tsx
+<Text style={{ fontSize: 13 }}>{legalText}</Text>
+<Checkbox
+  label="I agree to the Terms of Service and the Privacy Policy"
+  labelStyle={{ fontSize: 13 }}
+  checked={agreed}
+  onCheckedChange={setAgreed}
+/>
+```
+
+- The font scales with Dynamic Type and the font scale from the size you give (on iOS along the body style's curve, as a `Text` `fontSize` does), capped by `maxFontSizeMultiplier`.
+- Only the label changes. The box (the iOS symbol, Material's box) and the error message keep their platform size, and the row keeps its 44pt (iOS) / 48dp (Android) minimum height. A smaller label makes a shorter row once it wraps onto fewer lines.
+- **Web**: the font goes on the label's `<span>`.
+
+The label's color follows the platform (the label color, dimmed while disabled).
+
 ### Accessibility
 
 The testID, the label and the touch target are one element, which carries the checkbox role and the checked state:
@@ -119,7 +140,7 @@ The testID, the label and the touch target are one element, which carries the ch
 - **iOS**: the row. iOS has no checkbox trait, so, as React Native does for `accessibilityRole="checkbox"`, the row's accessibility value says it: "checkbox, checked", "checkbox, unchecked" or "checkbox, mixed", followed by the error message. These words are English, as React Native's are.
 - **Web**: the `<input type="checkbox">`, with `aria-invalid` in the error state and the message as its description (`aria-describedby`).
 
-The label follows Dynamic Type and the font scale (capped by `maxFontSizeMultiplier`), and the row lays out right to left in RTL languages.
+The label follows Dynamic Type and the font scale (capped by `maxFontSizeMultiplier`), with or without a `labelStyle`, and the row lays out right to left in RTL languages.
 
 ### iOS: Switch or Checkbox
 

@@ -42,6 +42,11 @@ public final class PCSwitchView: UIView, UIGestureRecognizerDelegate {
         didSet { applyThumbColor() }
     }
 
+    /// The label's font at the default text size; nil = the body style
+    public var labelFont: UIFont? {
+        didSet { if oldValue != labelFont { applyFont() } }
+    }
+
     /// Cap on the label's font scaling; below 1 = no cap
     public var maxFontSizeMultiplier: CGFloat = 0 {
         didSet { if oldValue != maxFontSizeMultiplier { applyFont() } }
@@ -220,14 +225,15 @@ public final class PCSwitchView: UIView, UIGestureRecognizerDelegate {
         switchView.thumbTintColor = thumbColor
     }
 
-    /// UIKit's body style, at the current text size, capped at `maxFontSizeMultiplier`.
-    private func labelFont(for traits: UITraitCollection) -> UIFont {
-        let base = UIFont.systemFont(ofSize: Self.labelFontSize)
+    /// UIKit's body style (or `labelFont`, scaled as it is), at the current
+    /// text size, capped at `maxFontSizeMultiplier`.
+    private func scaledLabelFont(for traits: UITraitCollection) -> UIFont {
+        let base = labelFont ?? UIFont.systemFont(ofSize: Self.labelFontSize)
         let metrics = UIFontMetrics(forTextStyle: .body)
         if maxFontSizeMultiplier >= 1 {
             return metrics.scaledFont(
                 for: base,
-                maximumPointSize: Self.labelFontSize * maxFontSizeMultiplier,
+                maximumPointSize: base.pointSize * maxFontSizeMultiplier,
                 compatibleWith: traits
             )
         }
@@ -235,7 +241,7 @@ public final class PCSwitchView: UIView, UIGestureRecognizerDelegate {
     }
 
     private func applyFont() {
-        labelView.font = labelFont(for: traitCollection)
+        labelView.font = scaledLabelFont(for: traitCollection)
         setNeedsLayout()
     }
 

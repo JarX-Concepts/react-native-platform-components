@@ -94,6 +94,11 @@ class PCSwitchViewManager :
     view.applyThumbIcon(PCButtonSupport.parseIcon(value))
   }
 
+  // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}; empty / 0 = default
+  override fun setLabelStyle(view: PCSwitchView, value: ReadableMap?) {
+    view.applyLabelStyle(PCLabelStyle.from(value))
+  }
+
   override fun setMaxFontSizeMultiplier(view: PCSwitchView, value: Double) {
     view.applyMaxFontSizeMultiplier(value.toFloat())
   }

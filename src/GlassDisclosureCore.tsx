@@ -102,6 +102,8 @@ export function GlassDisclosureCore(
     style,
     panelStyle,
     pillStyle,
+    pillNumberOfLines = 2,
+    pillEllipsizeMode = 'tail',
     maxFontSizeMultiplier,
     backdropColor,
     closeAccessibilityLabel,
@@ -240,11 +242,12 @@ export function GlassDisclosureCore(
       onPress={expand}
       style={styles.pillContent}
     >
-      {/* Two lines at most: a long title still fits a phone's width at the
-          accessibility text sizes */}
+      {/* Two lines by default: a long title still fits a phone's width at
+          the accessibility text sizes. One in a navigation-bar slot */}
       <Text
         key={`title:${textKey}`}
-        numberOfLines={2}
+        numberOfLines={pillNumberOfLines}
+        ellipsizeMode={pillEllipsizeMode}
         maxFontSizeMultiplier={maxFontSizeMultiplier}
         style={[styles.pillTitle, { color: colors.title }]}
       >

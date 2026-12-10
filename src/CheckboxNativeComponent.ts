@@ -9,6 +9,16 @@ export type CheckboxChangeEvent = Readonly<{
   checked: boolean;
 }>;
 
+/**
+ * Label font. Empty strings / 0 mean "platform default".
+ */
+export type CheckboxLabelStyleProps = Readonly<{
+  fontFamily?: string;
+  fontSize?: Double;
+  fontWeight?: string; // 'normal' | 'bold' | '100'..'900'
+  fontStyle?: string; // 'normal' | 'italic'
+}>;
+
 export interface CheckboxNativeProps extends ViewProps {
   /** 'true' | 'false' | 'indeterminate': the controlled state. */
   checked?: string;
@@ -40,6 +50,9 @@ export interface CheckboxNativeProps extends ViewProps {
 
   /** Color of the box while checked or indeterminate; unset = the theme's. */
   color?: ColorValue;
+
+  /** Label font. */
+  labelStyle?: CheckboxLabelStyleProps;
 
   /** Cap on the label's font scaling; 0 (or below 1) = no cap. */
   maxFontSizeMultiplier?: Double;

@@ -1,4 +1,5 @@
 import { withWebComponent } from './PlatformComponentsProvider';
+import { useRadioButtonSelection } from '../radioButtonGroupContext';
 import type { WebComponents } from '../webComponents';
 import { ActionSheet as DefaultActionSheet } from './ActionSheet';
 import { Button as DefaultButton } from './Button';
@@ -7,6 +8,7 @@ import { SplitButton as DefaultSplitButton } from './SplitButton';
 import { Chip as DefaultChip, ChipGroup as DefaultChipGroup } from './Chip';
 import {
   Checkbox as DefaultCheckbox,
+  RadioButton as DefaultRadioButton,
   RadioGroup as DefaultRadioGroup,
 } from './Checkbox';
 import { DatePicker as DefaultDatePicker } from './DatePicker';
@@ -65,6 +67,25 @@ export const RadioGroup: WebComponents['RadioGroup'] = withWebComponent(
   'RadioGroup',
   DefaultRadioGroup
 );
+// A RadioButton's selection comes from its RadioButtonGroup before an app's
+// own web implementation sees the props, so a replacement gets the plain
+// `selected` / `onSelect` contract.
+const RadioButtonImplementation = withWebComponent(
+  'RadioButton',
+  DefaultRadioButton
+);
+export const RadioButton: WebComponents['RadioButton'] = function RadioButton(
+  props
+) {
+  const { selected, onSelect } = useRadioButtonSelection(props);
+  return (
+    <RadioButtonImplementation
+      {...props}
+      selected={selected}
+      onSelect={onSelect}
+    />
+  );
+};
 export const DatePicker: WebComponents['DatePicker'] = withWebComponent(
   'DatePicker',
   DefaultDatePicker

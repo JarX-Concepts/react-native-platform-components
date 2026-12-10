@@ -400,6 +400,18 @@ const waitForWidth = async (
   }
 };
 
+// The smallest touch target of a control's row: 44pt on iOS; 48dp on
+// Android, in pixels as Detox reports frames there
+const minTouchTarget = (): number => {
+  if (!isAndroid()) return 44;
+  const output = execSync(
+    `"${adbPath()}" -s ${device.id} shell wm density`
+  ).toString();
+  // "Physical density: 420", and "Override density: …" when one is set
+  const dpi = Number(output.trim().split('\n').pop()?.split(':')[1]);
+  return Math.floor(48 * (dpi / 160));
+};
+
 // A view's height (points on iOS, pixels on Android)
 const heightOf = async (testID: string): Promise<number> => {
   const attributes = (await element(by.id(testID)).getAttributes()) as {
@@ -407,6 +419,24 @@ const heightOf = async (testID: string): Promise<number> => {
     frame?: { height: number };
   };
   return attributes.frame?.height ?? attributes.height ?? 0;
+};
+
+// A view's height once it is no longer `from`, after something changed it
+// (the last height read when it doesn't change within the timeout)
+const heightChange = async (
+  testID: string,
+  from: number,
+  timeout = 5000
+): Promise<number> => {
+  const start = Date.now();
+  let height = await heightOf(testID);
+  while (height === from && Date.now() - start < timeout) {
+    await pause(250);
+    height = await heightOf(testID);
+  }
+  // Let the layout settle
+  await pause(300);
+  return heightOf(testID);
 };
 
 // Polls a Switch's on / off state (Detox's waitFor has no toggle check).
@@ -2529,6 +2559,77 @@ describe('Platform Components Example', () => {
     }
   });
 
+  // iOS: an icon-only bar button in a fixed 44pt frame keeps its SF Symbol
+  // inside the frame at the largest text size: maxFontSizeMultiplier caps the
+  // symbol as well as the title. The symbol is read from the button's image
+  // view, inside the inner UIButton that carries the testID.
+  it('should test an icon-only Button symbol at large text sizes', async () => {
+    if (isAndroid()) {
+      return;
+    }
+    await selectDemo('Button');
+    await scrollToId('button-bar-alerts');
+    const contentSize = (size: string) =>
+      execSync(`xcrun simctl ui ${device.id} content_size ${size}`);
+    type Frame = { x: number; y: number; width: number; height: number };
+    const measure = async () => {
+      const button = await frameOf(by.id('button-bar-alerts'));
+      const attributes = (await element(
+        by.type('UIImageView').withAncestor(by.id('button-bar-alerts'))
+      ).getAttributes()) as { frame: Frame } | { elements: { frame: Frame }[] };
+      // The glass may draw image views of its own; the symbol's is the
+      // largest
+      const frames =
+        'elements' in attributes
+          ? attributes.elements.map((e) => e.frame)
+          : [attributes.frame];
+      const symbol = frames.reduce((a, b) =>
+        b.width * b.height > a.width * a.height ? b : a
+      );
+      return { button, symbol };
+    };
+    const inside = ({ button, symbol }: { button: Frame; symbol: Frame }) =>
+      symbol.x >= button.x - 0.5 &&
+      symbol.y >= button.y - 0.5 &&
+      symbol.x + symbol.width <= button.x + button.width + 0.5 &&
+      symbol.y + symbol.height <= button.y + button.height + 0.5;
+    const before = await measure();
+    if (Math.abs(before.button.width - 44) > 0.5 || !inside(before)) {
+      throw new Error(`At the default size: ${JSON.stringify(before)}`);
+    }
+    let large: typeof before;
+    try {
+      contentSize('accessibility-extra-extra-extra-large');
+      await pause(1500);
+      large = await measure();
+    } finally {
+      contentSize('large');
+    }
+    // The symbol grows with the text, up to 1.5 times its default size,
+    // and stays inside the button's 44pt frame
+    if (
+      Math.abs(large.button.width - 44) > 0.5 ||
+      !inside(large) ||
+      large.symbol.height <= before.symbol.height ||
+      large.symbol.height > before.symbol.height * 1.5 + 1
+    ) {
+      throw new Error(
+        `At the largest text size ${JSON.stringify(large)}, default ${JSON.stringify(before)}: ` +
+          'the symbol is not capped'
+      );
+    }
+    await pause(1500);
+    const after = await measure();
+    if (
+      after.symbol.width !== before.symbol.width ||
+      after.symbol.height !== before.symbol.height
+    ) {
+      throw new Error(
+        `Back at the default size ${JSON.stringify(after)}, was ${JSON.stringify(before)}`
+      );
+    }
+  });
+
   it('should test Chip group selection', async () => {
     await selectDemo('Chip');
     await expect(element(by.id('chip-timeframe'))).toBeVisible();
@@ -2832,6 +2933,254 @@ describe('Platform Components Example', () => {
     await expectText('checkbox-last-event', 'delivery: pickup');
   });
 
+  it('should test Radio Button selection', async () => {
+    await selectDemo('Radio Button');
+    // The testID, the label and the state are on one element
+    await expect(element(by.id('rb-pay-visa'))).toBeVisible();
+    await expect(element(by.id('rb-pay-visa'))).toHaveLabel('Visa •••• 4242');
+    await expectRadio('rb-pay-visa', true, 'Expires 08/28');
+    await expectRadio('rb-pay-mastercard', false, 'Expires 01/27');
+    await expectText('rb-payment-value', 'Visa •••• 4242');
+
+    // The choice moves between buttons with other content between them
+    // (the Add card button, a divider)
+    await scrollToId('rb-pay-proceeds');
+    await element(by.id('rb-pay-proceeds')).tap();
+    const proceedsNote = 'Funds from the sale arrive in 2–3 business days.';
+    await expectText('rb-payment-value', 'Proceeds from sale');
+    await expectRadio('rb-pay-proceeds', true, proceedsNote);
+    await expectRadio('rb-pay-visa', false, 'Expires 08/28');
+
+    // A disabled button can't be picked
+    await expectDisabled('rb-pay-account');
+    await expectRadio('rb-pay-account', false, 'Not enough funds available.');
+    await element(by.id('rb-pay-account')).tap();
+    await pause(500);
+    await expectText('rb-payment-value', 'Proceeds from sale');
+    await expectRadio('rb-pay-account', false, 'Not enough funds available.');
+
+    // A button added to the group takes part in it
+    await scrollToId('rb-add-card', 'up');
+    await element(by.id('rb-add-card')).tap();
+    await waitFor(element(by.id('rb-pay-amex')))
+      .toBeVisible()
+      .withTimeout(5000);
+    await element(by.id('rb-pay-amex')).tap();
+    await expectText('rb-payment-value', 'Amex •••• 1005');
+    await expectRadio('rb-pay-amex', true, 'Expires 11/29');
+    await expectRadio('rb-pay-proceeds', false, proceedsNote);
+
+    // Payee cards: the radio button is each card's header
+    await scrollToId('rb-payee-sam');
+    await expect(element(by.id('rb-payee-sam'))).toHaveLabel('Sam Rivera');
+    await element(by.id('rb-payee-sam')).tap();
+    await expectText('rb-payee-value', 'Sam Rivera');
+    await expectRadio('rb-payee-sam', true);
+    await expectRadio('rb-payee-alex', false);
+    // Content between the buttons: deleting another payee keeps the choice
+    await element(by.id('rb-payee-alex-delete')).tap();
+    await waitFor(element(by.id('rb-payee-alex')))
+      .not.toExist()
+      .withTimeout(5000);
+    await expectText('rb-payee-value', 'Sam Rivera');
+    // Tapping the selected button does nothing (no event after the delete's)
+    await element(by.id('rb-payee-sam')).tap();
+    await pause(500);
+    await expectRadio('rb-payee-sam', true);
+    await scrollToId('rb-last-event');
+    await expectText('rb-last-event', 'deleted: alex');
+
+    // Filter sheet: the controls at the trailing edge
+    await scrollToId('rb-sort-newest', 'up');
+    await expectRadio('rb-sort-newest', true);
+    await element(by.id('rb-sort-distance')).tap();
+    await expectText('rb-sort-value', 'Distance');
+    await expectRadio('rb-sort-distance', true);
+    await expectRadio('rb-sort-newest', false);
+
+    // Without a group: the parent ignores the pick, so the button goes back
+    await scrollToId('rb-locked-value');
+    await element(by.id('rb-locked')).tap();
+    await expectText('rb-locked-value', '1');
+    await expectRadio('rb-locked', false);
+    await element(by.id('rb-locked')).tap();
+    await expectText('rb-locked-value', '2');
+    await expectRadio('rb-locked', false);
+
+    await expectRadio('rb-standalone', false);
+    await element(by.id('rb-standalone')).tap();
+    await expectRadio('rb-standalone', true);
+    await expectText('rb-last-event', 'standalone: selected');
+
+    await expectDisabled('rb-disabled-selected');
+    await expectRadio('rb-disabled-selected', true);
+    await expectRadio('rb-error', true);
+    await expectRadio('rb-color', true);
+  });
+
+  // labelStyle on Checkbox, RadioGroup and Switch (#220): the font sets the
+  // row's measured height, within the platform's touch target
+  it('should test selection label styles', async () => {
+    const touchTarget = minTouchTarget();
+    await selectDemo('Checkbox & Radio Group');
+    await scrollToId('checkbox-legal-size');
+    // The agreement in the fine print's 13pt wraps onto fewer lines than the
+    // same text in the default font
+    const terms = await heightOf('checkbox-terms');
+    const legal = await heightOf('checkbox-legal');
+    if (legal >= terms || legal < touchTarget) {
+      throw new Error(
+        `13pt agreement ${legal} tall, the default-size one ${terms}, touch target ${touchTarget}`
+      );
+    }
+    await expect(element(by.id('checkbox-legal'))).toHaveLabel(
+      'I have read and agree to the Terms of Service and the Privacy ' +
+        'Policy, and I agree to receive account notices by email.'
+    );
+    await element(by.id('checkbox-legal')).tap();
+    await expectCheckbox('checkbox-legal', true);
+    await expectText('checkbox-last-event', 'legal: true');
+
+    // A new labelStyle is measured again
+    await element(by.id('checkbox-legal-size')).tap();
+    const larger = await heightChange('checkbox-legal', legal);
+    if (larger <= legal) {
+      throw new Error(
+        `At 17pt the agreement is ${larger} tall, at 13pt ${legal}`
+      );
+    }
+    await element(by.id('checkbox-legal-size')).tap();
+    const back = await heightChange('checkbox-legal', larger);
+    if (Math.abs(back - legal) > 1) {
+      throw new Error(
+        `Back at 13pt the agreement is ${back} tall, was ${legal}`
+      );
+    }
+
+    // Radio group options: one line each, still the touch target, and no
+    // taller than a default option
+    await scrollToId('radio-sort-rating');
+    const sortRow = await heightOf('radio-sort-newest');
+    const defaultRow = await heightOf('radio-account-personal');
+    if (sortRow < touchTarget || sortRow > defaultRow + 1) {
+      throw new Error(
+        `Styled option ${sortRow} tall, default option ${defaultRow}, touch target ${touchTarget}`
+      );
+    }
+    await expect(element(by.id('radio-sort-price'))).toHaveLabel(
+      'Price, low to high'
+    );
+    await element(by.id('radio-sort-price')).tap();
+    await expectRadio('radio-sort-price', true);
+    await expectRadio('radio-sort-newest', false);
+    await expectText('checkbox-last-event', 'sort: price');
+
+    // Switch: the same long label at 13pt makes a shorter row
+    await element(by.id('demo-scroll')).scrollTo('top');
+    await selectDemo('Switch');
+    await scrollToId('switch-small');
+    const small = await heightOf('switch-small');
+    const cellular = await heightOf('switch-cellular');
+    if (small >= cellular) {
+      throw new Error(
+        `13pt switch row ${small} tall, the default-size one ${cellular}`
+      );
+    }
+    await element(by.id('switch-small')).tap();
+    await expectToggle('switch-small', true);
+    await expectText('switch-last-event', 'small: true');
+  });
+
+  // The styled labels still follow the system text size: they wrap onto more
+  // lines at AX5 (iOS) / font scale 2.0 (Android)
+  it('should test selection label styles at large text sizes', async () => {
+    const heights = async () => ({
+      legal: await heightOf('checkbox-legal'),
+      sort: await heightOf('radio-sort-newest'),
+    });
+    // On Android a one-line option's text (30sp at font scale 2.0) still
+    // fits the radio button's 48dp minimum height, so it doesn't grow there
+    const fitsMinimum = (key: string) => isAndroid() && key === 'sort';
+    const expectGrown = (
+      large: { [key: string]: number },
+      before: { [key: string]: number }
+    ) => {
+      for (const key of Object.keys(before)) {
+        const factor = fitsMinimum(key) ? 1 : 1.5;
+        if (large[key]! < before[key]! * factor) {
+          throw new Error(
+            `At the largest text size ${JSON.stringify(large)}, default ${JSON.stringify(before)}: ` +
+              `${key} did not grow`
+          );
+        }
+      }
+    };
+
+    if (isAndroid()) {
+      const fontScale = (scale: string) =>
+        execSync(
+          `"${adbPath()}" -s ${device.id} shell settings put system font_scale ${scale}`
+        );
+      const measure = async () => {
+        await waitFor(element(by.id('demo-picker')))
+          .toBeVisible()
+          .withTimeout(10000);
+        await selectDemo('Checkbox & Radio Group');
+        await scrollToId('radio-sort-rating');
+        const selection = await heights();
+        await selectDemo('Switch');
+        await scrollToId('switch-small');
+        return { ...selection, small: await heightOf('switch-small') };
+      };
+      const before = await measure();
+      try {
+        fontScale('2.0');
+        await device.launchApp({ newInstance: true });
+        expectGrown(await measure(), before);
+      } finally {
+        fontScale('1.0');
+      }
+      await device.launchApp({ newInstance: true });
+      return;
+    }
+
+    const contentSize = (size: string) =>
+      execSync(`xcrun simctl ui ${device.id} content_size ${size}`);
+    // At runtime: the rows re-measure when the text size changes, and again
+    // when it goes back. Frames are read without scrolling: the page moves
+    // as the text grows
+    const atLargestSize = async <T extends { [key: string]: number }>(
+      read: () => Promise<T>
+    ) => {
+      const before = await read();
+      try {
+        contentSize('accessibility-extra-extra-extra-large');
+        await pause(1500);
+        expectGrown(await read(), before);
+      } finally {
+        contentSize('large');
+      }
+      await pause(1500);
+      const after = await read();
+      if (JSON.stringify(after) !== JSON.stringify(before)) {
+        throw new Error(
+          `Back at the default size ${JSON.stringify(after)}, was ${JSON.stringify(before)}`
+        );
+      }
+    };
+
+    await selectDemo('Checkbox & Radio Group');
+    await scrollToId('radio-sort-rating');
+    await atLargestSize(heights);
+
+    await element(by.id('demo-scroll')).scrollTo('top');
+    await selectDemo('Switch');
+    await scrollToId('switch-small');
+    await atLargestSize(async () => ({
+      small: await heightOf('switch-small'),
+    }));
+  });
+
   it('should test Floating Action Button functionality', async () => {
     await selectDemo('Floating Action Button');
     await expect(element(by.id('fab-regular'))).toBeVisible();
@@ -3096,6 +3445,90 @@ describe('Platform Components Example', () => {
     }
     await pause(1500);
     await expectPillBetweenButtons();
+  });
+
+  // #212: in a navigation-bar slot the pill's title stays on one line
+  // (pillNumberOfLines={1}). At AX5 on iOS and font scale 2.0 on Android,
+  // capped at 1.5x, the pill is no taller than at the default size and stays
+  // clear of the first message under the header, and its label is still the
+  // full title. With the default two lines the title wraps and overlaps it.
+  // On Android a font scale change restarts the activity, so the demo is set
+  // up again after each change.
+  it('should test Glass Disclosure one-line pill at large text sizes', async () => {
+    const title = 'Traditional IRA (*6789)';
+    const toggle = async (testID: string) => {
+      await scrollToId(testID);
+      await element(by.id(testID)).tap();
+      // Back up to the header, without scrolling a page already at the top
+      await scrollToId('disclosure-header-channels', 'up');
+      await pause(800);
+    };
+    const showAccount = async () => {
+      await waitFor(element(by.id('demo-picker')))
+        .toBeVisible()
+        .withTimeout(10000);
+      await selectDemo('Glass Disclosure');
+      await toggle('disclosure-account-switch');
+      await toggle('disclosure-one-line-switch');
+      await expectLabel('disclosure-pill', title);
+    };
+    // The pill's frame, and whether it ends above the first message
+    const measure = async () => {
+      const pill = await frameOf(by.id('disclosure-pill'));
+      const message = await frameOf(by.id('disclosure-first-message'));
+      return { pill, clear: pill.y + pill.height <= message.y };
+    };
+    const textSize = (large: boolean) =>
+      isAndroid()
+        ? execSync(
+            `"${adbPath()}" -s ${device.id} shell settings put system font_scale ${large ? '2.0' : '1.0'}`
+          )
+        : execSync(
+            `xcrun simctl ui ${device.id} content_size ${large ? 'accessibility-extra-extra-extra-large' : 'large'}`
+          );
+
+    await showAccount();
+    const normal = await measure();
+    if (!normal.clear) {
+      throw new Error(
+        `At the default size the pill ${JSON.stringify(normal.pill)} overlaps the first message`
+      );
+    }
+    try {
+      textSize(true);
+      if (isAndroid()) {
+        await device.launchApp({ newInstance: true });
+        await showAccount();
+      } else {
+        await pause(1500);
+      }
+      // One line: the header row's height, above the first message
+      const large = await measure();
+      if (large.pill.height > normal.pill.height + 1 || !large.clear) {
+        throw new Error(
+          `At the largest text size the one-line pill is ${JSON.stringify(large.pill)} ` +
+            `(${JSON.stringify(normal.pill)} at the default size), clear of the first message: ${large.clear}`
+        );
+      }
+      await expectLabel('disclosure-pill', title);
+
+      // Two lines, the default: taller, over the first message
+      await toggle('disclosure-one-line-switch');
+      const wrapped = await measure();
+      if (wrapped.pill.height <= large.pill.height || wrapped.clear) {
+        throw new Error(
+          `With two lines the pill is ${JSON.stringify(wrapped.pill)}: expected it to wrap over the first message`
+        );
+      }
+      await expectLabel('disclosure-pill', title);
+    } finally {
+      textSize(false);
+    }
+    if (isAndroid()) {
+      await device.launchApp({ newInstance: true });
+    } else {
+      await pause(1500);
+    }
   });
 
   it('should test Progress Indicator functionality', async () => {

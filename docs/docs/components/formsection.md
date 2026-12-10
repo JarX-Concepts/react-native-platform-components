@@ -50,7 +50,7 @@ Put the section on the grouped background, `PlatformColor('systemGroupedBackgrou
 On iOS each child is a row of the card, with a separator between it and the next. `null`, `false` and `undefined` children make no row, so a row shown on a condition (`{memo && <TextField ... />}`) brings its separator with it, and a fragment's children are rows of their own.
 
 - **TextField**: a list row. It defaults to `ios.labelPlacement: 'leading'`, `ios.borderStyle: 'none'`, the section's `labelWidth`, and a `minFieldHeight` of the native row height, so the field is the row. Anything the field sets itself wins: `ios={{ labelPlacement: 'above' }}` keeps the label above the field in that row, and `minFieldHeight` a taller row. A TextField inside your own view in the row gets the same defaults.
-- **Switch, Checkbox, RadioGroup, SelectionMenu** and any other view: placed in the row with the row's horizontal inset, centered in the native row height, and padded above and below so a row that grows (a wrapping label at a large text size) keeps its margins. A Switch with a `label` is a settings row of its own: the whole row toggles it.
+- **Switch, Checkbox, RadioGroup, RadioButton, SelectionMenu** and any other view: placed in the row with the row's horizontal inset, centered in the native row height, and padded above and below so a row that grows (a wrapping label at a large text size) keeps its margins. A Switch with a `label` is a settings row of its own: the whole row toggles it.
 
 The rows have no press highlight: rows that navigate somewhere are outside this component's scope.
 

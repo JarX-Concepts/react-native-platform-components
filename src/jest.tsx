@@ -37,6 +37,8 @@ import type { ChipProps } from './Chip';
 import type { ChipGroupProps } from './ChipGroup';
 import type { CheckboxProps } from './Checkbox';
 import type { RadioGroupProps } from './RadioGroup';
+import type { RadioButtonProps } from './RadioButton';
+import { useRadioButtonSelection } from './radioButtonGroupContext';
 import type { ContextMenuAction, ContextMenuProps } from './ContextMenu';
 import type { DatePickerProps, DateRangePickerProps } from './DatePicker';
 import type { FloatingActionButtonProps } from './FloatingActionButton';
@@ -80,6 +82,8 @@ export type * from './ChipGroup';
 export type * from './Switch';
 export type * from './Checkbox';
 export type * from './RadioGroup';
+export type * from './RadioButton';
+export type * from './RadioButtonGroup';
 export type * from './FloatingToolbar';
 export type * from './FormSection';
 export type * from './GlassDisclosure';
@@ -107,6 +111,9 @@ export * from './icons';
 export * from './labelStyle';
 // Outside an iOS FormSection's card the hook does nothing and returns false
 export { useFormSectionMessage } from './FormSectionContext';
+
+// A plain View with the radiogroup role: the real one renders here
+export { RadioButtonGroup } from './RadioButtonGroup';
 
 /** Same as the real export: an alias of {@link resolveIcon}. */
 export const resolveSegmentIcon = resolveIcon;
@@ -719,7 +726,7 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
 }
 
 // ---------------------------------------------------------------------------
-// Checkbox, RadioGroup
+// Checkbox, RadioGroup, RadioButton
 
 /**
  * A `Pressable` with the checkbox role, `testID`, the label as `Text` and
@@ -735,6 +742,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
     disabled,
     color,
     error,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     accessibilityLabel,
@@ -777,6 +785,7 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
     error,
     disabled,
     color,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     accessibilityLabel,
@@ -815,6 +824,56 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
         );
       })}
       {typeof error === 'string' && error ? <Text>{error}</Text> : null}
+    </View>
+  );
+}
+
+/**
+ * A `Pressable` with the radio role, `testID`, the label and description as
+ * `Text` and `accessibilityState.checked`. Pressing it calls `onSelect`
+ * unless it is selected; `selected` stays controlled. In a
+ * `RadioButtonGroup` a button with a `value` takes its state from the group,
+ * as the real one does.
+ */
+export function RadioButton(props: RadioButtonProps): React.ReactElement {
+  const {
+    selected: selectedProp,
+    onSelect: onSelectProp,
+    value,
+    label,
+    description,
+    disabled,
+    error,
+    controlPosition,
+    color,
+    labelStyle,
+    haptics,
+    maxFontSizeMultiplier,
+    accessibilityLabel,
+    testID,
+    ...viewProps
+  } = props;
+  const { selected, onSelect } = useRadioButtonSelection({
+    value,
+    selected: selectedProp,
+    onSelect: onSelectProp,
+  });
+
+  return (
+    <View {...viewProps}>
+      <Pressable
+        testID={testID}
+        accessibilityRole="radio"
+        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityState={{ disabled: !!disabled, checked: selected }}
+        disabled={disabled}
+        onPress={() => {
+          if (!selected) onSelect?.();
+        }}
+      >
+        {label ? <Text>{label}</Text> : null}
+        {description ? <Text>{description}</Text> : null}
+      </Pressable>
     </View>
   );
 }
@@ -1075,6 +1134,7 @@ export function Switch(props: SwitchProps): React.ReactElement {
     color,
     trackColor,
     thumbColor,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     accessibilityLabel,
@@ -1499,6 +1559,10 @@ export function GlassDisclosure(
     children,
     style,
     panelStyle,
+    pillStyle,
+    pillNumberOfLines,
+    pillEllipsizeMode,
+    maxFontSizeMultiplier,
     backdropColor,
     closeAccessibilityLabel,
     ios,
@@ -1530,7 +1594,12 @@ export function GlassDisclosure(
           accessibilityState={{ expanded: false }}
           onPress={() => onExpandedChange(true)}
         >
-          <Text>{title}</Text>
+          <Text
+            numberOfLines={pillNumberOfLines ?? 2}
+            ellipsizeMode={pillEllipsizeMode ?? 'tail'}
+          >
+            {title}
+          </Text>
           {subtitle ? <Text>{subtitle}</Text> : null}
         </Pressable>
       )}

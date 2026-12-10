@@ -1,6 +1,8 @@
 // web/ModalDialog.tsx
 import React, { useLayoutEffect, useRef } from 'react';
 
+import { SYSTEM_FONT } from './shared';
+
 type DialogElement = {
   open: boolean;
   showModal?: () => void;
@@ -76,6 +78,7 @@ export function ModalDialog({
         borderRadius: 16,
         backgroundColor: 'Canvas',
         color: 'CanvasText',
+        fontFamily: SYSTEM_FONT,
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.25)',
       }}
     >

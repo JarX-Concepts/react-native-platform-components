@@ -50,10 +50,42 @@ describe('Checkbox', () => {
     expect(props.errorText).toBe('');
     expect(props.interactivity).toBe('enabled');
     expect(props.color).toBeUndefined();
+    expect(props.labelStyle).toBeUndefined();
     expect(props.maxFontSizeMultiplier).toBe(0);
     expect(props.spokenLabel).toBe('');
     expect(props.haptics).toBe('');
     expect(props.onCheckboxToggle).toEqual(expect.any(Function));
+    act(() => tree.unmount());
+  });
+
+  it('maps labelStyle with platform-default sentinels', () => {
+    const tree = render(
+      <Checkbox checked={false} label="I agree" labelStyle={{ fontSize: 13 }} />
+    );
+    expect(lastProps(NativeCheckbox).labelStyle).toEqual({
+      fontFamily: '',
+      fontSize: 13,
+      fontWeight: '',
+      fontStyle: '',
+    });
+    act(() =>
+      tree.update(
+        <Checkbox
+          checked={false}
+          labelStyle={{
+            fontFamily: 'Georgia',
+            fontWeight: 700,
+            fontStyle: 'italic',
+          }}
+        />
+      )
+    );
+    expect(lastProps(NativeCheckbox).labelStyle).toEqual({
+      fontFamily: 'Georgia',
+      fontSize: 0,
+      fontWeight: '700',
+      fontStyle: 'italic',
+    });
     act(() => tree.unmount());
   });
 
@@ -174,6 +206,7 @@ describe('RadioGroup', () => {
     expect(props.errorText).toBe('');
     expect(props.interactivity).toBe('enabled');
     expect(props.color).toBeUndefined();
+    expect(props.labelStyle).toBeUndefined();
     expect(props.groupLabel).toBe('');
     expect(props.haptics).toBe('');
     expect(props.testID).toBe('delivery');
@@ -188,10 +221,17 @@ describe('RadioGroup', () => {
         error="Choose a delivery method"
         disabled
         color="#2E7D32"
+        labelStyle={{ fontSize: 15, fontWeight: '600' }}
         accessibilityLabel="Delivery method"
       />
     );
     const props = lastProps(NativeRadioGroup);
+    expect(props.labelStyle).toEqual({
+      fontFamily: '',
+      fontSize: 15,
+      fontWeight: '600',
+      fontStyle: '',
+    });
     expect(props.value).toBe('');
     expect(props.errorState).toBe('error');
     expect(props.errorText).toBe('Choose a delivery method');
