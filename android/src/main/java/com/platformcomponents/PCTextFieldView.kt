@@ -46,7 +46,10 @@ import com.google.android.material.R as MaterialR
  *
  * The widgets are rebuilt for the props they read at construction (the box
  * style, the native theme); everything else is applied to the live widgets.
- * The text and its edit counter live here, so a rebuild keeps them.
+ * Every prop is kept here and applied to fresh widgets, so a prop
+ * transaction builds them once at its end (see commit()): a new field builds
+ * them with its first props. The text and its edit counter live here too, so
+ * a rebuild keeps them.
  *
  * Text flows one way at a time: user edits report an event count with the
  * text, and JS pushes a controlled value back with the last count it saw.
@@ -142,13 +145,13 @@ class PCTextFieldView(context: Context) :
   private var autoFocusDone = false
 
   // The edit text's padding as built by the style, before the field size
-  // props. Declared before init, which builds the edit text.
+  // props.
   private var stylePadding = IntArray(4)
   private var fieldMetricsApplied = false
 
   // The selection JS last heard of, so a change is reported once. Text and
-  // selection set from JS update it without an event. Declared before init:
-  // the edit text reports selections while rebuildUI() builds it.
+  // selection set from JS update it without an event. The edit text reports
+  // selections while rebuildUI() builds it.
   private var reportedSelectionStart = -1
   private var reportedSelectionEnd = -1
   private var applyingSelection = false
@@ -178,8 +181,6 @@ class PCTextFieldView(context: Context) :
     rebuildUI()
   }
 
-  // Declared before init: rebuildUI() attaches the watcher, and Kotlin
-  // initializes properties in declaration order.
   private val textWatcher = object : TextWatcher {
     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -198,10 +199,29 @@ class PCTextFieldView(context: Context) :
 
   private var manualLayoutPending = false
 
+  /** Set by the apply* calls that need fresh widgets; see commit(). */
+  private var needsRebuild = false
+
+  // The widgets are built by the first commit(), once the first props are
+  // in: Fabric gives a new view its props before its state, and the
+  // manager's onAfterUpdateTransaction calls commit().
   init {
     clipChildren = false
     clipToPadding = false
+  }
+
+  /**
+   * Builds the widgets at the end of a prop transaction, when there are none
+   * yet or a prop needed fresh ones, so a field builds them once per
+   * transaction whatever props it got.
+   */
+  fun commit() {
+    if (widget != null && !needsRebuild) return
+    val first = widget == null
     rebuildUI()
+    // updateState reports the height once there are widgets to measure; if
+    // the state came first, report it now
+    if (first && stateWrapper != null) reportIntrinsicSize()
   }
 
   // ---- Public apply* (called by manager) ----
@@ -403,21 +423,21 @@ class PCTextFieldView(context: Context) :
     }
     if (variant == next) return
     variant = next
-    rebuildUI()
+    needsRebuild = true
   }
 
   fun applyDensity(value: String?) {
     val next = value == "dense"
     if (dense == next) return
     dense = next
-    rebuildUI()
+    needsRebuild = true
   }
 
   fun applyMaterial(value: String?) {
     val next = if (value == "system") "system" else "m3"
     if (materialMode == next) return
     materialMode = next
-    rebuildUI()
+    needsRebuild = true
   }
 
   fun applyInputTestID(value: String) {
@@ -451,14 +471,14 @@ class PCTextFieldView(context: Context) :
     containerColor = container
     textColor = textValue
     placeholderTextColor = placeholderValue
-    if (cleared) rebuildUI() else applyColors()
+    if (cleared) needsRebuild = true else applyColors()
   }
 
   fun applyMaxFontSizeMultiplier(value: Float) {
     if (maxFontSizeMultiplier == value) return
     maxFontSizeMultiplier = value
     // Fresh widgets start from their uncapped sizes
-    rebuildUI()
+    needsRebuild = true
   }
 
   fun applyTextAlign(value: String) {
@@ -571,6 +591,7 @@ class PCTextFieldView(context: Context) :
   // ---- UI Building ----
 
   private fun rebuildUI() {
+    needsRebuild = false
     builtThemeVersion = PCNativeTheme.version
     val wasFocused = editText?.isFocused == true
     val selection = editText?.selectionEnd ?: -1
@@ -918,6 +939,9 @@ class PCTextFieldView(context: Context) :
   private fun applyStartIcon() {
     startIconGeneration += 1
     val generation = startIconGeneration
+    // No widgets yet, or fresh ones at the end of this transaction: the
+    // build loads the icon, once
+    if (widget == null || needsRebuild) return
     val til = layout
     if (til == null) {
       systemStart = null
@@ -952,6 +976,7 @@ class PCTextFieldView(context: Context) :
   private fun applyEndIcon() {
     endIconGeneration += 1
     val generation = endIconGeneration
+    if (widget == null || needsRebuild) return
     val til = layout
     if (til == null) {
       // The platform field has no clear button or password toggle
