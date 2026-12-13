@@ -24,6 +24,16 @@ export type ChipGroupChip = Readonly<{
   closeAccessibilityLabel: string; // Close icon's label, empty = platform default
 }>;
 
+/**
+ * Label font of every chip. Empty strings / 0 mean "platform default".
+ */
+export type ChipGroupLabelStyleProps = Readonly<{
+  fontFamily?: string;
+  fontSize?: Double;
+  fontWeight?: string; // 'normal' | 'bold' | '100'..'900'
+  fontStyle?: string; // 'normal' | 'italic'
+}>;
+
 /** Event emitted when a chip, or its close icon, is pressed. */
 export type ChipGroupPressEvent = Readonly<{
   index: Int32;
@@ -67,6 +77,9 @@ export interface ChipGroupNativeProps extends ViewProps {
 
   /** 'enabled' | 'disabled' */
   interactivity?: string;
+
+  /** Label font of every chip. */
+  labelStyle?: ChipGroupLabelStyleProps;
 
   /** Cap on the labels' font scaling; 0 (or below 1) = no cap. */
   maxFontSizeMultiplier?: Double;

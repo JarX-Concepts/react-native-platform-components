@@ -5,6 +5,7 @@ import type { ViewProps } from 'react-native';
 import NativeChip from './ChipNativeComponent';
 import { resolveIcon, type PlatformIcon } from './icons';
 import type { Haptics } from './haptics';
+import { normalizeLabelStyle, type LabelStyle } from './labelStyle';
 
 /**
  * The Material 3 chip types. They set the chip's style on Android; iOS has
@@ -67,6 +68,16 @@ export interface ChipProps extends ViewProps {
   disabled?: boolean;
 
   /**
+   * Label font, such as the app's own font family. Each field falls back to
+   * the platform's (iOS: the subheadline style at medium weight; Android:
+   * the Material 3 chip's label style). A `fontFamily` without a
+   * `fontWeight` takes the family's regular weight. It scales with Dynamic
+   * Type / the font scale (capped by `maxFontSizeMultiplier`), and the chip
+   * grows to fit it.
+   */
+  labelStyle?: LabelStyle;
+
+  /**
    * Haptic played when the chip or its close icon is pressed. Default:
    * none, like the native chips. See {@link Haptics}.
    */
@@ -126,6 +137,7 @@ export function Chip(props: ChipProps): React.ReactElement {
     onClose,
     closeAccessibilityLabel,
     disabled,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     minHeight,
@@ -137,6 +149,10 @@ export function Chip(props: ChipProps): React.ReactElement {
   } = props;
 
   const nativeIcon = useMemo(() => resolveIcon(icon), [icon]);
+  const nativeLabelStyle = useMemo(
+    () => normalizeLabelStyle(labelStyle),
+    [labelStyle]
+  );
   const isSelectable = selected !== undefined;
 
   // Controlled selection, like React Native's Switch: every press of a
@@ -161,6 +177,7 @@ export function Chip(props: ChipProps): React.ReactElement {
       closeAccessibilityLabel={closeAccessibilityLabel ?? ''}
       closeTestID={closeTestID ?? (testID ? `${testID}-close` : '')}
       interactivity={disabled ? 'disabled' : 'enabled'}
+      labelStyle={nativeLabelStyle}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       chipMinHeight={minHeight ?? -1}
       chipPaddingHorizontal={paddingHorizontal ?? -1}

@@ -20,6 +20,7 @@
 #import "PCChipComponentDescriptors-custom.h"
 #import "PCChipShadowNode-custom.h"
 #import "PCChipState-custom.h"
+#import "PCLabelStyleFont.h"
 
 using namespace facebook::react;
 
@@ -141,6 +142,12 @@ static inline bool IconEqual(const PCChipIconStruct &a, const PCChipIconStruct &
 
   if (!prevProps || newProps.interactivity != prevProps->interactivity) {
     _view.interactivity = NSStringFromStd(newProps.interactivity, @"enabled");
+  }
+
+  // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}
+  if (!prevProps ||
+      !platformcomponents::PCLabelStyleEqual(newProps.labelStyle, prevProps->labelStyle)) {
+    _view.labelFont = platformcomponents::PCChipLabelFont(newProps.labelStyle);
   }
 
   if (!prevProps || newProps.maxFontSizeMultiplier != prevProps->maxFontSizeMultiplier) {

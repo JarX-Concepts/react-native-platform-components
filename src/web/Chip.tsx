@@ -4,9 +4,10 @@ import { View } from 'react-native';
 
 import type { ChipProps } from '../Chip';
 import type { ChipGroupProps } from '../ChipGroup';
+import type { LabelStyle } from '../labelStyle';
 import { nextSelection } from './ButtonGroup';
 import { Icon } from './Icon';
-import { BUTTON_BASE, usePrimaryColor, type CSSStyle } from './shared';
+import { BUTTON_BASE, cssFont, usePrimaryColor, type CSSStyle } from './shared';
 
 const CHIP_HEIGHT = 32;
 
@@ -19,9 +20,10 @@ function chipStyle(
 ): CSSStyle {
   return {
     display: 'inline-flex',
-    alignItems: 'center',
+    // The buttons fill the pill's height; a larger label font makes it taller
+    alignItems: 'stretch',
     boxSizing: 'border-box',
-    height: Math.max(CHIP_HEIGHT, minHeight ?? 0),
+    minHeight: Math.max(CHIP_HEIGHT, minHeight ?? 0),
     borderRadius: 8,
     border: selected
       ? `1px solid color-mix(in srgb, ${primary} 18%, Canvas)`
@@ -37,7 +39,6 @@ function chipStyle(
 
 const PLAIN_BUTTON: CSSStyle = {
   ...BUTTON_BASE,
-  height: '100%',
   border: 'none',
   backgroundColor: 'transparent',
   color: 'inherit',
@@ -57,6 +58,7 @@ interface WebChipProps {
   closeTestID?: string;
   minHeight?: number;
   paddingHorizontal?: number;
+  labelStyle?: LabelStyle;
   onPress: () => void;
   onClose: () => void;
 }
@@ -80,6 +82,7 @@ function WebChip(props: WebChipProps): React.ReactElement {
     closeTestID,
     minHeight,
     paddingHorizontal,
+    labelStyle,
     onPress,
     onClose,
   } = props;
@@ -100,7 +103,7 @@ function WebChip(props: WebChipProps): React.ReactElement {
         }}
       >
         <Icon icon={icon} color={primary} size={18} />
-        {label}
+        <span style={cssFont(labelStyle)}>{label}</span>
       </button>
       {closeIcon ? (
         <button
@@ -135,6 +138,7 @@ export function Chip(props: ChipProps): React.ReactElement {
     onClose,
     closeAccessibilityLabel,
     disabled,
+    labelStyle,
     haptics: _haptics,
     // Browsers scale text with page zoom, which has no cap
     maxFontSizeMultiplier: _maxFontSizeMultiplier,
@@ -161,6 +165,7 @@ export function Chip(props: ChipProps): React.ReactElement {
         closeTestID={closeTestID ?? (testID ? `${testID}-close` : undefined)}
         minHeight={minHeight}
         paddingHorizontal={paddingHorizontal}
+        labelStyle={labelStyle}
         onPress={() => onPress?.()}
         onClose={() => onClose?.()}
       />
@@ -182,6 +187,7 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
     wrap = true,
     spacing = 8,
     disabled,
+    labelStyle,
     haptics: _haptics,
     maxFontSizeMultiplier: _maxFontSizeMultiplier,
     chipMinHeight,
@@ -250,6 +256,7 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
           }
           minHeight={chipMinHeight}
           paddingHorizontal={chipPaddingHorizontal}
+          labelStyle={labelStyle}
           onPress={() => handlePress(chip.value, index)}
           onClose={() => onClose?.(chip.value, index)}
         />

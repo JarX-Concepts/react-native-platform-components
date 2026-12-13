@@ -393,6 +393,45 @@ describe('Chip and ChipGroup (web)', () => {
     click(close!);
     expect(onClose).toHaveBeenCalledWith('b', 1);
   });
+
+  it("sets the chip labels' font with labelStyle, not the close button's", () => {
+    const style = {
+      fontFamily: 'Segoe UI',
+      fontSize: 18,
+      fontWeight: '600' as const,
+    };
+    const expected = {
+      fontFamily: '"Segoe UI",sans-serif',
+      fontSize: 18,
+      fontWeight: '600',
+    };
+    const chip = render(
+      <Chip label="Ada" labelStyle={style} onClose={() => {}} />
+    );
+    const [button, close] = chip.root.findAllByType('button');
+    expect(button!.findByType('span').props.style).toEqual(expected);
+    expect(close!.findAllByType('span')).toHaveLength(0);
+    expect(close!.props.style.fontFamily).toBe(SYSTEM_FONT);
+
+    const group = render(
+      <ChipGroup
+        chips={['a', 'b'].map((value) => ({ value, label: value }))}
+        labelStyle={style}
+      />
+    );
+    const labels = group.root
+      .findAllByType('span')
+      .filter((n) => n.props.style?.fontSize === 18);
+    expect(labels.map((n) => n.props.children)).toEqual(['a', 'b']);
+    labels.forEach((n) => expect(n.props.style).toEqual(expected));
+  });
+
+  it('grows the chip for a larger label font', () => {
+    const tree = render(<Chip label="Ada" labelStyle={{ fontSize: 28 }} />);
+    const pill = tree.root.findAllByType('span')[0]!;
+    expect(pill.props.style.minHeight).toBe(32);
+    expect(pill.props.style.height).toBeUndefined();
+  });
 });
 
 describe('Checkbox and RadioGroup (web)', () => {

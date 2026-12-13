@@ -15,6 +15,16 @@ export type ChipIconProps = Readonly<{
   iconTinted: string; // 'true' | 'false' — draw the image as a tinted template
 }>;
 
+/**
+ * Label font. Empty strings / 0 mean "platform default".
+ */
+export type ChipLabelStyleProps = Readonly<{
+  fontFamily?: string;
+  fontSize?: Double;
+  fontWeight?: string; // 'normal' | 'bold' | '100'..'900'
+  fontStyle?: string; // 'normal' | 'italic'
+}>;
+
 export interface ChipNativeProps extends ViewProps {
   /** Chip text. */
   label?: string;
@@ -45,6 +55,9 @@ export interface ChipNativeProps extends ViewProps {
 
   /** 'enabled' | 'disabled' */
   interactivity?: string;
+
+  /** Label font. */
+  labelStyle?: ChipLabelStyleProps;
 
   /** Cap on the label's font scaling; 0 (or below 1) = no cap. */
   maxFontSizeMultiplier?: Double;

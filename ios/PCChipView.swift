@@ -49,6 +49,8 @@ final class PCChipCell: UIView {
     private(set) var model = Model()
     private var image: UIImage?
     private var maxFontSizeMultiplier: CGFloat = 0
+    /// The `labelStyle` font at the default text size; nil = the chip's own
+    private var labelFont: UIFont?
     /// The close button's width for the current text size
     private var closeSlotWidth = PCChipCell.closeWidth
 
@@ -78,10 +80,11 @@ final class PCChipCell: UIView {
     }
 
     /// Applies the chip's content and state.
-    func configure(_ model: Model, image: UIImage?, maxFontSizeMultiplier: CGFloat) {
+    func configure(_ model: Model, image: UIImage?, maxFontSizeMultiplier: CGFloat, labelFont: UIFont? = nil) {
         self.model = model
         self.image = image
         self.maxFontSizeMultiplier = maxFontSizeMultiplier
+        self.labelFont = labelFont
         apply()
     }
 
@@ -149,8 +152,24 @@ final class PCChipCell: UIView {
         round(font.pointSize * 0.75)
     }
 
-    /// Subheadline, medium weight, capped at `maxFontSizeMultiplier`.
+    /// Subheadline, medium weight, capped at `maxFontSizeMultiplier`. A
+    /// `labelStyle` font scales along the subheadline curve too, so a chip
+    /// that only changes the family keeps the default chip's size.
     private func titleFont() -> UIFont {
+        if let labelFont {
+            let metrics = UIFontMetrics(forTextStyle: .subheadline)
+            let scaled = maxFontSizeMultiplier >= 1
+                ? metrics.scaledFont(
+                    for: labelFont,
+                    maximumPointSize: labelFont.pointSize * maxFontSizeMultiplier,
+                    compatibleWith: traitCollection
+                )
+                : metrics.scaledFont(for: labelFont, compatibleWith: traitCollection)
+            // A fixed-size font, like the default one: UIKit scales a metrics
+            // font again for the button's traits, and a symbol sized from it
+            // kept the old text size's frame after a runtime change
+            return labelFont.withSize(scaled.pointSize)
+        }
         let base = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traitCollection)
         let font = UIFont.systemFont(ofSize: base.pointSize, weight: .medium)
         guard maxFontSizeMultiplier >= 1 else { return font }
@@ -276,6 +295,12 @@ public final class PCChipView: UIView {
         didSet { if oldValue != maxFontSizeMultiplier { apply() } }
     }
 
+    /// The label's font at the default text size; nil = the chip's own
+    /// (subheadline, medium weight)
+    public var labelFont: UIFont? {
+        didSet { if oldValue != labelFont { apply() } }
+    }
+
     /// Screen-reader label; empty = the label
     public var spokenLabel: String = "" {
         didSet { if oldValue != spokenLabel { apply() } }
@@ -369,7 +394,8 @@ public final class PCChipView: UIView {
                 paddingHorizontal: chipPaddingHorizontal
             ),
             image: image,
-            maxFontSizeMultiplier: maxFontSizeMultiplier
+            maxFontSizeMultiplier: maxFontSizeMultiplier,
+            labelFont: labelFont
         )
         invalidateIntrinsicContentSize()
         setNeedsLayout()

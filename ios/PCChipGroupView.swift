@@ -67,6 +67,11 @@ public final class PCChipGroupView: UIView {
         didSet { if oldValue != maxFontSizeMultiplier { applyConfigurations() } }
     }
 
+    /// Every chip's label font at the default text size; nil = the chips' own
+    public var labelFont: UIFont? {
+        didSet { if oldValue != labelFont { applyConfigurations() } }
+    }
+
     /// Smallest height of every chip in points; negative = the natural height
     public var chipMinHeight: CGFloat = -1 {
         didSet { if oldValue != chipMinHeight { applyConfigurations() } }
@@ -200,7 +205,8 @@ public final class PCChipGroupView: UIView {
                     paddingHorizontal: chipPaddingHorizontal
                 ),
                 image: index < iconImages.count ? iconImages[index] : nil,
-                maxFontSizeMultiplier: maxFontSizeMultiplier
+                maxFontSizeMultiplier: maxFontSizeMultiplier,
+                labelFont: labelFont
             )
         }
         invalidateIntrinsicContentSize()
