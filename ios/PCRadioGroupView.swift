@@ -59,6 +59,15 @@ public final class PCRadioGroupView: UIView {
         didSet { if oldValue != color { apply() } }
     }
 
+    /// Color of the hairlines between the options; nil = the system
+    /// separator color. An iOS FormSection with `colors.separator` sets it.
+    public var separatorColor: UIColor? {
+        didSet {
+            guard oldValue != separatorColor else { return }
+            separators.forEach { $0.backgroundColor = separatorColor ?? .separator }
+        }
+    }
+
     /// The options' label font at the default text size; nil = the body style
     public var labelFont: UIFont? {
         didSet { if oldValue != labelFont { apply() } }
@@ -169,7 +178,7 @@ public final class PCRadioGroupView: UIView {
         }
         while separators.count < separatorCount {
             let separator = UIView()
-            separator.backgroundColor = .separator
+            separator.backgroundColor = separatorColor ?? .separator
             separator.isUserInteractionEnabled = false
             insertSubview(separator, at: 0)
             separators.append(separator)

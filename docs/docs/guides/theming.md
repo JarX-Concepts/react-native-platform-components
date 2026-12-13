@@ -104,6 +104,7 @@ All color props in this library support the same formats as React Native's `back
 - `NavigationRail`: `activeTintColor`, `inactiveTintColor`, `railColor`, `badgeStyle.backgroundColor`, `badgeStyle.color`, `android.indicatorColor`, `android.rippleColor`
 - `FloatingActionButton`: `color`, `tintColor`
 - `LiquidGlass`: `ios.tintColor`, `android.fallbackBackgroundColor`
+- `FormSection`: `colors.card`, `colors.separator`, `colors.text`, `colors.message` (iOS only; these also accept `PlatformColor` / `DynamicColorIOS`)
 
 ```tsx
 // All of these are equivalent

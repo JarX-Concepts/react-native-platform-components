@@ -29,7 +29,7 @@ import {
 </FormSection>
 ```
 
-Put the section on the grouped background, `PlatformColor('systemGroupedBackground')` on iOS, as Settings does. The card is `secondarySystemGroupedBackground`, so both follow light and dark mode.
+Put the section on the grouped background, `PlatformColor('systemGroupedBackground')` on iOS, as Settings does. The card is `secondarySystemGroupedBackground`, so both follow light and dark mode. An app with its own palette gives the section its colors with [`colors`](#matching-your-apps-palette).
 
 ### Props
 
@@ -38,6 +38,7 @@ Put the section on the grouped background, `PlatformColor('systemGroupedBackgrou
 | `header`                | `string`    | Text above the group. iOS: Apple's section header, inset to line up with the rows. Android and web: plain text                        |
 | `footer`                | `string`    | Text below the group, such as an explanation of its settings. iOS: footnote in the secondary label color, inset to match            |
 | `labelWidth`            | `number`    | iOS: width of the leading label column of the TextField rows, in points, so their fields line up. A field's own `ios.labelWidth` wins. Default: the TextField's, 100 |
+| `colors`                | `FormSectionColors` | iOS: the app's colors in place of the system ones: `card`, `separator`, `text` (header and footer), `message` (the [messages](#validation-messages) under the card). See [Matching your app's palette](#matching-your-apps-palette). Android and web ignore it |
 | `maxFontSizeMultiplier` | `number`    | Largest scale the header and footer text can reach with the system text size, as on `Text`. Unset or `0`: no cap                      |
 | `children`              | `ReactNode` | The rows, one per child, or the [`FormSection.Row`s](#rows-from-your-own-components) a child renders. See [Rows](#rows)               |
 | `style`                 | `ViewStyle` | Style of the section: the header, card and footer together                                                                            |
@@ -137,6 +138,45 @@ function TaxIDField({ value, onChangeText, message }: TaxIDFieldProps) {
 
 Outside an iOS FormSection (Android, web, no section) the hook does nothing and returns `false`. Android and web keep every message in its row, as Material and the web do.
 
+### Matching your app's palette
+
+The card, separators and text are in the system colors of an inset grouped list, which match a screen on `systemGroupedBackground`. An app with its own palette, such as a branded dark theme, passes its colors instead. Each key is optional and falls back to the system color:
+
+| Key | Colors | Default |
+| --- | --- | --- |
+| `card` | The card behind the rows | `secondarySystemGroupedBackground` |
+| `separator` | The separators between the rows, and the hairlines between a RadioGroup's options in a row | `separator` |
+| `text` | The header and footer text | `secondaryLabel` |
+| `message` | The rows' messages under the card | `systemRed` |
+
+A `DynamicColorIOS` gives one color per appearance, so the section follows the switch between light and dark mode without a re-render:
+
+```tsx
+import { DynamicColorIOS } from 'react-native';
+import { FormSection, TextField } from 'react-native-platform-components';
+
+const formColors = {
+  card: DynamicColorIOS({ light: 'rgb(250, 251, 255)', dark: 'rgb(45, 70, 123)' }),
+  separator: DynamicColorIOS({ light: 'rgb(200, 210, 232)', dark: 'rgb(78, 104, 158)' }),
+  text: DynamicColorIOS({ light: 'rgb(66, 84, 128)', dark: 'rgb(166, 184, 224)' }),
+  message: DynamicColorIOS({ light: 'rgb(194, 0, 0)', dark: 'rgb(255, 138, 128)' }),
+};
+
+<View style={{ backgroundColor: DynamicColorIOS({ light: 'rgb(226, 232, 245)', dark: 'rgb(3, 12, 51)' }) }}>
+  <FormSection header="Team" colors={formColors}>
+    <TextField label="Email" value={email} onChangeText={setEmail} error={emailError} />
+  </FormSection>
+</View>
+```
+
+A theme object works as well: pass `colors={{ card: theme.colors.card, message: theme.colors.error }}` and the section repaints when the theme changes. `DynamicColorIOS` exists only on iOS, so build such values in iOS-only code; Android and web ignore `colors`, since they have no card.
+
+The rows stay transparent over the card, so it shows behind them. The components in the rows keep their own colors: a TextField's error look is its own (set it with the field's color props), and only the messages listed under the card take `message`.
+
+| Custom colors, light | Custom colors, dark |
+| --- | --- |
+| ![A Custom colors section on a pale blue screen: a near-white card with Team and Email fields, a switch and two radio options, blue-gray separators and header, and a dark red message under the card](/img/components/formsection/palette-light-ios.webp) | ![The same section in dark mode on a navy screen: a lighter navy card, blue separators, light blue header and footer, and a salmon message under the card](/img/components/formsection/palette-dark-ios.webp) |
+
 Android and web render the children unchanged, so space them as the platform does there (for example `style={{ gap: 12 }}` on Android, between outlined fields).
 
 ### Platform behavior
@@ -147,10 +187,10 @@ The row inset is where the rows' content, the separators and the header and foot
 
 | | iOS 26 | iOS 15 – 18 | Android, web |
 | --- | --- | --- | --- |
-| Card | `secondarySystemGroupedBackground`, 26pt continuous corners | The same color, 10pt corners | None |
+| Card | `secondarySystemGroupedBackground` (or `colors.card`), 26pt continuous corners | The same color, 10pt corners | None |
 | Row height | 52pt at the default text size, growing with the content | 44pt | The children's own |
 | Row inset | 16pt in a section 362pt wide or narrower (a list up to 402pt wide, with its 20pt margins), and on an iPhone in landscape when the section spans the safe area as a full-width list does; 20pt otherwise | 16pt on iPad, on 375pt phones (iPhone SE, mini) and in a section 320pt wide or narrower; 20pt otherwise | None |
-| Separators | `separator` color, 1pt, inset from both ends by the row inset | Hairline, from the row inset to the trailing edge | None |
+| Separators | `separator` color (or `colors.separator`), 1pt, inset from both ends by the row inset | Hairline, from the row inset to the trailing edge | None |
 | Header | Body size, semibold, sentence case, `secondaryLabel`; 6pt above the card | Footnote, capitals, `secondaryLabel`; 7pt above the card | Android: Material's title small in `colorPrimary`. Web: semibold text |
 | Footer | Footnote, `secondaryLabel`; 7pt below the card | The same | Android: Material's body small in `colorOnSurfaceVariant`. Web: small text in `GrayText` |
 

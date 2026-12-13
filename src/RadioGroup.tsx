@@ -109,8 +109,9 @@ export interface RadioGroupProps extends ViewProps {
 
 export function RadioGroup(props: RadioGroupProps): React.ReactElement {
   // In an iOS FormSection: a 44pt list row already, so the section's row
-  // only adds the rest of its height
-  useFormSectionRow('touchTarget');
+  // only adds the rest of its height. Its hairlines take the section's
+  // separator color.
+  const section = useFormSectionRow('touchTarget');
   const {
     options,
     value,
@@ -173,6 +174,7 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
       errorTextDisplay={inFooter ? 'accessibility' : 'inline'}
       interactivity={disabled ? 'disabled' : 'enabled'}
       color={color}
+      separatorColor={section?.separatorColor}
       labelStyle={nativeLabelStyle}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       groupLabel={accessibilityLabel ?? ''}
