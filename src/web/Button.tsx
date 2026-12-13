@@ -5,12 +5,14 @@ import { View } from 'react-native';
 import type { ButtonProps } from '../Button';
 import { Icon } from './Icon';
 import {
-  BUTTON_BASE,
+  BUTTON_GAP,
   BUTTON_SIZES,
+  buttonBase,
   buttonColors,
   cssColor,
   cssFont,
   usePrimaryColor,
+  useWebFont,
   warnOnce,
 } from './shared';
 
@@ -71,6 +73,7 @@ export function Button(props: ButtonProps): React.ReactElement {
 
   const isToggle = selected !== undefined;
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const metrics = BUTTON_SIZES[size] ?? BUTTON_SIZES.small!;
   // A toggle is filled when selected; a filled toggle is tonal when not, as
   // Material's toggle buttons are
@@ -143,7 +146,7 @@ export function Button(props: ButtonProps): React.ReactElement {
         aria-pressed={isToggle ? !!selected : undefined}
         onClick={loading ? undefined : handleClick}
         style={{
-          ...BUTTON_BASE,
+          ...buttonBase(font),
           ...colors,
           // An icon above or below the label makes the button taller
           ...(vertical
@@ -170,7 +173,7 @@ export function Button(props: ButtonProps): React.ReactElement {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: BUTTON_BASE.gap,
+                gap: BUTTON_GAP,
                 flexDirection: 'inherit',
                 visibility: 'hidden',
               }}

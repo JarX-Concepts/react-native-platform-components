@@ -225,7 +225,7 @@ A chip keeps its label to one line. On iOS a label longer than the chip's larges
 - The font scales with Dynamic Type and the font scale from the size you give (on iOS along the subheadline style's curve, like the default chip label), capped by `maxFontSizeMultiplier`. The chip grows to fit the label, and stays at least its `minHeight`.
 - Only the label changes: the icon and the close icon keep their size (on iOS they follow the label's size, as they do with the default font).
 - **Android**: the size goes through `Chip.setTextSize` and the family, weight and style onto the chip's typeface, which the chip measures its label with.
-- **Web**: the font goes on the label's `<span>` inside the chip's `<button>`, and the pill grows past its 32px height for a larger font. Without a `fontFamily` the label uses the system stack.
+- **Web**: the font goes on the label's `<span>` inside the chip's `<button>`, and the pill grows past its 32px height for a larger font. Without a `fontFamily` the label uses the system stack, or the provider's [`webFontFamily`](/guides/web#fonts).
 
 ### Close icon
 

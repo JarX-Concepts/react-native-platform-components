@@ -4,15 +4,22 @@ import type {
   WebComponents,
   WebComponentProps,
 } from '../webComponents';
+import { WebFontFamilyContext } from './shared';
 
 const WebContext = createContext<Partial<WebComponents>>({});
 
-/** Replacements apply only to descendants; nested registrations inherit missing entries. */
+/**
+ * Replacements apply only to descendants; nested registrations inherit
+ * missing entries, and a nested provider without a `webFontFamily` keeps its
+ * parent's.
+ */
 export function PlatformComponentsProvider({
   web,
+  webFontFamily,
   children,
 }: PlatformComponentsProviderProps): React.ReactElement {
   const parent = useContext(WebContext);
+  const parentFontFamily = useContext(WebFontFamilyContext);
   const components = useMemo(() => {
     if (!web) return parent;
     const merged = { ...parent };
@@ -23,7 +30,11 @@ export function PlatformComponentsProvider({
     return merged;
   }, [parent, web]);
   return (
-    <WebContext.Provider value={components}>{children}</WebContext.Provider>
+    <WebContext.Provider value={components}>
+      <WebFontFamilyContext.Provider value={webFontFamily ?? parentFontFamily}>
+        {children}
+      </WebFontFamilyContext.Provider>
+    </WebContext.Provider>
   );
 }
 

@@ -1497,6 +1497,106 @@ describe('fonts (web)', () => {
   });
 });
 
+describe('webFontFamily (web)', () => {
+  const fontOf = (node: ReactTestInstance) => node.props.style.fontFamily;
+  const SEGOE = '"Segoe UI",sans-serif';
+  const actions = [{ id: 'ok', title: 'OK', testID: 'ok' }];
+
+  it("sets the font of every adapter's DOM text", () => {
+    const tree = render(
+      <PlatformComponentsProvider webFontFamily="Segoe UI">
+        <Checkbox checked={false} label="I agree" error="Required" />
+        <Switch label="Wi-Fi" />
+        <Button label="Save" />
+        <Chip label="Ada" onClose={() => {}} />
+        <SegmentedControl
+          segments={[{ label: 'Day', value: 'day' }]}
+          selectedValue="day"
+        />
+        <Dialog visible title="Delete?" actions={actions} />
+      </PlatformComponentsProvider>
+    );
+    expect(fontOf(tree.root.findAllByType('label')[0]!)).toBe(SEGOE);
+    expect(fontOf(tree.root.findAllByType('label')[1]!)).toBe(SEGOE);
+    const error = tree.root.find((n) => n.props.children === 'Required');
+    expect(fontOf(error)).toBe(SEGOE);
+    for (const button of tree.root.findAllByType('button')) {
+      expect(fontOf(button)).toBe(SEGOE);
+    }
+    expect(fontOf(tree.root.findByType('dialog'))).toBe(SEGOE);
+    // One Dialog at a time: close it for the next test
+    act(() => tree.unmount());
+  });
+
+  it('a labelStyle fontFamily still wins', () => {
+    const tree = render(
+      <PlatformComponentsProvider webFontFamily="Segoe UI">
+        <Checkbox
+          checked={false}
+          label="I agree"
+          labelStyle={{ fontFamily: 'Georgia' }}
+        />
+        <Chip label="Ada" labelStyle={{ fontFamily: 'Georgia' }} />
+      </PlatformComponentsProvider>
+    );
+    const georgia = tree.root.findAll(
+      (n) =>
+        typeof n.type === 'string' &&
+        n.props.style?.fontFamily === '"Georgia",sans-serif'
+    );
+    expect(georgia.map((n) => n.props.children)).toEqual(['I agree', 'Ada']);
+  });
+
+  it('a nested provider inherits the family unless it sets its own', () => {
+    const checkbox = (testID: string) => (
+      <Checkbox testID={testID} checked={false} label={testID} />
+    );
+    const tree = render(
+      <PlatformComponentsProvider webFontFamily="Segoe UI">
+        <PlatformComponentsProvider web={{}}>
+          {checkbox('inherited')}
+        </PlatformComponentsProvider>
+        <PlatformComponentsProvider webFontFamily="Inter, Arial">
+          {checkbox('own')}
+        </PlatformComponentsProvider>
+      </PlatformComponentsProvider>
+    );
+    const [inherited, own] = tree.root.findAllByType('label');
+    expect(fontOf(inherited!)).toBe(SEGOE);
+    expect(fontOf(own!)).toBe('"Inter","Arial",sans-serif');
+  });
+
+  it('keeps the system stack without a provider family', () => {
+    const tree = render(
+      <PlatformComponentsProvider>
+        <Dialog visible title="Delete?" actions={actions} />
+      </PlatformComponentsProvider>
+    );
+    expect(fontOf(tree.root.findByType('dialog'))).toBe(SYSTEM_FONT);
+    for (const button of tree.root.findAllByType('button')) {
+      expect(fontOf(button)).toBe(SYSTEM_FONT);
+    }
+    act(() => tree.unmount());
+  });
+
+  it("is the TextField input's font unless textStyle sets one", () => {
+    const fieldFont = (element: React.ReactElement) =>
+      StyleSheet.flatten(
+        render(
+          <PlatformComponentsProvider webFontFamily="Segoe UI">
+            {element}
+          </PlatformComponentsProvider>
+        ).root.findByType(TextInput).props.style
+      ).fontFamily;
+    expect(fieldFont(<TextField label="Name" />)).toBe(SEGOE);
+    expect(
+      fieldFont(
+        <TextField label="Name" textStyle={{ fontFamily: 'monospace' }} />
+      )
+    ).toBe('monospace,monospace');
+  });
+});
+
 describe('icons (web)', () => {
   const trashSvg = { uri: 'https://example.com/trash.svg' };
   const trashPng = { uri: 'https://example.com/trash.png' };

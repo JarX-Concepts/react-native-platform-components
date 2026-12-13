@@ -7,7 +7,13 @@ import type { ChipGroupProps } from '../ChipGroup';
 import type { LabelStyle } from '../labelStyle';
 import { nextSelection } from './ButtonGroup';
 import { Icon } from './Icon';
-import { BUTTON_BASE, cssFont, usePrimaryColor, type CSSStyle } from './shared';
+import {
+  buttonBase,
+  cssFont,
+  usePrimaryColor,
+  useWebFont,
+  type CSSStyle,
+} from './shared';
 
 const CHIP_HEIGHT = 32;
 
@@ -37,14 +43,17 @@ function chipStyle(
   };
 }
 
-const PLAIN_BUTTON: CSSStyle = {
-  ...BUTTON_BASE,
-  border: 'none',
-  backgroundColor: 'transparent',
-  color: 'inherit',
-  fontSize: 14,
-  padding: 0,
-};
+/** A chip's toggle and close buttons, without a look of their own. */
+function plainButton(fontFamily: string): CSSStyle {
+  return {
+    ...buttonBase(fontFamily),
+    border: 'none',
+    backgroundColor: 'transparent',
+    color: 'inherit',
+    fontSize: 14,
+    padding: 0,
+  };
+}
 
 interface WebChipProps {
   label: string;
@@ -70,6 +79,7 @@ interface WebChipProps {
  */
 function WebChip(props: WebChipProps): React.ReactElement {
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const {
     label,
     icon,
@@ -96,7 +106,7 @@ function WebChip(props: WebChipProps): React.ReactElement {
         aria-label={accessibilityLabel ?? label}
         onClick={onPress}
         style={{
-          ...PLAIN_BUTTON,
+          ...plainButton(font),
           paddingLeft: paddingHorizontal ?? (icon ? 8 : 16),
           paddingRight: closeIcon ? 8 : (paddingHorizontal ?? 16),
           cursor: disabled ? 'default' : 'pointer',
@@ -113,7 +123,7 @@ function WebChip(props: WebChipProps): React.ReactElement {
           aria-label={closeAccessibilityLabel ?? `Remove ${label}`}
           onClick={onClose}
           style={{
-            ...PLAIN_BUTTON,
+            ...plainButton(font),
             width: 24 + (paddingHorizontal ?? 4),
             paddingRight: paddingHorizontal ?? 4,
             cursor: disabled ? 'default' : 'pointer',

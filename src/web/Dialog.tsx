@@ -3,7 +3,7 @@ import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 
 import type { DialogProps } from '../Dialog';
 import { ModalDialog } from './ModalDialog';
-import { SYSTEM_FONT } from './shared';
+import { useWebFont } from './shared';
 
 // Material 3 baseline error color, as on Android
 const DESTRUCTIVE_COLOR = '#B3261E';
@@ -27,6 +27,7 @@ export function Dialog(props: DialogProps): React.ReactElement | null {
   const callbacks = useRef(props);
   callbacks.current = props;
   const id = useId();
+  const font = useWebFont();
 
   useLayoutEffect(() => {
     if (!visible) {
@@ -126,7 +127,7 @@ export function Dialog(props: DialogProps): React.ReactElement | null {
                   padding: '0 12px',
                   border: 'none',
                   borderRadius: 20,
-                  fontFamily: SYSTEM_FONT,
+                  fontFamily: font,
                   fontSize: 14,
                   fontWeight: action === preferred ? 600 : 500,
                   color: destructive ? DESTRUCTIVE_COLOR : 'inherit',

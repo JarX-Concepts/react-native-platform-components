@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import type { SelectionMenuProps } from '../SelectionMenu';
 import { ModalDialog } from './ModalDialog';
 import { Icon } from './Icon';
-import { eventValue, usePrimaryColor, SYSTEM_FONT } from './shared';
+import { eventValue, usePrimaryColor, useWebFont } from './shared';
 
 /**
  * `embedded` renders a `<select>` (labels only) carrying the `testID`.
@@ -33,6 +33,7 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
   } = props;
 
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const label = accessibilityLabel ?? placeholder ?? 'Select an option';
 
   const select = (index: number) => {
@@ -61,7 +62,7 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
             padding: `0 ${fieldPaddingHorizontal ?? 8}px`,
             border: '1px solid color-mix(in srgb, CanvasText 30%, transparent)',
             borderRadius: 8,
-            fontFamily: SYSTEM_FONT,
+            fontFamily: font,
             fontSize: 16,
             color: 'inherit',
             backgroundColor: 'transparent',
@@ -122,7 +123,7 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
                     padding: '0 12px',
                     border: 'none',
                     borderRadius: 8,
-                    fontFamily: SYSTEM_FONT,
+                    fontFamily: font,
                     fontSize: 16,
                     fontWeight: isSelected ? 600 : 400,
                     textAlign: 'start',

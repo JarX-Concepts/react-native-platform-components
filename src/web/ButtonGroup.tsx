@@ -5,12 +5,13 @@ import { View } from 'react-native';
 import type { ButtonGroupProps } from '../ButtonGroup';
 import { Icon } from './Icon';
 import {
-  BUTTON_BASE,
   BUTTON_SIZES,
+  buttonBase,
   buttonColors,
   cssColor,
   cssFont,
   usePrimaryColor,
+  useWebFont,
 } from './shared';
 
 /**
@@ -66,6 +67,7 @@ export function ButtonGroup(props: ButtonGroupProps): React.ReactElement {
   } = props;
 
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const metrics = BUTTON_SIZES[size] ?? BUTTON_SIZES.small!;
   const selectable = selection !== 'none';
   const connected = connectedProp ?? selectable;
@@ -137,7 +139,7 @@ export function ButtonGroup(props: ButtonGroupProps): React.ReactElement {
             aria-label={button.accessibilityLabel ?? button.label}
             onClick={() => handlePress(button.value, index)}
             style={{
-              ...BUTTON_BASE,
+              ...buttonBase(font),
               ...colors,
               height: metrics.height,
               minWidth: metrics.height,

@@ -15,7 +15,7 @@ import type {
 } from '../TextField';
 import { resolveSubmitBehavior } from '../submitBehavior';
 import { Icon } from './Icon';
-import { cssFontFamily, SYSTEM_FONT, usePrimaryColor } from './shared';
+import { cssFontFamily, usePrimaryColor, useWebFont } from './shared';
 
 const ERROR_COLOR = '#B3261E';
 const MUTED_COLOR = 'rgba(128, 128, 128, 1)';
@@ -96,6 +96,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
     } = props;
 
     const primary = usePrimaryColor();
+    const font = useWebFont();
     const inputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
     const eventCount = useRef(0);
     const [uncontrolledText, setUncontrolledText] = useState(
@@ -270,7 +271,9 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
               textAlign,
               color: textColor,
               fontSize: textStyle?.fontSize ?? 16,
-              fontFamily: cssFontFamily(textStyle?.fontFamily),
+              fontFamily: textStyle?.fontFamily
+                ? cssFontFamily(textStyle.fontFamily)
+                : font,
               fontWeight: textStyle?.fontWeight,
               fontStyle: textStyle?.fontStyle,
               outlineWidth: 0,
@@ -346,6 +349,7 @@ function FieldButton({
   onPress: () => void;
   children: React.ReactNode;
 }): React.ReactElement {
+  const font = useWebFont();
   return (
     <button
       type="button"
@@ -358,7 +362,7 @@ function FieldButton({
         padding: '4px 6px',
         border: 'none',
         borderRadius: 4,
-        fontFamily: SYSTEM_FONT,
+        fontFamily: font,
         fontSize: 13,
         color: MUTED_COLOR,
         backgroundColor: 'transparent',
