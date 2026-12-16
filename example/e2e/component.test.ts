@@ -4519,6 +4519,26 @@ describe('Platform Components Example', () => {
   // cut each part's frame out of a screenshot and count its pixels. Two
   // flows, to keep each well inside the CI timeout: every frame read costs
   // about half a second there.
+  const PALETTE_PARTS = [
+    'screen',
+    'card',
+    'row-0',
+    'row-1',
+    'row-2',
+    'row-3',
+    'separator-0',
+    'separator-1',
+    'separator-2',
+    'header',
+    'footer',
+    'message-0',
+  ] as const;
+  type PalettePart = (typeof PALETTE_PARTS)[number];
+  // The section's parts on screen, read once by palette.open
+  type PaletteLayout = {
+    frames: Record<PalettePart, Detox.AndroidElementAttributes['frame']>;
+    pointsWide: number;
+  };
   const palette = {
     COLORS: {
       light: {
@@ -4537,30 +4557,14 @@ describe('Platform Components Example', () => {
       },
     } as const,
     MESSAGE: 'Enter an email address like name@example.com.',
-    PARTS: [
-      'screen',
-      'card',
-      'row-0',
-      'row-1',
-      'row-2',
-      'row-3',
-      'separator-0',
-      'separator-1',
-      'separator-2',
-      'header',
-      'footer',
-      'message-0',
-    ] as const,
+    PARTS: PALETTE_PARTS,
     // The section on screen, its message shown, and the frames of its
     // parts, read once: an appearance change doesn't move them
-    open: async () => {
+    open: async (): Promise<PaletteLayout> => {
       await selectDemo('Form Section');
       await scrollToId('form-palette-footer');
       await expectText('form-palette-email-error', palette.MESSAGE);
-      const frames = {} as Record<
-        (typeof palette.PARTS)[number],
-        Detox.ElementAttributes['frame']
-      >;
+      const frames = {} as PaletteLayout['frames'];
       for (const part of palette.PARTS) {
         frames[part] = await frameOf(by.id(`form-palette-${part}`));
       }
@@ -4569,14 +4573,14 @@ describe('Platform Components Example', () => {
     },
     // Every part in the colors of `appearance`, from one screenshot
     expectColors: async (
-      { frames, pointsWide }: Awaited<ReturnType<typeof palette.open>>,
+      { frames, pointsWide }: PaletteLayout,
       appearance: 'light' | 'dark',
       name: string
     ) => {
       const colors = palette.COLORS[appearance];
       const image = await readScreenshot(await device.takeScreenshot(name));
       const share = (
-        part: (typeof palette.PARTS)[number],
+        part: PalettePart,
         color: readonly [number, number, number],
         tolerance = 4,
         grow = 0
