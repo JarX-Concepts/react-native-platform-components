@@ -254,8 +254,10 @@ class NativeRegressionTest {
       host.addView(field)
       var submitted = ""
       field.onSubmit = { submitted = it }
-      field.applyMaxLength(3)
-      field.applyInitialText("abcdef")
+      field.update {
+        applyMaxLength(3)
+        applyInitialText("abcdef")
+      }
       inputIn(field).onEditorAction(EditorInfo.IME_ACTION_DONE)
       assertEquals("abc", submitted)
 
@@ -263,8 +265,10 @@ class NativeRegressionTest {
       inputIn(field).onEditorAction(EditorInfo.IME_ACTION_DONE)
       assertEquals("uvw", submitted)
 
-      field.applyMaxLength(2)
-      field.applyVariant("filled")
+      field.update {
+        applyMaxLength(2)
+        applyVariant("filled")
+      }
       inputIn(field).onEditorAction(EditorInfo.IME_ACTION_DONE)
       assertEquals("uv", submitted)
     }
@@ -399,12 +403,12 @@ class NativeRegressionTest {
     lateinit var wrappedLayout: TextInputLayout
     onMain {
       // Narrower than the host, which lays the field out at its own width
-      field = PCTextFieldView(activity).apply { applyLabel("Quantity") }
+      field = PCTextFieldView(activity).update { applyLabel("Quantity") }
       host.addView(field, FrameLayout.LayoutParams(600, ViewGroup.LayoutParams.WRAP_CONTENT))
       short = height(600)
       assertEquals("A label that fits keeps one line", 1, layout().hintMaxLines)
 
-      field.applyLabel("Quantity (number of shares, units, or other measures)")
+      field.update { applyLabel("Quantity (number of shares, units, or other measures)") }
       val wrapped = height(600)
       wrappedLayout = layout()
       assertTrue("A long label wraps", wrappedLayout.hintMaxLines > 1)
@@ -412,7 +416,7 @@ class NativeRegressionTest {
       // Measured again as it is: the same height
       assertEquals(wrapped, height(600))
 
-      field.applyLabel("Quantity")
+      field.update { applyLabel("Quantity") }
       height(600)
     }
     settle()
@@ -745,7 +749,7 @@ class NativeRegressionTest {
   @Test
   fun textFieldSupportingLineKeepsTheHeightItShould() {
     onMain {
-      val field = PCTextFieldView(activity).apply { applyLabel("Email") }
+      val field = PCTextFieldView(activity).update { applyLabel("Email") }
       host.addView(field)
       val til = descendant<TextInputLayout>(field)
       fun height(): Int {
@@ -806,20 +810,36 @@ class NativeRegressionTest {
     val trailing = imageIcon(Color.CYAN, preload = false)
     lateinit var field: PCTextFieldView
     onMain {
-      field = PCTextFieldView(activity)
-      field.applyLeadingIcon(leading)
-      field.applyTrailingIcon(trailing)
+      field = PCTextFieldView(activity).update {
+        applyLeadingIcon(leading)
+        applyTrailingIcon(trailing)
+      }
       host.addView(field)
-      field.applyVariant("filled")
+      field.update { applyVariant("filled") }
     }
+    fun startIcon() = field.findViewById<ImageView>(com.google.android.material.R.id.text_input_start_icon)?.drawable
+    fun endIcon() = field.findViewById<ImageView>(com.google.android.material.R.id.text_input_end_icon)?.drawable
     waitForMainCondition("Both accessory images must load after rebuilding the field") {
-      field.findViewById<ImageView>(com.google.android.material.R.id.text_input_start_icon)?.drawable != null &&
-        field.findViewById<ImageView>(com.google.android.material.R.id.text_input_end_icon)?.drawable != null
+      startIcon() != null && endIcon() != null
     }
     onMain {
-      assertDrawableColor(field.findViewById<ImageView>(com.google.android.material.R.id.text_input_start_icon).drawable, Color.MAGENTA)
-      assertDrawableColor(field.findViewById<ImageView>(com.google.android.material.R.id.text_input_end_icon).drawable, Color.CYAN)
+      assertDrawableColor(startIcon(), Color.MAGENTA)
+      assertDrawableColor(endIcon(), Color.CYAN)
     }
+
+    // A new icon in the transaction that rebuilds the field, after the prop
+    // that rebuilds it: the fresh widgets load it
+    val replacement = imageIcon(Color.YELLOW, preload = false)
+    onMain {
+      field.update {
+        applyVariant("outlined")
+        applyLeadingIcon(replacement)
+      }
+    }
+    waitForMainCondition("The new leading image must load with the rebuilt field") {
+      startIcon()?.let { drawableColor(it) == Color.YELLOW } == true && endIcon() != null
+    }
+    onMain { assertDrawableColor(endIcon(), Color.CYAN) }
   }
 
   @Test
@@ -828,11 +848,12 @@ class NativeRegressionTest {
     val trailing = imageIcon(Color.GREEN)
     onMain {
       for (material in listOf("system", "m3")) {
-        val field = PCTextFieldView(activity)
-        field.applyMaterial(material)
-        field.applyLeadingIcon(leading.copy(tinted = true))
-        field.applyTrailingIcon(trailing)
-        field.applyInitialText("Keep this selection")
+        val field = PCTextFieldView(activity).update {
+          applyMaterial(material)
+          applyLeadingIcon(leading.copy(tinted = true))
+          applyTrailingIcon(trailing)
+          applyInitialText("Keep this selection")
+        }
         host.addView(field)
         val originalInput = inputIn(field)
         originalInput.requestFocus()
@@ -1241,6 +1262,15 @@ class NativeRegressionTest {
 
   private fun materialDatePicker(tag: String = "PCDatePicker_M3_DATE"): MaterialDatePicker<*> =
     activity.supportFragmentManager.findFragmentByTag(tag) as MaterialDatePicker<*>
+
+  /**
+   * Applies text field props as one Fabric transaction, which the manager's
+   * onAfterUpdateTransaction ends by building the widgets if they need it.
+   */
+  private fun PCTextFieldView.update(props: PCTextFieldView.() -> Unit): PCTextFieldView = apply {
+    props()
+    commit()
+  }
 
   private fun inputIn(view: View): TextInputEditText {
     return descendant(view)
