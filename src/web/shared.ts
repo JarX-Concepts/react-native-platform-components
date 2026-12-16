@@ -123,6 +123,16 @@ export function useWebFont(): string {
   return cssFontFamily(useContext(WebFontFamilyContext));
 }
 
+/**
+ * The provider's `webFontFamily` as CSS, or `undefined` without one: the
+ * font of the React Native `Text` the components render, which otherwise
+ * keeps React Native Web's own font (its `System` stack).
+ */
+export function useWebFontOverride(): string | undefined {
+  const family = useContext(WebFontFamilyContext);
+  return family ? cssFontFamily(family) : undefined;
+}
+
 /** A label font as CSS: only the fields that are set. */
 export function cssFont(labelStyle: LabelStyle | undefined): CSSStyle {
   const style: CSSStyle = {};

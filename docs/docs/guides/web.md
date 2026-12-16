@@ -73,13 +73,20 @@ The browser handles keyboard input for embedded date fields and selection menus.
 
 The text the web components draw in their own DOM elements (labels, buttons, inputs, menus, dialogs) uses React Native Web's system font stack, the font its `Text` uses (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`), so it matches the rest of the screen whatever the page's own font is.
 
-To draw them in your app's font instead, set `webFontFamily` on `PlatformComponentsProvider`. It covers every built-in web component at once, including the ones without a `labelStyle` (Dialog, ActionSheet, DatePicker, DateRangePicker, SelectionMenu and the TextField input):
+To draw them in your app's font instead, set `webFontFamily` on `PlatformComponentsProvider`. It covers every built-in web component at once, including the ones without a `labelStyle`:
 
 ```tsx
 <PlatformComponentsProvider webFontFamily="Segoe UI">
   <App />
 </PlatformComponentsProvider>
 ```
+
+It reaches all the text the library draws on the web:
+
+- **DOM text**: the labels, buttons and messages of `Button`, `ButtonGroup`, `SplitButton`, `FloatingActionButton`, `Chip`, `ChipGroup`, `Checkbox`, `RadioGroup`, `RadioButton`, `Switch`, `SegmentedControl`, `TabBar` and `NavigationRail`; the `Dialog`, `ActionSheet`, `DatePicker` and `DateRangePicker` dialogs and the date inputs; the `SelectionMenu` `<select>` and its modal options; the `TextField` input and its clear and password buttons.
+- **React Native `Text`**: the `FormSection` header and footer, the `GlassDisclosure` title and subtitle (pill and panel), and the `TextField` label, prefix, suffix, supporting or error text and counter. Without `webFontFamily` these keep React Native Web's own `Text` font, as before.
+
+Icon glyphs, such as the `GlassDisclosure` close button's ✕, keep their font.
 
 A component's `labelStyle.fontFamily` (or a TextField's `textStyle.fontFamily`) still wins over it. Nested providers inherit the family unless they set their own. Load the font itself as usual (an `@font-face` or a font service); `webFontFamily` only names it. On iOS and Android the provider ignores it.
 

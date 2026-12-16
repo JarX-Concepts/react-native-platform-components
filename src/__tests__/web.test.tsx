@@ -1,5 +1,5 @@
 import { createRef } from 'react';
-import { Image, StyleSheet, TextInput } from 'react-native';
+import { Image, StyleSheet, Text, TextInput } from 'react-native';
 import renderer, {
   act,
   type ReactTestInstance,
@@ -1577,6 +1577,74 @@ describe('webFontFamily (web)', () => {
       expect(fontOf(button)).toBe(SYSTEM_FONT);
     }
     act(() => tree.unmount());
+  });
+
+  // The React Native Text the adapters render takes the provider family,
+  // and keeps React Native Web's own font without one
+  const textFonts = (element: React.ReactElement, family?: string) => {
+    const tree = render(
+      <PlatformComponentsProvider webFontFamily={family}>
+        {element}
+      </PlatformComponentsProvider>
+    );
+    const fonts = Object.fromEntries(
+      tree.root
+        .findAll(
+          (n) =>
+            n.type === Text &&
+            typeof n.props.children === 'string' &&
+            !n.props['aria-hidden']
+        )
+        .map((n) => [
+          n.props.children,
+          StyleSheet.flatten(n.props.style)?.fontFamily,
+        ])
+    );
+    act(() => tree.unmount());
+    return fonts;
+  };
+
+  it('reaches the React Native Text of FormSection, GlassDisclosure and TextField', () => {
+    const section = (
+      <FormSection header="Payee" footer="We'll mail it.">
+        <TextField
+          label="Amount"
+          prefix="$"
+          suffix="USD"
+          supportingText="Up to 500"
+          maxLength={6}
+          showCharacterCount
+        />
+      </FormSection>
+    );
+    const disclosure = (
+      <GlassDisclosure
+        title="Filters"
+        subtitle="3 active"
+        expanded={false}
+        onExpandedChange={() => {}}
+      >
+        {null}
+      </GlassDisclosure>
+    );
+    expect(textFonts(section, 'Segoe UI')).toEqual({
+      'Payee': SEGOE,
+      "We'll mail it.": SEGOE,
+      'Amount': SEGOE,
+      '$': SEGOE,
+      'USD': SEGOE,
+      'Up to 500': SEGOE,
+      '0 / 6': SEGOE,
+    });
+    expect(textFonts(disclosure, 'Segoe UI')).toEqual({
+      'Filters': SEGOE,
+      '3 active': SEGOE,
+    });
+
+    for (const fonts of [textFonts(section), textFonts(disclosure)]) {
+      expect(Object.keys(fonts).length).toBeGreaterThan(1);
+      expect(Object.values(fonts).every((f) => f === undefined)).toBe(true);
+    }
   });
 
   it("is the TextField input's font unless textStyle sets one", () => {
