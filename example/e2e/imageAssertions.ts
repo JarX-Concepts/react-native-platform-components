@@ -41,6 +41,11 @@ export async function expectImageColors(
   for (const name of absent) jestExpect(counts[name]).toBe(0);
 }
 
+/** A screenshot's pixels, decoded once for any number of colorShare calls. */
+export async function readScreenshot(path: string): Promise<PNG> {
+  return PNG.sync.read(await readFile(path));
+}
+
 /** A part of a screenshot, in points from its top left corner. */
 export interface ImageRegion {
   x: number;
@@ -54,14 +59,13 @@ export interface ImageRegion {
  * wide within `tolerance` of `rgb` on every channel, and their count. With
  * the frames of the views on screen, a color check of those views.
  */
-export async function colorShare(
-  path: string,
+export function colorShare(
+  image: PNG,
   rgb: readonly [number, number, number],
   tolerance = 4,
   region?: ImageRegion,
   pointsWide?: number
-): Promise<{ share: number; count: number }> {
-  const image = PNG.sync.read(await readFile(path));
+): { share: number; count: number } {
   const scale = pointsWide ? image.width / pointsWide : 1;
   const clamp = (value: number, size: number) =>
     Math.min(size, Math.max(0, Math.round(value * scale)));

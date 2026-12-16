@@ -66,6 +66,23 @@ export const resetContentSize = () => {
   if (contentSizeChanged) setContentSize('large');
 };
 
+let appearanceChanged = false;
+
+/**
+ * iOS: switches the simulator between light and dark mode at runtime. The
+ * test file's afterEach calls resetAppearance, as with setContentSize, so a
+ * flow that failed or timed out in dark mode doesn't leave it there.
+ */
+export const setAppearance = (mode: 'light' | 'dark') => {
+  execFileSync('xcrun', ['simctl', 'ui', device.id, 'appearance', mode]);
+  appearanceChanged = mode !== 'light';
+};
+
+/** iOS: back to light mode, if setAppearance changed it. */
+export const resetAppearance = () => {
+  if (appearanceChanged) setAppearance('light');
+};
+
 let iosMajor: number | undefined;
 
 /** The iOS major version of the simulator under test; 0 on Android. */

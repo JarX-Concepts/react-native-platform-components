@@ -5,13 +5,15 @@ import {
   expectDisabled,
   expectPopoverElement,
   iosMajorVersion,
+  resetAppearance,
   resetContentSize,
+  setAppearance,
   setContentSize,
   shardIt,
   tapPopoverElement,
   waitForPopoverElement,
 } from './testHelpers';
-import { colorShare } from './imageAssertions';
+import { colorShare, readScreenshot } from './imageAssertions';
 
 const isAndroid = () => device.getPlatform() === 'android';
 
@@ -807,9 +809,12 @@ describe('Platform Components Example', () => {
     }
   });
 
-  // A flow that set the text size and then failed or timed out leaves it
-  // set (see setContentSize)
-  afterEach(resetContentSize);
+  // A flow that set the text size or the appearance and then failed or
+  // timed out leaves it set (see setContentSize)
+  afterEach(() => {
+    resetContentSize();
+    resetAppearance();
+  });
 
   // The first flow runs on a simulator that is still cold, and CI's iOS
   // runner has taken 96 to 133 s for it, while its steps take about 27 s
@@ -4510,29 +4515,138 @@ describe('Platform Components Example', () => {
   // and their light counterparts, with the app's separator, text and message
   // colors. The rows are transparent over the card, so it shows behind each
   // row, and the card follows a runtime switch of the appearance
-  // (DynamicColorIOS) without a remount. Element screenshots check the
-  // pixels; the layout is the card's as with the system colors.
-  const PALETTE = {
-    light: {
-      screen: [226, 232, 245],
-      card: [250, 251, 255],
-      separator: [200, 210, 232],
-      text: [66, 84, 128],
-      message: [194, 0, 0],
+  // (DynamicColorIOS) without a remount. Detox can't read colors: the flows
+  // cut each part's frame out of a screenshot and count its pixels. Two
+  // flows, to keep each well inside the CI timeout: every frame read costs
+  // about half a second there.
+  const palette = {
+    COLORS: {
+      light: {
+        screen: [226, 232, 245],
+        card: [250, 251, 255],
+        separator: [200, 210, 232],
+        text: [66, 84, 128],
+        message: [194, 0, 0],
+      },
+      dark: {
+        screen: [3, 12, 51],
+        card: [45, 70, 123],
+        separator: [78, 104, 158],
+        text: [166, 184, 224],
+        message: [255, 138, 128],
+      },
+    } as const,
+    MESSAGE: 'Enter an email address like name@example.com.',
+    PARTS: [
+      'screen',
+      'card',
+      'row-0',
+      'row-1',
+      'row-2',
+      'row-3',
+      'separator-0',
+      'separator-1',
+      'separator-2',
+      'header',
+      'footer',
+      'message-0',
+    ] as const,
+    // The section on screen, its message shown, and the frames of its
+    // parts, read once: an appearance change doesn't move them
+    open: async () => {
+      await selectDemo('Form Section');
+      await scrollToId('form-palette-footer');
+      await expectText('form-palette-email-error', palette.MESSAGE);
+      const frames = {} as Record<
+        (typeof palette.PARTS)[number],
+        Detox.ElementAttributes['frame']
+      >;
+      for (const part of palette.PARTS) {
+        frames[part] = await frameOf(by.id(`form-palette-${part}`));
+      }
+      const window = await frameOf(by.id('demo-scroll'));
+      return { frames, pointsWide: window.width };
     },
-    dark: {
-      screen: [3, 12, 51],
-      card: [45, 70, 123],
-      separator: [78, 104, 158],
-      text: [166, 184, 224],
-      message: [255, 138, 128],
+    // Every part in the colors of `appearance`, from one screenshot
+    expectColors: async (
+      { frames, pointsWide }: Awaited<ReturnType<typeof palette.open>>,
+      appearance: 'light' | 'dark',
+      name: string
+    ) => {
+      const colors = palette.COLORS[appearance];
+      const image = await readScreenshot(await device.takeScreenshot(name));
+      const share = (
+        part: (typeof palette.PARTS)[number],
+        color: readonly [number, number, number],
+        tolerance = 4,
+        grow = 0
+      ) => {
+        const frame = frames[part];
+        return colorShare(
+          image,
+          color,
+          tolerance,
+          {
+            x: frame.x,
+            y: frame.y - grow,
+            width: frame.width,
+            height: frame.height + 2 * grow,
+          },
+          pointsWide
+        );
+      };
+      const fail = (what: string) => {
+        throw new Error(`${appearance}: ${what}`);
+      };
+      if (share('screen', colors.screen).share < 0.2) {
+        fail("the screen isn't the screen color");
+      }
+      const card = share('card', colors.card);
+      if (card.share < 0.6) {
+        fail(`${Math.round(card.share * 100)}% of the card is the card color`);
+      }
+      // No row draws a background of its own over the card
+      for (const row of ['row-0', 'row-1', 'row-2', 'row-3'] as const) {
+        const { share: rowShare } = share(row, colors.card);
+        if (rowShare < 0.5) {
+          fail(`${Math.round(rowShare * 100)}% of ${row} is the card color`);
+        }
+      }
+      // The separators, 1pt (a hairline before iOS 26): a band half a point
+      // taller each way is a quarter to a half separator color
+      for (const line of [
+        'separator-0',
+        'separator-1',
+        'separator-2',
+      ] as const) {
+        if (share(line, colors.separator, 6, 0.5).share < 0.2) {
+          fail(`${line} isn't in the separator color`);
+        }
+      }
+      // The radio group's hairline between its options
+      if (share('row-3', colors.separator, 6).count < 20) {
+        fail('no hairline in the separator color between the radio options');
+      }
+      // Text: the glyphs' cores are the text and message colors
+      for (const [part, color] of [
+        ['header', colors.text],
+        ['footer', colors.text],
+        ['message-0', colors.message],
+      ] as const) {
+        if (share(part, color, 8).count < 20) {
+          fail(`the ${part} isn't in its palette color`);
+        }
+      }
     },
-  } as const;
-  const PALETTE_MESSAGE = 'Enter an email address like name@example.com.';
+  };
+
+  // The layout with the app's colors, in light mode: four rows down the
+  // card with a separator under each but the last, the message between the
+  // card and the footer; then the message goes when the field is fixed
   it('should test Form Section custom colors', async () => {
-    await selectDemo('Form Section');
-    await scrollToId('form-palette-footer');
     if (isAndroid()) {
+      await selectDemo('Form Section');
+      await scrollToId('form-palette-footer');
       // No card: the colors are ignored and the message stays in its row
       await expect(element(by.id('form-palette-card'))).not.toExist();
       await expect(element(by.id('form-palette-email-error'))).toExist();
@@ -4544,129 +4658,42 @@ describe('Platform Components Example', () => {
         throw new Error(`${what}: ${a}, expected ${b}`);
       }
     };
+    const section = await palette.open();
+    const { frames } = section;
     const rowHeight = iosMajorVersion() >= 26 ? 52 : 44;
-    // Team, Email, the switch and the radio group: four rows down the card,
-    // a separator at the bottom of each but the last
-    const expectLayout = async () => {
-      const card = await frameOf(by.id('form-palette-card'));
-      let y = card.y;
-      for (let index = 0; index < 4; index++) {
-        const row = await frameOf(by.id(`form-palette-row-${index}`));
-        near(row.y, y, `Row ${index} top`);
-        if (index < 2) near(row.height, rowHeight, `Row ${index} height`);
-        y = row.y + row.height;
-        if (index === 3) break;
-        const line = await frameOf(by.id(`form-palette-separator-${index}`));
-        near(line.y + line.height, y, `Separator ${index} end`);
-      }
-      near(card.y + card.height, y, 'Card bottom');
-      await expect(element(by.id('form-palette-separator-3'))).not.toExist();
-      // The message under the card, then the footer
-      const message = await frameOf(by.id('form-palette-message-0'));
-      const footer = await frameOf(by.id('form-palette-footer'));
-      if (message.y < y || footer.y < message.y + message.height - 1) {
-        throw new Error('The message is not between the card and the footer');
-      }
-    };
-    // The pixels of each part in the palette of `appearance`, cut from a
-    // screenshot by the parts' frames (an element screenshot of a
-    // transparent row is blank)
-    const expectColors = async (appearance: 'light' | 'dark') => {
-      const palette = PALETTE[appearance];
-      const window = await frameOf(by.id('demo-scroll'));
-      const path = await device.takeScreenshot(`palette-${appearance}`);
-      const share = async (
-        id: string,
-        color: readonly [number, number, number],
-        tolerance = 4,
-        grow = 0
-      ) => {
-        const frame = await frameOf(by.id(id));
-        return colorShare(
-          path,
-          color,
-          tolerance,
-          {
-            x: frame.x,
-            y: frame.y - grow,
-            width: frame.width,
-            height: frame.height + 2 * grow,
-          },
-          window.width
-        );
-      };
-      const fail = (what: string) => {
-        throw new Error(`${appearance}: ${what}`);
-      };
-      const screen = await share('form-palette-screen', palette.screen);
-      if (screen.share < 0.2) fail("the screen isn't the screen color");
-      const card = await share('form-palette-card', palette.card);
-      if (card.share < 0.6) {
-        fail(`${Math.round(card.share * 100)}% of the card is the card color`);
-      }
-      // No row draws a background of its own over the card
-      for (let index = 0; index < 4; index++) {
-        const row = await share(`form-palette-row-${index}`, palette.card);
-        if (row.share < 0.5) {
-          fail(
-            `${Math.round(row.share * 100)}% of row ${index} is the card color`
-          );
-        }
-      }
-      // The separators, 1pt (a hairline before iOS 26): a band half a point
-      // taller each way is a quarter to a half separator color
-      for (let index = 0; index < 3; index++) {
-        const line = await share(
-          `form-palette-separator-${index}`,
-          palette.separator,
-          6,
-          0.5
-        );
-        if (line.share < 0.2) {
-          fail(`separator ${index} isn't in the separator color`);
-        }
-      }
-      // The radio group's hairline between its options
-      const radioLine = await share('form-palette-row-3', palette.separator, 6);
-      if (radioLine.count < 20) {
-        fail('no hairline in the separator color between the radio options');
-      }
-      // Text: the glyphs' cores are the text and message colors
-      for (const [id, color] of [
-        ['form-palette-header', palette.text],
-        ['form-palette-footer', palette.text],
-        ['form-palette-message-0', palette.message],
-      ] as const) {
-        if ((await share(id, color, 8)).count < 20) {
-          fail(`${id} isn't in its palette color`);
-        }
-      }
-    };
-
-    await expect(element(by.id('form-palette-card'))).toBeVisible();
-    await expectText('form-palette-email-error', PALETTE_MESSAGE);
-    await expectLayout();
-    const appearance = (mode: 'light' | 'dark') =>
-      execSync(`xcrun simctl ui ${device.id} appearance ${mode}`);
-    try {
-      appearance('light');
-      await pause(1000);
-      await expectColors('light');
-      // A runtime switch: the same views take the dark colors
-      appearance('dark');
-      await pause(1500);
-      await expectLayout();
-      await expectColors('dark');
-    } finally {
-      appearance('light');
+    let y = frames.card.y;
+    for (let index = 0; index < 4; index++) {
+      const row = frames[`row-${index}` as 'row-0'];
+      near(row.y, y, `Row ${index} top`);
+      if (index < 2) near(row.height, rowHeight, `Row ${index} height`);
+      y = row.y + row.height;
+      if (index === 3) break;
+      const line = frames[`separator-${index}` as 'separator-0'];
+      near(line.y + line.height, y, `Separator ${index} end`);
     }
-    await pause(1000);
-    await expectColors('light');
+    near(frames.card.y + frames.card.height, y, 'Card bottom');
+    await expect(element(by.id('form-palette-separator-3'))).not.toExist();
+    const message = frames['message-0'];
+    if (message.y < y || frames.footer.y < message.y + message.height - 1) {
+      throw new Error('The message is not between the card and the footer');
+    }
+    await palette.expectColors(section, 'light', 'palette-light');
 
-    // The message goes when the field is fixed
     await typeInto('form-palette-email', '.com');
     await pressReturn('form-palette-email');
     await expect(element(by.id('form-palette-message-0'))).not.toExist();
+  });
+
+  // A runtime switch to dark mode: the same views take the dark colors
+  // without a remount, and the light ones again on the way back
+  itOnIOS('should test Form Section custom colors in dark mode', async () => {
+    const section = await palette.open();
+    setAppearance('dark');
+    await pause(1500);
+    await palette.expectColors(section, 'dark', 'palette-dark');
+    setAppearance('light');
+    await pause(1500);
+    await palette.expectColors(section, 'light', 'palette-light-again');
   });
 
   it('should test Theme functionality', async () => {
