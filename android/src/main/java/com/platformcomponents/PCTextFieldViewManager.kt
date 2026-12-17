@@ -48,6 +48,16 @@ class PCTextFieldViewManager :
     return null
   }
 
+  /**
+   * Builds the field's widgets once the props are in: on mount, and when a
+   * prop the widgets are built from changed (variant, density, material,
+   * the size cap, a color going back to its default).
+   */
+  override fun onAfterUpdateTransaction(view: PCTextFieldView) {
+    super.onAfterUpdateTransaction(view)
+    view.commit()
+  }
+
   override fun addEventEmitters(reactContext: ThemedReactContext, view: PCTextFieldView) {
     val dispatcher = UIManagerHelper.getEventDispatcherForReactTag(reactContext, view.id)
 
