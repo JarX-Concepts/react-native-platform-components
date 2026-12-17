@@ -113,6 +113,9 @@ class PCRadioGroupViewManager :
     view.applyColor(value)
   }
 
+  // iOS only: the hairlines of the iOS list idiom; Material's radio group has none
+  override fun setSeparatorColor(view: PCRadioGroupView, value: Int?) = Unit
+
   // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}; empty / 0 = default
   override fun setLabelStyle(view: PCRadioGroupView, value: ReadableMap?) {
     view.applyLabelStyle(PCLabelStyle.from(value))

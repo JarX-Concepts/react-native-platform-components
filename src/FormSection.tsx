@@ -20,6 +20,7 @@ import {
   Text,
   View,
   useWindowDimensions,
+  type ColorValue,
   type NativeSyntheticEvent,
   type StyleProp,
   type ViewProps,
@@ -43,6 +44,29 @@ import NativeFormSectionGeometry, {
 } from './FormSectionGeometryNativeComponent';
 import * as LiquidGlass from './LiquidGlass';
 
+/**
+ * The colors of an iOS FormSection, for an app with its own palette. Each
+ * defaults to the system color of the inset grouped list. A
+ * `DynamicColorIOS` follows the light and dark appearance by itself.
+ */
+export interface FormSectionColors {
+  /** The card behind the rows. Default: `secondarySystemGroupedBackground`. */
+  card?: ColorValue;
+  /**
+   * The separators between the rows, and between a `RadioGroup`'s options
+   * in a row. Default: `separator`.
+   */
+  separator?: ColorValue;
+  /** The header and footer text. Default: `secondaryLabel`. */
+  text?: ColorValue;
+  /**
+   * The rows' messages listed under the card (`error` strings,
+   * `useFormSectionMessage`). The fields keep their own error look.
+   * Default: `systemRed`.
+   */
+  message?: ColorValue;
+}
+
 export interface FormSectionProps extends Omit<ViewProps, 'children'> {
   /**
    * Text above the group: on iOS in Apple's section header style, inset to
@@ -63,6 +87,13 @@ export interface FormSectionProps extends Omit<ViewProps, 'children'> {
    * TextField's (100).
    */
   labelWidth?: number;
+
+  /**
+   * iOS: the colors of the card, the separators, the header and footer text
+   * and the rows' messages, in place of the system colors, for an app with
+   * its own palette. Android and web have no card and ignore them.
+   */
+  colors?: FormSectionColors;
 
   /**
    * Largest scale the header and footer text can reach with the system text
@@ -257,6 +288,8 @@ interface SectionRows {
   metrics: GroupedMetrics;
   inset: number;
   labelWidth: number | undefined;
+  /** `colors.separator`; unset: the system separator color. */
+  separatorColor: ColorValue | undefined;
   /** Each FormSection.Row's index in row order, by its id. */
   rowIndex: ReadonlyMap<string, number>;
   rowCount: number;
@@ -387,6 +420,7 @@ function GroupedRow(props: {
   metrics: GroupedMetrics;
   inset: number;
   labelWidth: number | undefined;
+  separatorColor: ColorValue | undefined;
   /**
    * `false`: a direct child made of FormSection.Rows, which are the rows;
    * it adds no inset, height or separator of its own.
@@ -402,7 +436,15 @@ function GroupedRow(props: {
   rowRef?: React.RefObject<React.ElementRef<typeof View> | null>;
   children: React.ReactNode;
 }): React.ReactElement {
-  const { metrics, inset, labelWidth, chrome, separator, showMessage } = props;
+  const {
+    metrics,
+    inset,
+    labelWidth,
+    separatorColor,
+    chrome,
+    separator,
+    showMessage,
+  } = props;
   const separatorEnd = metrics.separatorTrailingInset ? inset : 0;
   // TextFields and the 44pt controls in the row register here: a field
   // takes the row height as its minFieldHeight, so the row adds none; the
@@ -423,10 +465,11 @@ function GroupedRow(props: {
     () => ({
       labelWidth,
       minFieldHeight: metrics.minRowHeight,
+      separatorColor,
       register,
       showMessage,
     }),
-    [labelWidth, metrics.minRowHeight, register, showMessage]
+    [labelWidth, metrics.minRowHeight, separatorColor, register, showMessage]
   );
 
   // The same views with or without the row look, so the content stays
@@ -466,6 +509,7 @@ function GroupedRow(props: {
               start: inset,
               end: separatorEnd,
             },
+            separatorColor != null && { backgroundColor: separatorColor },
           ]}
         />
       ) : null}
@@ -495,6 +539,7 @@ function SlotRow(props: {
       metrics={section.metrics}
       inset={section.inset}
       labelWidth={section.labelWidth}
+      separatorColor={section.separatorColor}
       chrome={index != null}
       separator={index != null && index < section.rowCount - 1}
       testID={index != null ? section.part(`row-${index}`) : undefined}
@@ -544,6 +589,7 @@ function NestedRow(props: {
       metrics={section.metrics}
       inset={section.inset}
       labelWidth={section.labelWidth}
+      separatorColor={section.separatorColor}
       chrome
       separator={index != null && index < section.rowCount - 1}
       testID={index != null ? section.part(`row-${index}`) : undefined}
@@ -592,7 +638,8 @@ export function FormSectionRow(props: FormSectionRowProps): React.ReactElement {
  * with separators between them, under a header and over a footer in
  * Apple's style. A `TextField` in it defaults to the leading label and the
  * borderless field of a list row, sharing the section's `labelWidth`. Put
- * the section on a `systemGroupedBackground` screen.
+ * the section on a `systemGroupedBackground` screen, or give it your
+ * palette with `colors`.
  *
  * Each child is a row; a child can instead declare its rows with
  * `FormSection.Row`, from any depth. Validation messages of the rows
@@ -607,6 +654,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
     header,
     footer,
     labelWidth,
+    colors,
     maxFontSizeMultiplier,
     children,
     style,
@@ -754,6 +802,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
     metrics,
     inset,
     labelWidth,
+    separatorColor: colors?.separator,
     rowIndex,
     rowCount,
     part,
@@ -768,6 +817,10 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
   const footerGap = scaledGap(metrics.footerGap, gapScale);
   // The footer text follows the messages without a gap, as one footer
   const footerTextGap = lines.length > 0 ? 0 : footerGap;
+  // The app's colors over the system ones
+  const textColor = colors?.text != null && { color: colors.text };
+  const messageColor = colors?.message != null && { color: colors.message };
+  const cardColor = colors?.card != null && { backgroundColor: colors.card };
 
   return (
     <View testID={testID} style={style} {...viewProps}>
@@ -787,6 +840,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
               paddingHorizontal: inset,
               paddingBottom: scaledGap(metrics.headerGap, gapScale),
             },
+            textColor,
           ]}
         >
           {header}
@@ -794,7 +848,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
       ) : null}
       <View
         testID={part('card')}
-        style={[styles.card, { borderRadius: metrics.cornerRadius }]}
+        style={[styles.card, { borderRadius: metrics.cornerRadius }, cardColor]}
       >
         <NativeFormSectionGeometry
           style={StyleSheet.absoluteFill}
@@ -830,7 +884,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
                 testID={line.testID}
                 dynamicTypeRamp="footnote"
                 maxFontSizeMultiplier={maxFontSizeMultiplier}
-                style={styles.message}
+                style={[styles.message, messageColor]}
               >
                 {line.text}
               </Text>
@@ -851,6 +905,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
               paddingHorizontal: inset,
               paddingTop: footerTextGap,
             },
+            textColor,
           ]}
         >
           {footer}

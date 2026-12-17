@@ -1520,6 +1520,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
     header,
     footer,
     labelWidth,
+    colors,
     maxFontSizeMultiplier,
     children,
     testID,

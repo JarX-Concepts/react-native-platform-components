@@ -147,6 +147,10 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
     _view.color = RCTUIColorFromSharedColor(newProps.color);
   }
 
+  if (!prevProps || newProps.separatorColor != prevProps->separatorColor) {
+    _view.separatorColor = RCTUIColorFromSharedColor(newProps.separatorColor);
+  }
+
   // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}
   if (!prevProps ||
       !platformcomponents::PCLabelStyleEqual(newProps.labelStyle, prevProps->labelStyle)) {

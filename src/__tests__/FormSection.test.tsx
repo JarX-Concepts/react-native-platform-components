@@ -1,14 +1,24 @@
-import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
+import {
+  Dimensions,
+  DynamicColorIOS,
+  Platform,
+  PlatformColor,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 
 import {
   Checkbox,
   FormSection,
   FormSectionRow,
+  RadioGroup,
   SelectionMenu,
   Switch,
   TextField,
   useFormSectionMessage,
+  type FormSectionColors,
 } from '../index';
 
 jest.mock('../TextFieldNativeComponent', () => {
@@ -50,6 +60,14 @@ jest.mock('../SelectionMenuNativeComponent', () => {
   return {
     __esModule: true,
     default: (props: object) => React.createElement('PCSelectionMenu', props),
+  };
+});
+
+jest.mock('../RadioGroupNativeComponent', () => {
+  const React = require('react');
+  return {
+    __esModule: true,
+    default: (props: object) => React.createElement('PCRadioGroup', props),
   };
 });
 
@@ -727,6 +745,124 @@ describe('FormSection on iOS', () => {
     );
   });
 
+  describe('colors', () => {
+    const Custom = () => {
+      useFormSectionMessage('Pick a ZIP code');
+      return <Text>Custom</Text>;
+    };
+    const element = (colors?: FormSectionColors) => (
+      <FormSection
+        testID="section"
+        header="Header"
+        footer="Footer"
+        colors={colors}
+      >
+        <TextField
+          testID="street"
+          label="Street"
+          error="Enter a street"
+          supportingTextTestID="street-error"
+        />
+        <RadioGroup
+          options={[
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+          ]}
+        />
+        <View>
+          <FormSection.Row>
+            <Custom />
+          </FormSection.Row>
+          <FormSection.Row>
+            <Text>Last</Text>
+          </FormSection.Row>
+        </View>
+      </FormSection>
+    );
+    const radioGroup = (tree: renderer.ReactTestRenderer) =>
+      tree.root.find((node) => (node.type as unknown) === 'PCRadioGroup').props;
+    // The color of each part
+    const partColors = (tree: renderer.ReactTestRenderer) => ({
+      card: style(tree, 'section-card').backgroundColor,
+      // A direct child's row and a FormSection.Row
+      separators: [0, 2].map(
+        (index) => style(tree, `section-separator-${index}`).backgroundColor
+      ),
+      header: style(tree, 'section-header').color,
+      footer: style(tree, 'section-footer').color,
+      // A field's message (its testID on the text) and a custom row's
+      messages: [
+        style(tree, 'street-error').color,
+        StyleSheet.flatten(
+          host(tree, 'section-message-1').findByType(Text).props.style
+        ).color,
+      ],
+      radioGroupSeparator: radioGroup(tree).separatorColor,
+    });
+
+    it('uses the system colors by default', () => {
+      const tree = render(element());
+      expect(partColors(tree)).toEqual({
+        card: PlatformColor('secondarySystemGroupedBackground'),
+        separators: [PlatformColor('separator'), PlatformColor('separator')],
+        header: PlatformColor('secondaryLabel'),
+        footer: PlatformColor('secondaryLabel'),
+        messages: [PlatformColor('systemRed'), PlatformColor('systemRed')],
+        radioGroupSeparator: undefined,
+      });
+    });
+
+    it("uses the app's colors over the system ones", () => {
+      const tree = render(
+        element({
+          card: 'rgb(45, 70, 123)',
+          separator: '#4E689E',
+          text: 'lightsteelblue',
+          message: 'rgb(255, 138, 128)',
+        })
+      );
+      expect(partColors(tree)).toEqual({
+        card: 'rgb(45, 70, 123)',
+        separators: ['#4E689E', '#4E689E'],
+        header: 'lightsteelblue',
+        footer: 'lightsteelblue',
+        messages: ['rgb(255, 138, 128)', 'rgb(255, 138, 128)'],
+        radioGroupSeparator: '#4E689E',
+      });
+      // The field keeps its own error look
+      const field = fieldProps(tree, 'street');
+      expect(field.errorState).toBe('error');
+      expect(field.errorTextDisplay).toBe('accessibility');
+    });
+
+    it('takes a color per appearance, and each key on its own', () => {
+      const card = DynamicColorIOS({
+        light: 'rgb(250, 251, 255)',
+        dark: 'rgb(45, 70, 123)',
+      });
+      const tree = render(element({ card }));
+      expect(partColors(tree)).toMatchObject({
+        card,
+        separators: [PlatformColor('separator'), PlatformColor('separator')],
+        header: PlatformColor('secondaryLabel'),
+        messages: [PlatformColor('systemRed'), PlatformColor('systemRed')],
+        radioGroupSeparator: undefined,
+      });
+      // A theme change: new colors without a remount
+      const card0 = host(tree, 'section-card');
+      act(() =>
+        tree.update(element({ card: 'navy', separator: 'blue', text: 'gray' }))
+      );
+      expect(host(tree, 'section-card')).toBe(card0);
+      expect(partColors(tree)).toMatchObject({
+        card: 'navy',
+        separators: ['blue', 'blue'],
+        header: 'gray',
+        radioGroupSeparator: 'blue',
+      });
+    });
+  });
+
   it('leaves a field outside a FormSection its own message', () => {
     let shown: boolean | undefined;
     const Custom = () => {
@@ -798,6 +934,32 @@ describe('FormSection on Android', () => {
     expect(props.ios.labelPlacement).toBe('');
     expect(props.minFieldHeight).toBe(0);
   });
+  it('ignores the iOS colors', () => {
+    const tree = render(
+      <FormSection
+        testID="section"
+        header="Payee"
+        colors={{
+          card: 'navy',
+          separator: 'blue',
+          text: 'gray',
+          message: 'red',
+        }}
+      >
+        <RadioGroup options={[{ value: 'a', label: 'A' }]} />
+      </FormSection>
+    );
+    expect(hostOrNull(tree, 'section-card')).toBeNull();
+    expect(host(tree, 'section').props.colors).toBeUndefined();
+    expect(style(tree, 'section-header').color).toEqual(
+      PlatformColor('?attr/colorPrimary')
+    );
+    expect(
+      tree.root.find((node) => (node.type as unknown) === 'PCRadioGroup').props
+        .separatorColor
+    ).toBeUndefined();
+  });
+
   it('renders Rows as they are and leaves the messages in the rows', () => {
     let shown: boolean | undefined;
     const Custom = () => {

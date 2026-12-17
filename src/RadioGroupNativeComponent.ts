@@ -61,6 +61,12 @@ export interface RadioGroupNativeProps extends ViewProps {
   /** Color of the chosen option's mark; unset = the theme's. */
   color?: ColorValue;
 
+  /**
+   * iOS: color of the hairlines between the options; unset = the system
+   * separator color. Set by a FormSection's `colors.separator`.
+   */
+  separatorColor?: ColorValue;
+
   /** Font of the options' labels (not their descriptions). */
   labelStyle?: RadioGroupLabelStyleProps;
 

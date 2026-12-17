@@ -1,6 +1,7 @@
 // FormSectionDemo.tsx
 import React, { useState } from 'react';
 import {
+  DynamicColorIOS,
   Platform,
   PlatformColor,
   Pressable,
@@ -12,6 +13,7 @@ import {
   Button,
   Checkbox,
   FormSection,
+  RadioGroup,
   SelectionMenu,
   Switch,
   TextField,
@@ -125,6 +127,8 @@ export function FormSectionDemo(): React.JSX.Element {
           ? "The second section's header stops growing at twice the default text size (maxFontSizeMultiplier)."
           : 'Android shows the rows as they are, with the header and footer as text.'}
       </Text>
+
+      <PaletteForm />
     </View>
   );
 }
@@ -370,6 +374,104 @@ function TaxIDField(props: {
   );
 }
 
+// An app with its own palette: a navy dark theme and its own error color.
+// DynamicColorIOS pairs each light and dark color, so the section follows
+// the appearance without a re-render. iOS only: Android and web have no
+// card and ignore `colors`.
+const PALETTE =
+  Platform.OS === 'ios'
+    ? {
+        screen: DynamicColorIOS({
+          light: 'rgb(226, 232, 245)',
+          dark: 'rgb(3, 12, 51)',
+        }),
+        colors: {
+          card: DynamicColorIOS({
+            light: 'rgb(250, 251, 255)',
+            dark: 'rgb(45, 70, 123)',
+          }),
+          separator: DynamicColorIOS({
+            light: 'rgb(200, 210, 232)',
+            dark: 'rgb(78, 104, 158)',
+          }),
+          text: DynamicColorIOS({
+            light: 'rgb(66, 84, 128)',
+            dark: 'rgb(166, 184, 224)',
+          }),
+          message: DynamicColorIOS({
+            light: 'rgb(194, 0, 0)',
+            dark: 'rgb(255, 138, 128)',
+          }),
+        },
+      }
+    : undefined;
+
+const ROLES = [
+  { value: 'member', label: 'Member' },
+  { value: 'admin', label: 'Admin' },
+];
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// The custom colors: the card, separators (also a RadioGroup's), header and
+// footer text and the footer messages, on the app's own screen color
+function PaletteForm(): React.JSX.Element {
+  const [team, setTeam] = useState('Design');
+  const [email, setEmail] = useState('pat@example');
+  const [notify, setNotify] = useState(true);
+  const [role, setRole] = useState('member');
+  const emailError = EMAIL.test(email)
+    ? undefined
+    : 'Enter an email address like name@example.com.';
+  return (
+    <View
+      testID="form-palette-screen"
+      style={[styles.palette, PALETTE && { backgroundColor: PALETTE.screen }]}
+    >
+      <FormSection
+        testID="form-palette"
+        header="Custom colors"
+        footer="Invitations go out from your team's address."
+        colors={PALETTE?.colors}
+        labelWidth={90}
+        style={styles.section}
+      >
+        <TextField
+          testID="form-palette-team"
+          label="Team"
+          placeholder="Required"
+          value={team}
+          onChangeText={setTeam}
+        />
+        <TextField
+          testID="form-palette-email"
+          label="Email"
+          placeholder="name@example.com"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="off"
+          error={emailError}
+          supportingTextTestID="form-palette-email-error"
+        />
+        <Switch
+          testID="form-palette-notify"
+          label="Email me when they join"
+          value={notify}
+          onValueChange={setNotify}
+        />
+        <RadioGroup
+          testID="form-palette-role"
+          options={ROLES}
+          value={role}
+          onValueChange={setRole}
+        />
+      </FormSection>
+    </View>
+  );
+}
+
 const CARRIERS = [
   { label: 'USPS', data: 'usps' },
   { label: 'UPS', data: 'ups' },
@@ -400,6 +502,16 @@ const styles = StyleSheet.create({
   menuLabel: { flexShrink: 1, fontSize: 17 },
   note: { fontSize: 12, paddingHorizontal: 4 },
   shipping: { gap: 16 },
+  // iOS: the app's own screen color around the section, out to the edges
+  palette: Platform.select({
+    ios: {
+      marginHorizontal: -20,
+      marginBottom: -20,
+      paddingHorizontal: 20,
+      paddingVertical: 24,
+    },
+    default: {},
+  }),
   buttons: Platform.select({
     ios: { flexDirection: 'row', gap: 12, paddingHorizontal: 16 },
     default: { flexDirection: 'row', gap: 12 },

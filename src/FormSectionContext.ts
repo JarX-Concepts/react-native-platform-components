@@ -5,6 +5,7 @@
 // FormSection.
 
 import { createContext, useContext, useId, useLayoutEffect } from 'react';
+import type { ColorValue } from 'react-native';
 
 /**
  * What a component in a row is, for the row's height:
@@ -28,6 +29,12 @@ export interface FormSectionRowContext {
 
   /** The native row height, the default `minFieldHeight` of its TextFields. */
   minFieldHeight: number;
+
+  /**
+   * The section's `colors.separator`, for the hairlines a component draws
+   * between its own rows (RadioGroup); unset: the system separator color.
+   */
+  separatorColor?: ColorValue;
 
   /**
    * Called by a component when it mounts in the row, so the row sizes
