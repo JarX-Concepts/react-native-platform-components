@@ -2599,15 +2599,33 @@ describe('Platform Components Example', () => {
       symbol.y >= button.y - 0.5 &&
       symbol.x + symbol.width <= button.x + button.width + 0.5 &&
       symbol.y + symbol.height <= button.y + button.height + 0.5;
+    type Measured = Awaited<ReturnType<typeof measure>>;
+    // After a text size change the page lays out again, on a slow simulator
+    // for longer than a fixed pause, and the button and its symbol are read
+    // one after the other: frames from different layout passes don't line
+    // up. Reads until `ready` holds and two reads in a row agree; past the
+    // timeout returns the last read, for the checks below to report.
+    const settled = async (ready: (m: Measured) => boolean) => {
+      const start = Date.now();
+      let last = await measure();
+      for (;;) {
+        await pause(500);
+        const next = await measure();
+        const stable = JSON.stringify(next) === JSON.stringify(last);
+        if ((ready(next) && stable) || Date.now() - start > 15000) {
+          return next;
+        }
+        last = next;
+      }
+    };
     const before = await measure();
     if (Math.abs(before.button.width - 44) > 0.5 || !inside(before)) {
       throw new Error(`At the default size: ${JSON.stringify(before)}`);
     }
-    let large: typeof before;
+    let large: Measured;
     try {
       contentSize('accessibility-extra-extra-extra-large');
-      await pause(1500);
-      large = await measure();
+      large = await settled((m) => m.symbol.height !== before.symbol.height);
     } finally {
       contentSize('large');
     }
@@ -2624,8 +2642,7 @@ describe('Platform Components Example', () => {
           'the symbol is not capped'
       );
     }
-    await pause(1500);
-    const after = await measure();
+    const after = await settled((m) => m.symbol.height !== large.symbol.height);
     if (
       after.symbol.width !== before.symbol.width ||
       after.symbol.height !== before.symbol.height
