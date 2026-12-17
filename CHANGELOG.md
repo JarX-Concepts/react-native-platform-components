@@ -1,5 +1,18 @@
 # Changelog
 
+# [1.16.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.15.0...v1.16.0) (2026-12-17)
+
+### Features
+
+* **chip:** labelStyle on Chip and ChipGroup ([5ef3913](https://github.com/JarX-Concepts/react-native-platform-components/commit/5ef3913853f7cce392198fac0d2bc9d56653194e))
+* **form-section:** colors for the card, separators, text and messages on iOS ([51dbeea](https://github.com/JarX-Concepts/react-native-platform-components/commit/51dbeea5d53b66fe01c2a7ed36ab6de9c37e536f)), closes [#225](https://github.com/JarX-Concepts/react-native-platform-components/issues/225)
+* **web:** webFontFamily on PlatformComponentsProvider ([30c0993](https://github.com/JarX-Concepts/react-native-platform-components/commit/30c09931ad7a1ec62dbfe2cae5b37c80957780a5))
+* **web:** webFontFamily reaches the React Native Text on web ([7aa4774](https://github.com/JarX-Concepts/react-native-platform-components/commit/7aa47745d96149a42bfc3b6582a186a41a878057))
+
+### Performance Improvements
+
+* **text-field:** build the Android widgets once per prop transaction ([fad596c](https://github.com/JarX-Concepts/react-native-platform-components/commit/fad596c6387a91c21ce473770eccebbe028c5ab8)), closes [#224](https://github.com/JarX-Concepts/react-native-platform-components/issues/224)
+
 # [1.15.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.14.0...v1.15.0) (2026-12-10)
 
 ### Bug Fixes
