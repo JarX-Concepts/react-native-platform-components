@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import type { FloatingActionButtonProps } from '../FloatingActionButton';
 import { Icon } from './Icon';
-import { BUTTON_BASE, cssColor, usePrimaryColor } from './shared';
+import { buttonBase, cssColor, usePrimaryColor, useWebFont } from './shared';
 
 /** Height (and diameter when shrunk), icon and label size for each size. */
 const FAB_SIZES: Record<
@@ -41,6 +41,7 @@ export function FloatingActionButton(
   } = props;
 
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const metrics = FAB_SIZES[size] ?? FAB_SIZES.regular!;
   const showsLabel = !!label && extended;
   const foreground = cssColor(tintColor) ?? 'CanvasText';
@@ -55,7 +56,7 @@ export function FloatingActionButton(
         aria-label={accessibilityLabel ?? label}
         onClick={onPress}
         style={{
-          ...BUTTON_BASE,
+          ...buttonBase(font),
           gap: 12,
           height: metrics.height,
           minWidth: metrics.height,

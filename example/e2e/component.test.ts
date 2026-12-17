@@ -2821,6 +2821,93 @@ describe('Platform Components Example', () => {
     await expectText('chip-last-event', 'close: Grace');
   });
 
+  // labelStyle (#223): chips in another font keep their labels and taps, a
+  // larger label font makes a larger chip, and it still follows the system
+  // text size (AX5 on iOS, font scale 2.0 on Android)
+  it('should test Chip label font', async () => {
+    const goToFontSection = async () => {
+      await selectDemo('Chip');
+      await scrollToId('chip-font-large-value');
+    };
+    await goToFontSection();
+    await expectLabel('chip-font-history', 'History');
+    await element(by.id('chip-font-history')).tap();
+    await expectText('chip-font-value', 'Poetry, History');
+
+    // The 20pt label is taller and wider than a default-size one; Android
+    // keeps its 48dp touch target around both, so only iOS compares heights
+    const size = async () => ({
+      width: await widthOf('chip-font-large'),
+      height: await heightOf('chip-font-large'),
+    });
+    const before = await size();
+    const groupChip = await heightOf('chip-font-history');
+    if (!isAndroid() && before.height <= groupChip) {
+      throw new Error(
+        `The 20pt chip is ${before.height} tall, a default-size chip ${groupChip}`
+      );
+    }
+    await expectLabel('chip-font-large', 'Bookmarked');
+    await element(by.id('chip-font-large')).tap();
+    await expectText('chip-font-large-value', 'Yes');
+
+    const expectGrown = (large: typeof before) => {
+      // Wider on both; taller on iOS (Android's 48dp touch target still
+      // holds the larger label)
+      const taller = isAndroid() || large.height >= before.height * 1.5;
+      if (large.width < before.width * 1.3 || !taller) {
+        throw new Error(
+          `At the largest text size the chip is ${JSON.stringify(large)}, ` +
+            `default ${JSON.stringify(before)}`
+        );
+      }
+    };
+
+    if (isAndroid()) {
+      const fontScale = (scale: string) =>
+        execSync(
+          `"${adbPath()}" -s ${device.id} shell settings put system font_scale ${scale}`
+        );
+      try {
+        fontScale('2.0');
+        await device.launchApp({ newInstance: true });
+        await waitFor(element(by.id('demo-picker')))
+          .toBeVisible()
+          .withTimeout(10000);
+        await goToFontSection();
+        expectGrown(await size());
+        await element(by.id('chip-font-large')).tap();
+        await expectText('chip-font-large-value', 'Yes');
+        await element(by.id('chip-font-poetry')).tap();
+        await expectText('chip-font-value', 'None');
+      } finally {
+        fontScale('1.0');
+      }
+      await device.launchApp({ newInstance: true });
+      return;
+    }
+
+    // At runtime: the chip re-measures when the text size changes, and
+    // again when it goes back. The frame is read without scrolling: the
+    // page moves as the text grows
+    setContentSize('accessibility-extra-extra-extra-large');
+    await pause(1500);
+    expectGrown(await size());
+    // Still a button: back in view, a tap toggles it. The page is dragged
+    // by its margin: at this size a drag down the middle lands on a chip
+    await scrollToId('chip-font-large', 'down', PAGE_MARGIN_START_X);
+    await element(by.id('chip-font-large')).tap();
+    await expectText('chip-font-large-value', 'No');
+    resetContentSize();
+    await pause(1500);
+    const after = await size();
+    if (JSON.stringify(after) !== JSON.stringify(before)) {
+      throw new Error(
+        `Back at the default size the chip is ${JSON.stringify(after)}, was ${JSON.stringify(before)}`
+      );
+    }
+  });
+
   // The element found by ID is the one with the label, the switch state and
   // the touches: the whole row with a label, the switch without one
   it('should test Switch functionality', async () => {

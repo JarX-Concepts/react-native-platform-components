@@ -2,6 +2,7 @@ package com.platformcomponents
 
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableArray
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.ReactStylesDiffMap
 import com.facebook.react.uimanager.SimpleViewManager
@@ -143,6 +144,11 @@ class PCChipGroupViewManager :
 
   override fun setInteractivity(view: PCChipGroupView, value: String?) {
     view.applyInteractivity(value)
+  }
+
+  // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}; empty / 0 = default
+  override fun setLabelStyle(view: PCChipGroupView, value: ReadableMap?) {
+    view.applyLabelStyle(PCLabelStyle.from(value))
   }
 
   override fun setMaxFontSizeMultiplier(view: PCChipGroupView, value: Double) {

@@ -1,6 +1,6 @@
 // ChipDemo.tsx
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import {
   Chip,
   ChipGroup,
@@ -60,6 +60,24 @@ const PLACE_FILTERS: readonly ChipGroupItem[] = [
   { value: 'rated', label: 'Top rated' },
 ];
 
+// An app font for the chip labels: a serif, so it is plain to see next to
+// the system font (Georgia on iOS and the web, Noto Serif on Android)
+const SERIF = Platform.select({
+  ios: 'Georgia',
+  android: 'serif',
+  default: 'Georgia, serif',
+});
+
+const GENRES: readonly ChipGroupItem[] = [
+  { value: 'fiction', label: 'Fiction' },
+  { value: 'poetry', label: 'Poetry' },
+  { value: 'history', label: 'History' },
+  { value: 'essays', label: 'Essays' },
+];
+
+const GENRE_LABEL_STYLE = { fontFamily: SERIF };
+const LARGE_LABEL_STYLE = { fontFamily: SERIF, fontSize: 20 };
+
 function labelOf(items: readonly ChipGroupItem[], value: string): string {
   return items.find((item) => item.value === value)?.label ?? value;
 }
@@ -73,6 +91,8 @@ export function ChipDemo(): React.JSX.Element {
   const [lastEvent, setLastEvent] = useState('(none)');
   const [size, setSize] = useState<Size>('default');
   const [placeFilters, setPlaceFilters] = useState<string[]>(['saved']);
+  const [genres, setGenres] = useState<string[]>(['poetry']);
+  const [bookmarked, setBookmarked] = useState(false);
   const large = size === 'large';
 
   // The active filters, as removable input chips
@@ -258,6 +278,39 @@ export function ChipDemo(): React.JSX.Element {
             onClose={() => setLastEvent('close: Grace')}
           />
         </View>
+      </Section>
+
+      <Section title="Label font (labelStyle)">
+        <ChipGroup
+          testID="chip-font"
+          style={styles.group}
+          chips={GENRES}
+          selection="multiple"
+          selectedValues={genres}
+          onSelectionChange={setGenres}
+          labelStyle={GENRE_LABEL_STYLE}
+        />
+        <View style={styles.standalone}>
+          <Chip
+            testID="chip-font-large"
+            label="Bookmarked"
+            icon={{ ios: 'bookmark', android: 'star' }}
+            selected={bookmarked}
+            onPress={() => setBookmarked((value) => !value)}
+            labelStyle={LARGE_LABEL_STYLE}
+          />
+        </View>
+        <Divider />
+        <Row label="Genres">
+          <Text testID="chip-font-value" style={ui.valueText}>
+            {genres.map((v) => labelOf(GENRES, v)).join(', ') || 'None'}
+          </Text>
+        </Row>
+        <Row label="Bookmarked">
+          <Text testID="chip-font-large-value" style={ui.valueText}>
+            {bookmarked ? 'Yes' : 'No'}
+          </Text>
+        </Row>
       </Section>
 
       <Section title="Notes">

@@ -42,6 +42,8 @@ export interface GlassDisclosureParts {
   CloseButton: ComponentType<GlassDisclosureCloseButtonProps>;
   /** Text colors, and the surface where there is no glass. */
   colors: { surface: ColorValue; title: ColorValue; subtitle: ColorValue };
+  /** Font family of the title and subtitle; unset = the platform's. */
+  fontFamily?: string;
 }
 
 // The glass reshapes over PCLiquidGlassView.morphDuration (0.45 s). The
@@ -230,6 +232,7 @@ export function GlassDisclosureCore(
       }
     : undefined;
   const surfaceColor = fallbackColor ?? colors.surface;
+  const font = parts.fontFamily ? { fontFamily: parts.fontFamily } : null;
   const partID = (part: string) => (testID ? `${testID}-${part}` : undefined);
 
   const pillContent = (
@@ -249,7 +252,7 @@ export function GlassDisclosureCore(
         numberOfLines={pillNumberOfLines}
         ellipsizeMode={pillEllipsizeMode}
         maxFontSizeMultiplier={maxFontSizeMultiplier}
-        style={[styles.pillTitle, { color: colors.title }]}
+        style={[styles.pillTitle, { color: colors.title }, font]}
       >
         {title}
       </Text>
@@ -258,7 +261,7 @@ export function GlassDisclosureCore(
           key={`subtitle:${textKey}`}
           numberOfLines={1}
           maxFontSizeMultiplier={maxFontSizeMultiplier}
-          style={[styles.pillSubtitle, { color: colors.subtitle }]}
+          style={[styles.pillSubtitle, { color: colors.subtitle }, font]}
         >
           {subtitle}
         </Text>
@@ -291,7 +294,7 @@ export function GlassDisclosureCore(
             key={`title:${textKey}`}
             numberOfLines={2}
             maxFontSizeMultiplier={maxFontSizeMultiplier}
-            style={[styles.panelTitle, { color: colors.title }]}
+            style={[styles.panelTitle, { color: colors.title }, font]}
           >
             {title}
           </Text>
@@ -300,7 +303,7 @@ export function GlassDisclosureCore(
               key={`subtitle:${textKey}`}
               numberOfLines={1}
               maxFontSizeMultiplier={maxFontSizeMultiplier}
-              style={[styles.panelSubtitle, { color: colors.subtitle }]}
+              style={[styles.panelSubtitle, { color: colors.subtitle }, font]}
             >
               {subtitle}
             </Text>

@@ -45,6 +45,7 @@ class PCChipGroupView(context: Context) :
   var interactivity: String = "enabled" // "enabled" | "disabled"
   var maxFontSizeMultiplier: Float = 0f // < 1 = no cap
   var sizing = PCChipSupport.Sizing()
+  var labelStyle: PCLabelStyle = PCLabelStyle()
 
   /** The `haptics` prop: the manager plays it on a press or a close. */
   var haptics: String = ""
@@ -143,6 +144,12 @@ class PCChipGroupView(context: Context) :
     needsRebuild = true
   }
 
+  fun applyLabelStyle(value: PCLabelStyle) {
+    if (labelStyle == value) return
+    labelStyle = value
+    needsRebuild = true
+  }
+
   fun applyChipMinHeight(value: Float) {
     if (sizing.minHeight == value) return
     sizing = sizing.copy(minHeight = value)
@@ -213,7 +220,7 @@ class PCChipGroupView(context: Context) :
     for ((index, item) in items.withIndex()) {
       val chip = PCChipSupport.createChip(
         base, variant, item, selectable, groupEnabled && !item.disabled, maxFontSizeMultiplier, sizing,
-        { generation == rebuildGeneration }
+        labelStyle, { generation == rebuildGeneration }
       ) { requestLayout() }
       chip.id = View.generateViewId()
       chip.setOnClickListener { onPress?.invoke(index, item.value) }

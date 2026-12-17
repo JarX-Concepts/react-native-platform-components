@@ -10,12 +10,7 @@ import {
   isWithinInputBounds,
   parseInputValue,
 } from './dateInput';
-import {
-  BUTTON_BASE,
-  eventValue,
-  usePrimaryColor,
-  SYSTEM_FONT,
-} from './shared';
+import { buttonBase, eventValue, usePrimaryColor, useWebFont } from './shared';
 
 const INPUT_STYLE = {
   boxSizing: 'border-box',
@@ -24,7 +19,6 @@ const INPUT_STYLE = {
   padding: '0 12px',
   border: '1px solid color-mix(in srgb, CanvasText 30%, transparent)',
   borderRadius: 8,
-  fontFamily: SYSTEM_FONT,
   fontSize: 16,
   color: 'inherit',
   backgroundColor: 'transparent',
@@ -57,6 +51,7 @@ export function DatePicker(props: DatePickerProps): React.ReactElement {
   } = props;
 
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const type = inputTypeForMode(mode);
   const label =
     mode === 'countDownTimer'
@@ -102,7 +97,7 @@ export function DatePicker(props: DatePickerProps): React.ReactElement {
         const next = parseInputValue(eventValue(event), type, value);
         onValue(next);
       }}
-      style={{ ...INPUT_STYLE, accentColor: primary }}
+      style={{ ...INPUT_STYLE, fontFamily: font, accentColor: primary }}
     />
   );
 
@@ -161,10 +156,11 @@ function ModalPicker({
     setPreviousDateMs(dateMs);
     setDraft(date);
   }
+  const font = useWebFont();
   const valid = isValid(draft);
   const dismiss = () => onClosed?.();
   const textButton = {
-    ...BUTTON_BASE,
+    ...buttonBase(font),
     height: 40,
     padding: '0 12px',
     border: 'none',

@@ -1,5 +1,5 @@
 // web/GlassDisclosure.tsx
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import type { GlassDisclosureProps } from '../GlassDisclosure';
@@ -9,6 +9,7 @@ import {
   type GlassDisclosureParts,
 } from '../GlassDisclosureCore';
 import { LiquidGlass, LiquidGlassContainer } from './containers';
+import { useWebFontOverride } from './shared';
 
 function CloseButton(
   props: GlassDisclosureCloseButtonProps
@@ -64,6 +65,11 @@ export function GlassDisclosure(
   props: GlassDisclosureProps
 ): React.ReactElement {
   const { expanded } = props;
+  const fontFamily = useWebFontOverride();
+  const parts = useMemo(
+    () => (fontFamily ? { ...WEB_PARTS, fontFamily } : WEB_PARTS),
+    [fontFamily]
+  );
   const onExpandedChange = useRef(props.onExpandedChange);
   onExpandedChange.current = props.onExpandedChange;
 
@@ -77,5 +83,5 @@ export function GlassDisclosure(
     return () => doc.removeEventListener('keydown', onKeyDown);
   }, [expanded]);
 
-  return <GlassDisclosureCore {...props} parts={WEB_PARTS} />;
+  return <GlassDisclosureCore {...props} parts={parts} />;
 }

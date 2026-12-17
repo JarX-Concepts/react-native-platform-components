@@ -3,6 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { FormSectionProps, FormSectionRowProps } from '../FormSection';
+import { useWebFontOverride } from './shared';
 
 /**
  * The children as they are, as on Android, with the header above them (a
@@ -21,16 +22,22 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
     ...viewProps
   } = props;
   const part = (suffix: string) => (testID ? `${testID}-${suffix}` : undefined);
+  const fontFamily = useWebFontOverride();
+  const font = fontFamily ? { fontFamily } : null;
   return (
     <View testID={testID} {...viewProps}>
       {header ? (
-        <Text testID={part('header')} role="heading" style={styles.header}>
+        <Text
+          testID={part('header')}
+          role="heading"
+          style={[styles.header, font]}
+        >
           {header}
         </Text>
       ) : null}
       {children}
       {footer ? (
-        <Text testID={part('footer')} style={styles.footer}>
+        <Text testID={part('footer')} style={[styles.footer, font]}>
           {footer}
         </Text>
       ) : null}

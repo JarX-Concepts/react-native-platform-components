@@ -3,7 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import type { SwitchProps } from '../Switch';
-import { cssColor, cssFont, SYSTEM_FONT, usePrimaryColor } from './shared';
+import { cssColor, cssFont, usePrimaryColor, useWebFont } from './shared';
 
 // Safari 17.4+ draws `<input type="checkbox" switch>` as a native switch;
 // other browsers ignore the attribute and draw a checkbox. React passes an
@@ -18,6 +18,7 @@ const SWITCH_ATTRIBUTE = { switch: '' } as object;
  */
 export function Switch(props: SwitchProps): React.ReactElement {
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const {
     value = false,
     onValueChange,
@@ -78,7 +79,7 @@ export function Switch(props: SwitchProps): React.ReactElement {
           gap: 16,
           minHeight: 48,
           color: 'CanvasText',
-          fontFamily: SYSTEM_FONT,
+          fontFamily: font,
           fontSize: 16,
           opacity: disabled ? 0.38 : 1,
           cursor: disabled ? 'default' : 'pointer',

@@ -8,8 +8,8 @@ import {
   cssColor,
   cssFont,
   usePrimaryColor,
+  useWebFont,
   webIcon,
-  SYSTEM_FONT,
 } from './shared';
 
 /**
@@ -40,6 +40,7 @@ export function SegmentedControl(
   } = props;
 
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const selectedBackground =
     cssColor(selectedSegmentColor) ?? ios?.selectedSegmentTintColor ?? 'Canvas';
   const activeColor = cssColor(activeTintColor) ?? 'CanvasText';
@@ -90,7 +91,7 @@ export function SegmentedControl(
               padding: '0 12px',
               border: 'none',
               borderRadius: 7,
-              fontFamily: SYSTEM_FONT,
+              fontFamily: font,
               fontSize: 13,
               fontWeight: isSelected ? 600 : 400,
               color: foreground,

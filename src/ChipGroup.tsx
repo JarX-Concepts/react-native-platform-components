@@ -10,6 +10,7 @@ import NativeChipGroup, {
 } from './ChipGroupNativeComponent';
 import { resolveIcon, type PlatformIcon } from './icons';
 import type { Haptics } from './haptics';
+import { normalizeLabelStyle, type LabelStyle } from './labelStyle';
 
 /**
  * Selection behavior of the group.
@@ -100,6 +101,11 @@ export interface ChipGroupProps extends ViewProps {
   disabled?: boolean;
 
   /**
+   * Label font of every chip. See `ChipProps.labelStyle`.
+   */
+  labelStyle?: LabelStyle;
+
+  /**
    * Haptic played when a chip or a close icon is pressed. Default: none,
    * like the native chips. See {@link Haptics}.
    */
@@ -159,6 +165,7 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
     wrap,
     spacing,
     disabled,
+    labelStyle,
     haptics,
     maxFontSizeMultiplier,
     chipMinHeight,
@@ -187,6 +194,11 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
       ...resolveIcon(chip.icon),
     }));
   }, [chips, hasClose, testID]);
+
+  const nativeLabelStyle = useMemo(
+    () => normalizeLabelStyle(labelStyle),
+    [labelStyle]
+  );
 
   const nativeSelectedValues = useMemo((): string[] => {
     if (selectionMode === 'none' || !selectedValues) return [];
@@ -236,6 +248,7 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
       wrap={wrap === false ? 'false' : 'true'}
       spacing={spacing ?? -1}
       interactivity={disabled ? 'disabled' : 'enabled'}
+      labelStyle={nativeLabelStyle}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       chipMinHeight={chipMinHeight ?? -1}
       chipPaddingHorizontal={chipPaddingHorizontal ?? -1}

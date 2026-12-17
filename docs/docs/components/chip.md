@@ -62,24 +62,25 @@ const [timeFrame, setTimeFrame] = useState(['month']);
 
 ### ChipGroup props
 
-| Prop                    | Type                                                                                           | Description                                                                                                                              |
-| ----------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `chips`                 | `ChipGroupItem[]`                                                                              | Chips to display. See [ChipGroupItem](#chipgroupitem)                                                                                    |
-| `variant`               | `'assist' \| 'filter' \| 'input' \| 'suggestion'`                                              | Material 3 chip type of every chip. See [Variants](#variants). Default: `'filter'` when selecting, `'assist'` otherwise                  |
-| `selection`             | `'none' \| 'single' \| 'multiple'`                                                             | Selection behavior. See [Selection](#selection). Default: `'none'`                                                                       |
-| `selectedValues`        | `string[]`                                                                                     | Values of the selected chips (controlled). Only the first is used with `single`                                                          |
-| `selectionRequired`     | `boolean`                                                                                      | Whether one chip must stay selected. Default: `true` for `single`, `false` for `multiple` (as in [ButtonGroup](/components/buttongroup)) |
-| `wrap`                  | `boolean`                                                                                      | `true`: chips wrap onto more rows. `false`: one row that scrolls horizontally. See [Wrap or scroll](#wrap-or-scroll). Default: `true`    |
-| `spacing`               | `number`                                                                                       | Gap between chips in points, across and between rows. Default: the platform's (8). See [Spacing](#spacing)                               |
-| `disabled`              | `boolean`                                                                                      | Disables every chip                                                                                                                      |
-| `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when a chip or a close icon is pressed. See [Haptics](/guides/haptics). Default: none                                      |
-| `maxFontSizeMultiplier` | `number`                                                                                       | Largest scale the labels may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap             |
-| `chipMinHeight`         | `number`                                                                                       | Smallest height of every chip in points (dp). Default: the platform's (30 on iOS, 32dp on Android). See [Sizing](#sizing)                |
-| `chipPaddingHorizontal` | `number`                                                                                       | Space in points (dp) between each chip's edges and its content. Default: the platform's. See [Sizing](#sizing)                           |
-| `onPress`               | `(value: string, index: number) => void`                                                       | Called when a chip is pressed, in every selection mode                                                                                   |
-| `onSelectionChange`     | `(values: string[]) => void`                                                                   | Called when the selection changes, with the selected values in chip order                                                                |
-| `onClose`               | `(value: string, index: number) => void`                                                       | Called when a chip's close icon is pressed. Gives every chip a close icon unless the chip sets `closeIcon: false`                        |
-| `testID`                | `string`                                                                                       | Test identifier of the group, and the prefix of the chips' default test IDs                                                              |
+| Prop                    | Type                                                                                           | Description                                                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `chips`                 | `ChipGroupItem[]`                                                                              | Chips to display. See [ChipGroupItem](#chipgroupitem)                                                                                            |
+| `variant`               | `'assist' \| 'filter' \| 'input' \| 'suggestion'`                                              | Material 3 chip type of every chip. See [Variants](#variants). Default: `'filter'` when selecting, `'assist'` otherwise                          |
+| `selection`             | `'none' \| 'single' \| 'multiple'`                                                             | Selection behavior. See [Selection](#selection). Default: `'none'`                                                                               |
+| `selectedValues`        | `string[]`                                                                                     | Values of the selected chips (controlled). Only the first is used with `single`                                                                  |
+| `selectionRequired`     | `boolean`                                                                                      | Whether one chip must stay selected. Default: `true` for `single`, `false` for `multiple` (as in [ButtonGroup](/components/buttongroup))         |
+| `wrap`                  | `boolean`                                                                                      | `true`: chips wrap onto more rows. `false`: one row that scrolls horizontally. See [Wrap or scroll](#wrap-or-scroll). Default: `true`            |
+| `spacing`               | `number`                                                                                       | Gap between chips in points, across and between rows. Default: the platform's (8). See [Spacing](#spacing)                                       |
+| `disabled`              | `boolean`                                                                                      | Disables every chip                                                                                                                              |
+| `labelStyle`            | `LabelStyle`                                                                                   | Every chip's label font (`fontFamily`, `fontSize`, `fontWeight`, `fontStyle`), as on [Button](/components/button). See [Label font](#label-font) |
+| `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when a chip or a close icon is pressed. See [Haptics](/guides/haptics). Default: none                                              |
+| `maxFontSizeMultiplier` | `number`                                                                                       | Largest scale the labels may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap                     |
+| `chipMinHeight`         | `number`                                                                                       | Smallest height of every chip in points (dp). Default: the platform's (30 on iOS, 32dp on Android). See [Sizing](#sizing)                        |
+| `chipPaddingHorizontal` | `number`                                                                                       | Space in points (dp) between each chip's edges and its content. Default: the platform's. See [Sizing](#sizing)                                   |
+| `onPress`               | `(value: string, index: number) => void`                                                       | Called when a chip is pressed, in every selection mode                                                                                           |
+| `onSelectionChange`     | `(values: string[]) => void`                                                                   | Called when the selection changes, with the selected values in chip order                                                                        |
+| `onClose`               | `(value: string, index: number) => void`                                                       | Called when a chip's close icon is pressed. Gives every chip a close icon unless the chip sets `closeIcon: false`                                |
+| `testID`                | `string`                                                                                       | Test identifier of the group, and the prefix of the chips' default test IDs                                                                      |
 
 ### ChipGroupItem
 
@@ -97,24 +98,25 @@ const [timeFrame, setTimeFrame] = useState(['month']);
 
 ### Chip props
 
-| Prop                      | Type                                                                                           | Description                                                                                                             |
-| ------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `label`                   | `string`                                                                                       | Chip text (required)                                                                                                    |
-| `icon`                    | `PlatformIcon`                                                                                 | Leading icon. See [Button icons](/components/button#icons)                                                              |
-| `variant`                 | `'assist' \| 'filter' \| 'input' \| 'suggestion'`                                              | Material 3 chip type. See [Variants](#variants). Default: `'filter'` when `selected` is set, `'assist'` otherwise       |
-| `selected`                | `boolean`                                                                                      | Makes the chip selectable, with this as its controlled state. See [Selection](#selection)                               |
-| `onPress`                 | `() => void`                                                                                   | Called when the chip is pressed                                                                                         |
-| `closeIcon`               | `boolean`                                                                                      | Shows the close icon. Default: `true` when `onClose` is set                                                             |
-| `onClose`                 | `() => void`                                                                                   | Called when the close icon is pressed                                                                                   |
-| `closeAccessibilityLabel` | `string`                                                                                       | Screen-reader label of the close icon. Default: "Remove {label}" (Material's localized string on Android)               |
-| `disabled`                | `boolean`                                                                                      | Disables the chip and its close icon                                                                                    |
-| `haptics`                 | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the chip or its close icon is pressed. See [Haptics](/guides/haptics). Default: none                 |
-| `maxFontSizeMultiplier`   | `number`                                                                                       | Largest scale the label may reach with the system text size, as on `Text`. Unset or `0`: no cap                         |
-| `minHeight`               | `number`                                                                                       | Smallest height of the chip in points (dp). Default: the platform's (30 on iOS, 32dp on Android). See [Sizing](#sizing) |
-| `paddingHorizontal`       | `number`                                                                                       | Space in points (dp) between the chip's edges and its content. Default: the platform's. See [Sizing](#sizing)           |
-| `accessibilityLabel`      | `string`                                                                                       | Screen-reader label. Defaults to `label`                                                                                |
-| `testID`                  | `string`                                                                                       | Test identifier of the chip                                                                                             |
-| `closeTestID`             | `string`                                                                                       | Test identifier of the close icon. Default: `` `${testID}-close` ``. See [Testing](#testing)                            |
+| Prop                      | Type                                                                                           | Description                                                                                                                               |
+| ------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`                   | `string`                                                                                       | Chip text (required)                                                                                                                      |
+| `icon`                    | `PlatformIcon`                                                                                 | Leading icon. See [Button icons](/components/button#icons)                                                                                |
+| `variant`                 | `'assist' \| 'filter' \| 'input' \| 'suggestion'`                                              | Material 3 chip type. See [Variants](#variants). Default: `'filter'` when `selected` is set, `'assist'` otherwise                         |
+| `selected`                | `boolean`                                                                                      | Makes the chip selectable, with this as its controlled state. See [Selection](#selection)                                                 |
+| `onPress`                 | `() => void`                                                                                   | Called when the chip is pressed                                                                                                           |
+| `closeIcon`               | `boolean`                                                                                      | Shows the close icon. Default: `true` when `onClose` is set                                                                               |
+| `onClose`                 | `() => void`                                                                                   | Called when the close icon is pressed                                                                                                     |
+| `closeAccessibilityLabel` | `string`                                                                                       | Screen-reader label of the close icon. Default: "Remove {label}" (Material's localized string on Android)                                 |
+| `disabled`                | `boolean`                                                                                      | Disables the chip and its close icon                                                                                                      |
+| `labelStyle`              | `LabelStyle`                                                                                   | The label's font (`fontFamily`, `fontSize`, `fontWeight`, `fontStyle`), as on [Button](/components/button). See [Label font](#label-font) |
+| `haptics`                 | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the chip or its close icon is pressed. See [Haptics](/guides/haptics). Default: none                                   |
+| `maxFontSizeMultiplier`   | `number`                                                                                       | Largest scale the label may reach with the system text size, as on `Text`. Unset or `0`: no cap                                           |
+| `minHeight`               | `number`                                                                                       | Smallest height of the chip in points (dp). Default: the platform's (30 on iOS, 32dp on Android). See [Sizing](#sizing)                   |
+| `paddingHorizontal`       | `number`                                                                                       | Space in points (dp) between the chip's edges and its content. Default: the platform's. See [Sizing](#sizing)                             |
+| `accessibilityLabel`      | `string`                                                                                       | Screen-reader label. Defaults to `label`                                                                                                  |
+| `testID`                  | `string`                                                                                       | Test identifier of the chip                                                                                                               |
+| `closeTestID`             | `string`                                                                                       | Test identifier of the close icon. Default: `` `${testID}-close` ``. See [Testing](#testing)                                              |
 
 ### Variants
 
@@ -204,6 +206,26 @@ A chip keeps its label to one line. On iOS a label longer than the chip's larges
   chipPaddingHorizontal={20}
 />
 ```
+
+### Label font
+
+`labelStyle` sets the label's font, as on [Button](/components/button#styling) and [Checkbox](/components/checkbox#label-font); on `ChipGroup` it applies to every chip. Use it to draw the chips in the app's own font. Each field falls back to the chip's own: the subheadline style at medium weight (15pt) on iOS, the Material 3 chip's label style (14sp, medium) on Android.
+
+```tsx
+<ChipGroup
+  chips={FILTERS}
+  selection="multiple"
+  selectedValues={filters}
+  onSelectionChange={setFilters}
+  labelStyle={{ fontFamily: 'Georgia' }}
+/>
+```
+
+- A `fontFamily` without a `fontWeight` takes the family's regular face; the medium weight belongs to the system font. Set `fontWeight` for another face.
+- The font scales with Dynamic Type and the font scale from the size you give (on iOS along the subheadline style's curve, like the default chip label), capped by `maxFontSizeMultiplier`. The chip grows to fit the label, and stays at least its `minHeight`.
+- Only the label changes: the icon and the close icon keep their size (on iOS they follow the label's size, as they do with the default font).
+- **Android**: the size goes through `Chip.setTextSize` and the family, weight and style onto the chip's typeface, which the chip measures its label with.
+- **Web**: the font goes on the label's `<span>` inside the chip's `<button>`, and the pill grows past its 32px height for a larger font. Without a `fontFamily` the label uses the system stack, or the provider's [`webFontFamily`](/guides/web#fonts).
 
 ### Close icon
 

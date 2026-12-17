@@ -4,7 +4,7 @@
 // through react-native-web: `style` and the rest of the view props go on a
 // `View`, and the browser's own controls (`<button>`, `<input>`, `<select>`,
 // `<dialog>`) are rendered inside it.
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { ColorValue, ImageSourcePropType } from 'react-native';
 
 import type { PlatformIcon, PlatformIconSource } from '../icons';
@@ -104,6 +104,33 @@ export function cssFontFamily(family: string | undefined): string {
     stack.push('sans-serif');
   }
   return stack.join(',');
+}
+
+/**
+ * The `webFontFamily` of the nearest `PlatformComponentsProvider`, as given
+ * (a nested provider without one passes its parent's on).
+ */
+export const WebFontFamilyContext = createContext<string | undefined>(
+  undefined
+);
+
+/**
+ * The font of the DOM text the components draw: the provider's
+ * `webFontFamily` as CSS (see {@link cssFontFamily}), else
+ * {@link SYSTEM_FONT}. A `labelStyle.fontFamily` still goes on top of it.
+ */
+export function useWebFont(): string {
+  return cssFontFamily(useContext(WebFontFamilyContext));
+}
+
+/**
+ * The provider's `webFontFamily` as CSS, or `undefined` without one: the
+ * font of the React Native `Text` the components render, which otherwise
+ * keeps React Native Web's own font (its `System` stack).
+ */
+export function useWebFontOverride(): string | undefined {
+  const family = useContext(WebFontFamilyContext);
+  return family ? cssFontFamily(family) : undefined;
 }
 
 /** A label font as CSS: only the fields that are set. */
@@ -241,15 +268,23 @@ export const BUTTON_SIZES: Record<
   xlarge: { height: 136, padding: 64, fontSize: 32 },
 };
 
-/** Base style of a `<button>` rendered by these components. */
-export const BUTTON_BASE: CSSStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 8,
-  boxSizing: 'border-box',
-  fontFamily: SYSTEM_FONT,
-  fontWeight: 500,
-  cursor: 'pointer',
-  whiteSpace: 'nowrap',
-};
+/** Gap between a button's icon and its label. */
+export const BUTTON_GAP = 8;
+
+/**
+ * Base style of a `<button>` rendered by these components, in `fontFamily`
+ * (the components pass {@link useWebFont}'s).
+ */
+export function buttonBase(fontFamily: string): CSSStyle {
+  return {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: BUTTON_GAP,
+    boxSizing: 'border-box',
+    fontFamily,
+    fontWeight: 500,
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+  };
+}

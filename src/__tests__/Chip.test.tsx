@@ -50,6 +50,7 @@ describe('Chip', () => {
     expect(props.closeTestID).toBe('');
     expect(props.closeAccessibilityLabel).toBe('');
     expect(props.interactivity).toBe('enabled');
+    expect(props.labelStyle).toBeUndefined();
     expect(props.maxFontSizeMultiplier).toBe(0);
     expect(props.chipMinHeight).toBe(-1);
     expect(props.chipPaddingHorizontal).toBe(-1);
@@ -147,6 +148,35 @@ describe('Chip', () => {
     expect(props.chipPaddingHorizontal).toBe(16);
     act(() => tree.unmount());
   });
+
+  it('maps labelStyle with platform-default sentinels', () => {
+    const tree = render(<Chip label="Share" labelStyle={{ fontSize: 13 }} />);
+    expect(lastProps(NativeChip).labelStyle).toEqual({
+      fontFamily: '',
+      fontSize: 13,
+      fontWeight: '',
+      fontStyle: '',
+    });
+    act(() =>
+      tree.update(
+        <Chip
+          label="Share"
+          labelStyle={{
+            fontFamily: 'Georgia',
+            fontWeight: 700,
+            fontStyle: 'italic',
+          }}
+        />
+      )
+    );
+    expect(lastProps(NativeChip).labelStyle).toEqual({
+      fontFamily: 'Georgia',
+      fontSize: 0,
+      fontWeight: '700',
+      fontStyle: 'italic',
+    });
+    act(() => tree.unmount());
+  });
 });
 
 const CHIPS = [
@@ -202,6 +232,7 @@ describe('ChipGroup', () => {
     expect(props.wrap).toBe('true');
     expect(props.spacing).toBe(-1);
     expect(props.interactivity).toBe('enabled');
+    expect(props.labelStyle).toBeUndefined();
     expect(props.maxFontSizeMultiplier).toBe(0);
     expect(props.chipMinHeight).toBe(-1);
     expect(props.chipPaddingHorizontal).toBe(-1);
@@ -209,6 +240,19 @@ describe('ChipGroup', () => {
     expect(props.onChipPress).toBeUndefined();
     expect(props.onChipClose).toBeUndefined();
     expect(props.onGroupSelectionChange).toBeUndefined();
+    act(() => tree.unmount());
+  });
+
+  it('applies labelStyle to every chip', () => {
+    const tree = render(
+      <ChipGroup chips={CHIPS} labelStyle={{ fontFamily: 'Georgia' }} />
+    );
+    expect(lastProps(NativeChipGroup).labelStyle).toEqual({
+      fontFamily: 'Georgia',
+      fontSize: 0,
+      fontWeight: '',
+      fontStyle: '',
+    });
     act(() => tree.unmount());
   });
 

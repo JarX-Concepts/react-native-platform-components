@@ -15,7 +15,12 @@ import type {
 } from '../TextField';
 import { resolveSubmitBehavior } from '../submitBehavior';
 import { Icon } from './Icon';
-import { cssFontFamily, SYSTEM_FONT, usePrimaryColor } from './shared';
+import {
+  cssFontFamily,
+  usePrimaryColor,
+  useWebFont,
+  useWebFontOverride,
+} from './shared';
 
 const ERROR_COLOR = '#B3261E';
 const MUTED_COLOR = 'rgba(128, 128, 128, 1)';
@@ -96,6 +101,11 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
     } = props;
 
     const primary = usePrimaryColor();
+    const font = useWebFont();
+    // The React Native Text around the input: the provider's family, else
+    // React Native Web's own font as before
+    const textFont = useWebFontOverride();
+    const textFontStyle = textFont ? { fontFamily: textFont } : null;
     const inputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
     const eventCount = useRef(0);
     const [uncontrolledText, setUncontrolledText] = useState(
@@ -167,7 +177,12 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
     return (
       <View {...viewProps} style={[{ gap: 4 }, style]}>
         {label ? (
-          <Text style={{ fontSize: 13, color: accent ?? MUTED_COLOR }}>
+          <Text
+            style={[
+              { fontSize: 13, color: accent ?? MUTED_COLOR },
+              textFontStyle,
+            ]}
+          >
             {label}
           </Text>
         ) : null}
@@ -197,7 +212,11 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
           >
             <Icon icon={leadingIcon} color={MUTED_COLOR} />
           </View>
-          {prefix ? <Text style={{ color: MUTED_COLOR }}>{prefix}</Text> : null}
+          {prefix ? (
+            <Text style={[{ color: MUTED_COLOR }, textFontStyle]}>
+              {prefix}
+            </Text>
+          ) : null}
           <TextInput
             ref={inputRef}
             testID={testID}
@@ -270,13 +289,19 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
               textAlign,
               color: textColor,
               fontSize: textStyle?.fontSize ?? 16,
-              fontFamily: cssFontFamily(textStyle?.fontFamily),
+              fontFamily: textStyle?.fontFamily
+                ? cssFontFamily(textStyle.fontFamily)
+                : font,
               fontWeight: textStyle?.fontWeight,
               fontStyle: textStyle?.fontStyle,
               outlineWidth: 0,
             }}
           />
-          {suffix ? <Text style={{ color: MUTED_COLOR }}>{suffix}</Text> : null}
+          {suffix ? (
+            <Text style={[{ color: MUTED_COLOR }, textFontStyle]}>
+              {suffix}
+            </Text>
+          ) : null}
           {showClear ? (
             <FieldButton label="Clear text" onPress={() => changeText('')}>
               ✕
@@ -315,18 +340,23 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Text
               testID={supportingTextTestID}
-              style={{
-                flex: 1,
-                fontSize: 12,
-                // A reserved line keeps one line's height while it's empty
-                minHeight: 15,
-                color: errorText ? errorTint : MUTED_COLOR,
-              }}
+              style={[
+                {
+                  flex: 1,
+                  fontSize: 12,
+                  // A reserved line keeps one line's height while it's empty
+                  minHeight: 15,
+                  color: errorText ? errorTint : MUTED_COLOR,
+                },
+                textFontStyle,
+              ]}
             >
               {bottomText ?? ''}
             </Text>
             {counter ? (
-              <Text style={{ fontSize: 12, color: MUTED_COLOR }}>
+              <Text
+                style={[{ fontSize: 12, color: MUTED_COLOR }, textFontStyle]}
+              >
                 {counter}
               </Text>
             ) : null}
@@ -346,6 +376,7 @@ function FieldButton({
   onPress: () => void;
   children: React.ReactNode;
 }): React.ReactElement {
+  const font = useWebFont();
   return (
     <button
       type="button"
@@ -358,7 +389,7 @@ function FieldButton({
         padding: '4px 6px',
         border: 'none',
         borderRadius: 4,
-        fontFamily: SYSTEM_FONT,
+        fontFamily: font,
         fontSize: 13,
         color: MUTED_COLOR,
         backgroundColor: 'transparent',

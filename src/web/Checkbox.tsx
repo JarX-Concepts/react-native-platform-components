@@ -9,8 +9,8 @@ import { RadioButtonGroupContext } from '../radioButtonGroupContext';
 import {
   cssColor,
   cssFont,
-  SYSTEM_FONT,
   usePrimaryColor,
+  useWebFont,
   type CSSStyle,
 } from './shared';
 
@@ -21,17 +21,19 @@ const MUTED_COLOR = 'color-mix(in srgb, CanvasText 64%, transparent)';
 /** The part of the DOM input this adapter sets (the library has no DOM lib types). */
 type CheckboxElement = { indeterminate: boolean };
 
-const ROW: CSSStyle = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: 12,
-  padding: '8px 0',
-  fontFamily: SYSTEM_FONT,
-  fontSize: 16,
-  // 24px at the default size; a labelStyle fontSize keeps the proportion
-  lineHeight: 1.5,
-  color: 'CanvasText',
-};
+function rowStyle(fontFamily: string): CSSStyle {
+  return {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: 12,
+    padding: '8px 0',
+    fontFamily,
+    fontSize: 16,
+    // 24px at the default size; a labelStyle fontSize keeps the proportion
+    lineHeight: 1.5,
+    color: 'CanvasText',
+  };
+}
 
 const INPUT: CSSStyle = {
   width: 18,
@@ -40,9 +42,9 @@ const INPUT: CSSStyle = {
   flexShrink: 0,
 };
 
-function errorStyle(): CSSStyle {
+function errorStyle(fontFamily: string): CSSStyle {
   return {
-    fontFamily: SYSTEM_FONT,
+    fontFamily,
     fontSize: 12,
     lineHeight: '16px',
     color: ERROR_COLOR,
@@ -58,6 +60,7 @@ function errorStyle(): CSSStyle {
  */
 export function Checkbox(props: CheckboxProps): React.ReactElement {
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const {
     checked,
     onCheckedChange,
@@ -89,7 +92,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
     <View {...viewProps}>
       <label
         style={{
-          ...ROW,
+          ...rowStyle(font),
           cursor: disabled ? 'default' : 'pointer',
           opacity: disabled ? 0.38 : 1,
         }}
@@ -122,7 +125,10 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
         <span>
           <span style={cssFont(labelStyle)}>{label}</span>
           {errorText ? (
-            <span id={errorId} style={{ ...errorStyle(), display: 'block' }}>
+            <span
+              id={errorId}
+              style={{ ...errorStyle(font), display: 'block' }}
+            >
               {errorText}
             </span>
           ) : null}
@@ -140,6 +146,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
  */
 export function RadioGroup(props: RadioGroupProps): React.ReactElement {
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const {
     options,
     value,
@@ -174,7 +181,7 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
             <label
               key={option.value}
               style={{
-                ...ROW,
+                ...rowStyle(font),
                 cursor: optionDisabled ? 'default' : 'pointer',
                 opacity: optionDisabled ? 0.38 : 1,
               }}
@@ -219,7 +226,7 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
           );
         })}
       </div>
-      <div id={errorId} aria-live="polite" style={errorStyle()}>
+      <div id={errorId} aria-live="polite" style={errorStyle(font)}>
         {errorText ?? ''}
       </div>
     </View>
@@ -235,6 +242,7 @@ export function RadioGroup(props: RadioGroupProps): React.ReactElement {
  */
 export function RadioButton(props: RadioButtonProps): React.ReactElement {
   const primary = usePrimaryColor();
+  const font = useWebFont();
   const group = useContext(RadioButtonGroupContext);
   const {
     selected,
@@ -260,7 +268,7 @@ export function RadioButton(props: RadioButtonProps): React.ReactElement {
     <View {...viewProps}>
       <label
         style={{
-          ...ROW,
+          ...rowStyle(font),
           flexDirection: trailing ? 'row-reverse' : 'row',
           justifyContent: trailing ? 'space-between' : undefined,
           cursor: disabled ? 'default' : 'pointer',

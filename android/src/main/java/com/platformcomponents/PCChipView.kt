@@ -45,6 +45,7 @@ class PCChipView(context: Context) :
   var chipTestID: String = ""
   var maxFontSizeMultiplier: Float = 0f // < 1 = no cap
   var sizing = PCChipSupport.Sizing()
+  var labelStyle: PCLabelStyle = PCLabelStyle()
 
   /** The `haptics` prop: the manager plays it on a press or a close. */
   var haptics: String = ""
@@ -162,6 +163,12 @@ class PCChipView(context: Context) :
     needsRebuild = true
   }
 
+  fun applyLabelStyle(value: PCLabelStyle) {
+    if (labelStyle == value) return
+    labelStyle = value
+    needsRebuild = true
+  }
+
   fun applyMinHeight(value: Float) {
     if (sizing.minHeight == value) return
     sizing = sizing.copy(minHeight = value)
@@ -216,7 +223,7 @@ class PCChipView(context: Context) :
       closeAccessibilityLabel = closeAccessibilityLabel
     )
     val c = PCChipSupport.createChip(
-      base, variant, item, selectable, enabled, maxFontSizeMultiplier, sizing,
+      base, variant, item, selectable, enabled, maxFontSizeMultiplier, sizing, labelStyle,
       { generation == rebuildGeneration }
     ) { requestLayout() }
     c.isChecked = selectable && controlledSelected

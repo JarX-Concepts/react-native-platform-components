@@ -63,5 +63,18 @@ export type WebComponents = {
 export interface PlatformComponentsProviderProps {
   /** Web overrides for this subtree; ignored on iOS and Android. */
   web?: Partial<WebComponents>;
+  /**
+   * Font family of the text the built-in web components draw, in their own
+   * DOM elements (labels, buttons, inputs, menus, dialogs) and in React
+   * Native `Text` (FormSection's header and footer, GlassDisclosure's title
+   * and subtitle, TextField's label and supporting text), such as the app's
+   * web font: `'Segoe UI'`, or a list like `'Inter, Arial'`. Default:
+   * React Native Web's system font stack. A name with spaces is quoted and
+   * `sans-serif` is added after a list without a generic family. A
+   * component's `labelStyle.fontFamily` (TextField: `textStyle.fontFamily`)
+   * still wins. Nested providers inherit it unless they set their own.
+   * Web only: ignored on iOS and Android.
+   */
+  webFontFamily?: string;
   children?: ReactNode;
 }

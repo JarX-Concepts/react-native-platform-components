@@ -20,6 +20,7 @@
 #import "PCChipGroupComponentDescriptors-custom.h"
 #import "PCChipGroupShadowNode-custom.h"
 #import "PCChipGroupState-custom.h"
+#import "PCLabelStyleFont.h"
 
 using namespace facebook::react;
 
@@ -192,6 +193,12 @@ static inline NSArray<NSString *> *NSArrayFromStd(const std::vector<std::string>
 
   if (!prevProps || newProps.interactivity != prevProps->interactivity) {
     _view.interactivity = NSStringFromStd(newProps.interactivity, @"enabled");
+  }
+
+  // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}
+  if (!prevProps ||
+      !platformcomponents::PCLabelStyleEqual(newProps.labelStyle, prevProps->labelStyle)) {
+    _view.labelFont = platformcomponents::PCChipLabelFont(newProps.labelStyle);
   }
 
   if (!prevProps || newProps.maxFontSizeMultiplier != prevProps->maxFontSizeMultiplier) {
