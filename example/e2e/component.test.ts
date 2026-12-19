@@ -3776,6 +3776,47 @@ describe('Platform Components Example', () => {
     await expectPillBetweenButtons();
   });
 
+  // #235: the account title's disclosure indicator (pillIndicator) is on the
+  // closed pill, after the title and centered on it, and is gone while the
+  // panel is open
+  it('should test Glass Disclosure pill indicator', async () => {
+    await selectDemo('Glass Disclosure');
+    const indicator = element(by.id('disclosure-indicator'));
+    const panelRow = element(by.id('disclosure-row-members'));
+    const expectIndicatorOnPill = async () => {
+      await waitFor(indicator).toExist().withTimeout(5000);
+      const pill = await frameOf(by.id('disclosure-pill'));
+      const frame = await frameOf(by.id('disclosure-indicator'));
+      const middle = (f: typeof frame) => f.y + f.height / 2;
+      if (
+        frame.width <= 0 ||
+        frame.x < pill.x + pill.width / 2 ||
+        frame.x + frame.width > pill.x + pill.width ||
+        Math.abs(middle(frame) - middle(pill)) > pill.height * 0.1
+      ) {
+        throw new Error(
+          `The indicator ${JSON.stringify(frame)} isn't at the end of the ` +
+            `pill ${JSON.stringify(pill)}, centered on its title`
+        );
+      }
+    };
+
+    // The channel card has none
+    await expect(indicator).not.toExist();
+    await scrollToId('disclosure-account-switch');
+    await element(by.id('disclosure-account-switch')).tap();
+    await scrollToId('disclosure-header-channels', 'up');
+    await pause(800);
+    await expectIndicatorOnPill();
+
+    await element(by.id('disclosure-pill')).tap();
+    await waitFor(panelRow).toBeVisible().withTimeout(5000);
+    await expect(indicator).not.toExist();
+    await element(by.id('disclosure-close')).tap();
+    await expectText('disclosure-last-event', 'Collapsed');
+    await expectIndicatorOnPill();
+  });
+
   // #212: in a navigation-bar slot the pill's title stays on one line
   // (pillNumberOfLines={1}). At AX5 on iOS and font scale 2.0 on Android,
   // capped at 1.5x, the pill is no taller than at the default size and stays
@@ -3801,11 +3842,21 @@ describe('Platform Components Example', () => {
       await toggle('disclosure-one-line-switch');
       await expectLabel('disclosure-pill', title);
     };
-    // The pill's frame, and whether it ends above the first message
+    // The pill's frame, whether it ends above the first message, and its
+    // indicator (#235), which the truncating title leaves inside the pill
     const measure = async () => {
       const pill = await frameOf(by.id('disclosure-pill'));
       const message = await frameOf(by.id('disclosure-first-message'));
-      return { pill, clear: pill.y + pill.height <= message.y };
+      const indicator = await frameOf(by.id('disclosure-indicator'));
+      if (
+        indicator.x < pill.x ||
+        indicator.x + indicator.width > pill.x + pill.width
+      ) {
+        throw new Error(
+          `The indicator ${JSON.stringify(indicator)} is outside the pill ${JSON.stringify(pill)}`
+        );
+      }
+      return { pill, indicator, clear: pill.y + pill.height <= message.y };
     };
     const textSize = (large: boolean) =>
       isAndroid()
@@ -3840,6 +3891,16 @@ describe('Platform Components Example', () => {
         );
       }
       await expectLabel('disclosure-pill', title);
+      // The indicator grows with the title, up to its 1.5x cap
+      if (
+        large.indicator.height <= normal.indicator.height ||
+        large.indicator.height > normal.indicator.height * 1.6
+      ) {
+        throw new Error(
+          `The indicator is ${large.indicator.height} tall at the largest text size ` +
+            `(${normal.indicator.height} at the default size): expected 1.5x`
+        );
+      }
 
       // Two lines, the default: taller, over the first message
       await toggle('disclosure-one-line-switch');

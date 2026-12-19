@@ -163,6 +163,34 @@ function DisabledOptionsCase() {
   );
 }
 
+// The Material exposed dropdown: its list is a modal popup (#233), which
+// Espresso, and so Detox, can search and tap like the Spinner's
+function MaterialDropdownCase() {
+  const [selected, setSelected] = useState('first');
+  const [reported, setReported] = useState('none');
+  const [calls, setCalls] = useState(0);
+  return (
+    <Section title="Material dropdown">
+      <View style={styles.content}>
+        <SelectionMenu
+          testID="regression-m3-menu"
+          options={OPTIONS}
+          selected={selected}
+          presentation="embedded"
+          android={{ material: 'm3' }}
+          onSelect={(data, _label, index) => {
+            setSelected(data);
+            setReported(`${data}:${index}`);
+            setCalls((count) => count + 1);
+          }}
+        />
+        <Status id="regression-m3-request">{reported}</Status>
+        <Status id="regression-m3-calls">{String(calls)}</Status>
+      </View>
+    </Section>
+  );
+}
+
 function ImageRequestCase() {
   const [account, setAccount] = useState('first');
   const [generation, setGeneration] = useState(0);
@@ -616,7 +644,12 @@ export function NativeRegressionDemo() {
       {activeCase === 'selection' && <ControlledSelectionCases />}
       {activeCase === 'date' && <DateLifecycleCase />}
       {activeCase === 'text' && <TextLifecycleCase />}
-      {activeCase === 'options' && <DisabledOptionsCase />}
+      {activeCase === 'options' && (
+        <>
+          <DisabledOptionsCase />
+          <MaterialDropdownCase />
+        </>
+      )}
       {activeCase === 'images' && <ImageCases />}
       {activeCase === 'disabled' && <DisabledStatesCase />}
       {activeCase === 'ids' && <TestIDsCase />}

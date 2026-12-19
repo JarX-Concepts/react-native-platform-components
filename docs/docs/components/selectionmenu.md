@@ -285,6 +285,21 @@ await waitFor(element(by.id('state-menu')))
 | Android `m3` exposed dropdown | The dropdown's text field (an `EditText`)      | With `accessibilityLabel`, that label (its content description) and the selected option as its state description. Without one, TalkBack reads the text with the placeholder (Material's floating label), and Detox's `toHaveLabel` finds no label: check the value with `toHaveText` |
 | Android `system` Spinner      | The `Spinner`                                  | The shown option or placeholder; with `accessibilityLabel`, that label and the shown option as its state description                                                                                                                                                                 |
 
+On Android, the open list of the `system` Spinner and of the `m3` dropdown is a `DropDownListView` in a modal popup, a window with focus, which Espresso (and so Detox) searches. Scope the option to it, so the field's own text doesn't match too:
+
+```ts
+// Detox, Android
+await element(by.id('state-menu')).tap();
+await element(
+  by.text('Arizona').withAncestor(by.type('android.widget.DropDownListView'))
+).tap();
+await waitFor(element(by.id('state-menu')))
+  .toHaveText('Arizona') // the m3 field; toHaveLabel for the Spinner
+  .withTimeout(6000);
+```
+
+With `android.searchable`, the list stays in the dropdown's own popup: the field keeps the focus and the keyboard while the user types, so the list is in a window without focus, which Espresso doesn't search. Tap an option there by its position on screen, for example from the bounds `adb shell uiautomator dump --windows` reports, or with UI Automator, Appium or Maestro, which see every window. Up to 1.16.0, the list of every `m3` dropdown was in a window without focus.
+
 The host view React Native creates carries neither the ID nor the label, so VoiceOver and TalkBack announce the field once. In modal mode the component has no field of its own: `testID` and `accessibilityLabel` stay on its invisible view, and your trigger carries its own.
 
 With a `label`, check it with `toHaveLabel` on iOS. On Android `m3` it is the floating label (the text field's hint), and on the `system` Spinner the content description. The line below the field (supporting text or error) carries `supportingTextTestID`, so `expect(element(by.id('ship-from-line'))).toHaveText('Pick a state to ship from.')` works on both platforms; in an iOS FormSection the message under the card carries it.
