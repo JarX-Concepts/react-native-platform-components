@@ -283,7 +283,8 @@
         "PCLiquidGlassContainer": "PCLiquidGlassContainer",
         "PCProgressIndicator": "PCProgressIndicator",
         "PCTextField": "PCTextField",
-        "PCFormSectionGeometry": "PCFormSectionGeometry"
+        "PCFormSectionGeometry": "PCFormSectionGeometry",
+        "PCIcon": "PCIcon"
       }
     }
   },

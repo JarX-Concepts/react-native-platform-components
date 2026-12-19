@@ -37,6 +37,7 @@ import {
   TextField,
   setNativeTheme,
   useNativeTheme,
+  type PlatformIcon,
   type TextFieldRef,
 } from '../index.web';
 import { nextSelection } from '../web/ButtonGroup';
@@ -1796,5 +1797,55 @@ describe('GlassDisclosure (web)', () => {
     act(() => tree.update(element(false)));
     expect(listeners.size).toBe(0);
     act(() => tree.unmount());
+  });
+  it("draws the pill indicator: a chevron, or the icon's web image", async () => {
+    const element = (pillIndicator: boolean | PlatformIcon) => (
+      <GlassDisclosure
+        testID="card"
+        expanded={false}
+        onExpandedChange={() => {}}
+        title="concept-plans"
+        pillIndicator={pillIndicator}
+      />
+    );
+    const indicator = (tree: ReactTestRenderer) =>
+      tree.root.findAll(
+        (node) =>
+          node.props.testID === 'card-indicator' &&
+          typeof node.type === 'string'
+      );
+
+    // The chevron: a turned square's two borders, in the title's color
+    const chevron = render(element(true));
+    await act(async () => {});
+    const [box] = indicator(chevron);
+    expect(box!.props['aria-hidden']).toBe(true);
+    const borders = box!.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        StyleSheet.flatten(node.props.style)?.borderColor === 'CanvasText'
+    );
+    expect(borders).toHaveLength(1);
+    expect(chevron.root.findAllByType(Image)).toHaveLength(0);
+    act(() => chevron.unmount());
+
+    // A web image, tinted with the title's color
+    const image = render(
+      element({
+        ios: 'chevron.down',
+        web: { type: 'image', source: { uri: 'https://example.com/c.png' } },
+      })
+    );
+    await act(async () => {});
+    expect(indicator(image)).toHaveLength(1);
+    const [icon] = image.root.findAllByType(Image);
+    expect(StyleSheet.flatten(icon!.props.style).tintColor).toBe('CanvasText');
+    act(() => image.unmount());
+
+    // Nothing to draw on the web: no indicator, and the title alone
+    const symbol = render(element('chevron.down'));
+    await act(async () => {});
+    expect(indicator(symbol)).toHaveLength(0);
+    act(() => symbol.unmount());
   });
 });
