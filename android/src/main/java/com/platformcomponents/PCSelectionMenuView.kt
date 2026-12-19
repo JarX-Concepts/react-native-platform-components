@@ -1100,8 +1100,34 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
 
   private inner class InlineAutoCompleteTextView(context: Context) :
     MaterialAutoCompleteTextView(context) {
+    /**
+     * The list of a field that isn't searchable: a modal (focusable) popup,
+     * as Material presents it under TalkBack and Switch Access. The field's
+     * own popup is a window without focus, which Espresso (and so Detox)
+     * can't search. A searchable field keeps it: it holds the focus and the
+     * keyboard for typing.
+     */
+    private var modalPopup: android.widget.ListPopupWindow? = null
+
+    /** The field's dismiss listener (Material's dropdown icon state). */
+    private var dismissListener: android.widget.AutoCompleteTextView.OnDismissListener? = null
+
+    override fun setOnDismissListener(listener: android.widget.AutoCompleteTextView.OnDismissListener?) {
+      super.setOnDismissListener(listener)
+      dismissListener = listener
+    }
+
+    override fun <T> setAdapter(adapter: T?) where T : android.widget.ListAdapter?, T : Filterable? {
+      super.setAdapter(adapter)
+      modalPopup?.setAdapter(this.adapter)
+    }
+
     override fun showDropDown() {
       if (interactivity != "enabled" || !isEnabled) return
+      if (!isSearchable) {
+        showModalDropDown()
+        return
+      }
       attachInlineDropdownOverlay()
       super.showDropDown()
       post {
@@ -1112,8 +1138,54 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     }
 
     override fun dismissDropDown() {
+      modalPopup?.takeIf { it.isShowing }?.dismiss()
       super.dismissDropDown()
       detachInlineDropdownOverlay()
+    }
+
+    override fun isPopupShowing(): Boolean = modalPopup?.isShowing == true || super.isPopupShowing()
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+      // The modal list takes the window's focus, which would dismiss it
+      if (!hasWindowFocus && modalPopup?.isShowing == true) return
+      super.onWindowFocusChanged(hasWindowFocus)
+    }
+
+    /**
+     * Shows the list as the field's own popup would: anchored and sized the
+     * same, with its style and background. Being focusable, the popup takes
+     * the touches outside it (which dismiss it) and the Back key.
+     */
+    private fun showModalDropDown() {
+      val popup = modalPopup ?: createModalPopup().also { modalPopup = it }
+      popup.anchorView = dropDownAnchor.takeIf { it != View.NO_ID }
+        ?.let { rootView.findViewById<View>(it) } ?: this
+      popup.width = dropDownWidth
+      popup.height = dropDownHeight
+      popup.setBackgroundDrawable(dropDownBackground)
+      popup.show()
+      popup.listView?.overScrollMode = View.OVER_SCROLL_ALWAYS
+    }
+
+    private fun createModalPopup(): android.widget.ListPopupWindow {
+      // The style the field's own popup reads (AutoCompleteTextView's)
+      val style = androidx.appcompat.R.attr.autoCompleteTextViewStyle
+      return android.widget.ListPopupWindow(context, null, style, 0).apply {
+        isModal = true
+        inputMethodMode = android.widget.ListPopupWindow.INPUT_METHOD_NOT_NEEDED
+        val attrs = context.obtainStyledAttributes(null, intArrayOf(android.R.attr.dropDownSelector), style, 0)
+        attrs.getDrawable(0)?.let { setListSelector(it) }
+        attrs.recycle()
+        setAdapter(this@InlineAutoCompleteTextView.adapter)
+        // As the field's own popup completes a pick
+        setOnItemClickListener { parent, view, position, id ->
+          val item = this@InlineAutoCompleteTextView.adapter?.getItem(position)
+          setText(convertSelectionToString(item), false)
+          onItemClickListener?.onItemClick(parent, view, position, id)
+          dismissDropDown()
+        }
+        setOnDismissListener { dismissListener?.onDismiss() }
+      }
     }
   }
 

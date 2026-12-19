@@ -98,6 +98,28 @@ The full title stays in the pill's accessibility label and in the panel's header
 | --- |
 | ![Four shots of a header with a menu button, the pill and a search button over a chat. On the left the pill's title "Traditional IRA (*6789)" wraps onto two lines and the pill reaches down over the first message; on the right it reads "Traditi…(*6789)" on one line, clear of the message](/img/components/glassdisclosure/one-line-ax5.webp) |
 
+#### Disclosure indicator
+
+A pill that opens a panel, such as an account switcher in a navigation title, reads as tappable with a disclosure indicator after its title. `pillIndicator` adds one to the closed pill:
+
+```tsx
+<GlassDisclosure
+  pillIndicator // the platform's own chevron
+  pillNumberOfLines={1}
+  maxFontSizeMultiplier={1.5}
+  title="Traditional IRA (*6789)"
+  ...
+/>
+```
+
+`true` draws the platform's indicator. On iOS it is the chevron UIKit draws after a navigation title menu's title (`UINavigationItem.titleMenuProvider`): `chevron.down.circle.fill`, a secondary-label chevron in a filled circle, 20 points at the default text size and 6 points after the title. Android draws Material's expand-more chevron, and web a chevron, in the title's color. Give a [`PlatformIcon`](/guides/icons) to draw your own, in the title's color: SF Symbols take the title's size and weight, and images fit the 20-point box. An icon with no source for a platform (an SF Symbol alone on Android, or no `web` image on web) draws no indicator there.
+
+The indicator scales with the title (Dynamic Type, the font scale) up to `maxFontSizeMultiplier`, and is centered on the title's lines, as UIKit centers a title menu's chevron on the title; a subtitle stays centered under both. When the title doesn't fit `pillStyle`'s width or `pillNumberOfLines`, the title truncates and the indicator stays. It shows on the closed pill only: the panel has the close button.
+
+| A one-line account title with `pillIndicator`, at the default text size (left) and the largest, capped at 1.5x (right): the title truncates, the indicator stays. iOS 26 (top) and Android (bottom) |
+| --- |
+| ![Four shots of a header with a menu button, the pill and a search button over a chat. The pill reads "Traditional I…over (*6789)" followed by a chevron at the default text size, and "Traditi…*6789)" followed by a larger chevron at the largest text size. On iOS the chevron is in a gray circle](/img/components/glassdisclosure/indicator.webp) |
+
 ### Props
 
 | Prop                      | Type                         | Description                                                                                                  |
@@ -113,11 +135,12 @@ The full title stays in the pill's accessibility label and in the panel's header
 | `pillStyle`               | `ViewStyle`                  | Style of the closed pill, such as `maxWidth` or `marginHorizontal`. See [Placement](#placement)              |
 | `pillNumberOfLines`       | `number`                     | Most lines of the closed pill's title before it truncates. Default: `2`. `1` in a navigation bar: see [One line in a navigation bar](#one-line-in-a-navigation-bar) |
 | `pillEllipsizeMode`       | `'head' \| 'middle' \| 'tail'` | Where the closed pill's title truncates. Default: `'tail'`. On web it truncates at the tail: CSS has no middle truncation |
+| `pillIndicator`           | `boolean \| PlatformIcon`    | A disclosure indicator after the closed pill's title. `true`: the platform's chevron; a `PlatformIcon`: that icon. Default: none. See [Disclosure indicator](#disclosure-indicator) |
 | `maxFontSizeMultiplier`   | `number`                     | Largest scale of the titles and subtitles at large text sizes, as on `Text`                                  |
 | `backdropColor`           | `ColorValue`                 | Color of the layer behind the panel. Default: black at 20%                                                   |
 | `closeAccessibilityLabel` | `string`                     | Screen-reader label of the close button. Default: `'Close'`                                                  |
 | `fallbackColor`           | `ColorValue`                 | Color of the pill and the panel where there is no Liquid Glass. Default: the platform's surface              |
-| `testID`                  | `string`                     | Test identifier. The parts get suffixes: `-pill`, `-panel`, `-close`, `-backdrop`                            |
+| `testID`                  | `string`                     | Test identifier. The parts get suffixes: `-pill`, `-panel`, `-close`, `-backdrop`, and `-indicator` on the closed pill |
 
 ### iOS Props (`ios`)
 
@@ -172,10 +195,13 @@ The component never closes itself: like a `Modal`, it stays open until `expanded
 ### Accessibility
 
 - The pill is a button with an expanded state (`accessibilityState.expanded`) and the full title and subtitle as its label, however the title truncates.
+- `pillIndicator` is decorative: screen readers don't announce it, and the pill's label stays the title and subtitle. That the pill opens comes from its button role and its expanded state, which is `aria-expanded="false"` on web and an expand action for TalkBack.
 - When the panel opens, screen-reader focus moves to its header; when it closes, focus goes back to the pill.
 - While the panel is open the component is modal for VoiceOver (`accessibilityViewIsModal`), so VoiceOver ignores the views beside it. On Android, TalkBack can still reach the screen behind the backdrop: hide it with `importantForAccessibility="no-hide-descendants"` while the panel is open if that matters.
 - Reduce Motion replaces the morph with a crossfade, and drops the card's scale.
 
 ### Testing
 
-The [Jest mock](/guides/testing) renders the pill as a button (`<testID>-pill`) and, while `expanded`, the panel (`<testID>-panel`) with the close button (`<testID>-close`), `headerRight` and the children, without animation.
+The [Jest mock](/guides/testing) renders the pill as a button (`<testID>-pill`), with `<testID>-indicator` when `pillIndicator` is set, and, while `expanded`, the panel (`<testID>-panel`) with the close button (`<testID>-close`), `headerRight` and the children, without animation.
+
+In UI tests, `<testID>-indicator` exists while the pill is closed and is gone while the panel is open.

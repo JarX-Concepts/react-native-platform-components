@@ -1,5 +1,5 @@
 // GlassDisclosure.tsx
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Platform,
   PlatformColor,
@@ -13,8 +13,11 @@ import { Button } from './Button';
 import {
   GlassDisclosureCore,
   type GlassDisclosureCloseButtonProps,
+  type GlassDisclosureIndicatorProps,
   type GlassDisclosureParts,
 } from './GlassDisclosureCore';
+import { NO_ICON, resolveIcon, type PlatformIcon } from './icons';
+import IconNativeComponent from './IconNativeComponent';
 import {
   LiquidGlass,
   isLiquidGlassSupported,
@@ -88,6 +91,24 @@ export interface GlassDisclosureProps extends Omit<ViewProps, 'children'> {
   pillEllipsizeMode?: 'head' | 'middle' | 'tail';
 
   /**
+   * A disclosure indicator after the closed pill's title, so the pill reads
+   * as something that opens. Default: none.
+   *
+   * - `true`: the platform's own. iOS draws the chevron of a navigation
+   *   title menu (`UINavigationItem.titleMenuProvider`): `chevron.down.circle.fill`
+   *   in the secondary label colors. Android draws Material's expand-more
+   *   chevron, and web a chevron, in the title's color.
+   * - A `PlatformIcon`: that icon, in the title's color. Symbols are as
+   *   heavy as the title; images fit a 20-point box.
+   *
+   * It scales with the title (Dynamic Type, font scale) up to
+   * `maxFontSizeMultiplier`, sits centered on the title's lines, and stays
+   * visible when the title truncates. Decorative: screen readers don't
+   * announce it. Hidden while the panel is open.
+   */
+  pillIndicator?: boolean | PlatformIcon;
+
+  /**
    * Largest scale of the pill's and the panel's title and subtitle at large
    * text sizes, as on `Text`.
    */
@@ -123,7 +144,8 @@ export interface GlassDisclosureProps extends Omit<ViewProps, 'children'> {
 
   /**
    * Test identifier. Parts get suffixes: `-pill`, `-panel`, `-close` and
-   * `-backdrop`.
+   * `-backdrop`, and `-indicator` for `pillIndicator` while the pill is
+   * closed.
    */
   testID?: string;
 }
@@ -143,6 +165,30 @@ function CloseButton(
   );
 }
 
+function Indicator(props: GlassDisclosureIndicatorProps): React.ReactElement {
+  const { icon } = props;
+  const fields = useMemo(
+    () => (icon === true ? NO_ICON : resolveIcon(icon)),
+    [icon]
+  );
+  return (
+    <IconNativeComponent
+      testID={props.testID}
+      style={props.style}
+      disclosure={icon === true}
+      icon={fields}
+      color={props.color}
+      size={props.baseSize}
+      maxFontSizeMultiplier={props.maxFontSizeMultiplier ?? 0}
+      // Decorative: the pill is the button, labeled with the title
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+    />
+  );
+}
+
 const NATIVE_PARTS: GlassDisclosureParts = {
   // Read when rendering, not when the module loads
   get glass() {
@@ -151,6 +197,9 @@ const NATIVE_PARTS: GlassDisclosureParts = {
   LiquidGlass,
   LiquidGlassContainer,
   CloseButton,
+  Indicator,
+  // An icon with only another platform's source draws nothing here
+  hasIndicator: (icon) => icon === true || resolveIcon(icon).iconType !== '',
   colors: Platform.select({
     ios: {
       surface: PlatformColor('secondarySystemGroupedBackground'),

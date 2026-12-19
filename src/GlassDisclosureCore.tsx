@@ -18,6 +18,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
   type ColorValue,
   type StyleProp,
   type ViewStyle,
@@ -25,6 +26,7 @@ import {
 
 import { useFontScaleRemountKey } from './fontScaleKey';
 import type { GlassDisclosureProps } from './GlassDisclosure';
+import type { PlatformIcon } from './icons';
 import type { LiquidGlassProps } from './LiquidGlass';
 import type { LiquidGlassContainerProps } from './LiquidGlassContainer';
 
@@ -34,12 +36,30 @@ export interface GlassDisclosureCloseButtonProps {
   testID?: string;
 }
 
+export interface GlassDisclosureIndicatorProps {
+  /** `true`: the platform's disclosure indicator. */
+  icon: true | PlatformIcon;
+  /** The title's color. */
+  color: ColorValue;
+  /** The box's size, scaled as the title's text is. */
+  size: number;
+  /** The box's size at the default text size. */
+  baseSize: number;
+  maxFontSizeMultiplier?: number;
+  style: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
 export interface GlassDisclosureParts {
   /** Liquid Glass is available: the pill morphs into the panel. */
   glass: boolean;
   LiquidGlass: ComponentType<LiquidGlassProps>;
   LiquidGlassContainer: ComponentType<LiquidGlassContainerProps>;
   CloseButton: ComponentType<GlassDisclosureCloseButtonProps>;
+  /** Draws `pillIndicator`, decorative, in the box it is laid out in. */
+  Indicator: ComponentType<GlassDisclosureIndicatorProps>;
+  /** Whether `Indicator` draws something for the icon on this platform. */
+  hasIndicator: (icon: true | PlatformIcon) => boolean;
   /** Text colors, and the surface where there is no glass. */
   colors: { surface: ColorValue; title: ColorValue; subtitle: ColorValue };
   /** Font family of the title and subtitle; unset = the platform's. */
@@ -62,6 +82,12 @@ const CARD_OUT = 180;
 const PANEL_RADIUS = 28;
 
 const DEFAULT_BACKDROP = 'rgba(0, 0, 0, 0.2)';
+
+// The pill indicator's box at the default text size, and its distance from
+// the title: as UIKit lays out a navigation title menu's chevron, a 20 pt
+// image 6 pt after the title
+const INDICATOR_SIZE = 20;
+const INDICATOR_GAP = 6;
 
 function useReduceMotion(): boolean {
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -106,6 +132,7 @@ export function GlassDisclosureCore(
     pillStyle,
     pillNumberOfLines = 2,
     pillEllipsizeMode = 'tail',
+    pillIndicator,
     maxFontSizeMultiplier,
     backdropColor,
     closeAccessibilityLabel,
@@ -115,7 +142,8 @@ export function GlassDisclosureCore(
     parts,
     ...viewProps
   } = props;
-  const { LiquidGlass, LiquidGlassContainer, CloseButton, colors } = parts;
+  const { LiquidGlass, LiquidGlassContainer, CloseButton, Indicator, colors } =
+    parts;
 
   const reduceMotion = useReduceMotion();
   // With Reduce Motion the glass doesn't morph: the card crossfades instead
@@ -142,6 +170,12 @@ export function GlassDisclosureCore(
   // Remounts only the Text after a text-size change on React Native < 0.87
   // (react/react-native#57512); the pill, panel and glass stay mounted
   const textKey = useFontScaleRemountKey();
+  // The indicator scales as the title's text does
+  const { fontScale } = useWindowDimensions();
+  const textScale =
+    maxFontSizeMultiplier !== undefined && maxFontSizeMultiplier >= 1
+      ? Math.min(fontScale, maxFontSizeMultiplier)
+      : fontScale;
 
   const onExpandedChangeRef = useRef(onExpandedChange);
   onExpandedChangeRef.current = onExpandedChange;
@@ -235,6 +269,30 @@ export function GlassDisclosureCore(
   const font = parts.fontFamily ? { fontFamily: parts.fontFamily } : null;
   const partID = (part: string) => (testID ? `${testID}-${part}` : undefined);
 
+  const indicator =
+    pillIndicator !== undefined &&
+    pillIndicator !== false &&
+    parts.hasIndicator(pillIndicator)
+      ? pillIndicator
+      : undefined;
+  const indicatorSize = INDICATOR_SIZE * textScale;
+  const pillTitle = (
+    <Text
+      key={`title:${textKey}`}
+      numberOfLines={pillNumberOfLines}
+      ellipsizeMode={pillEllipsizeMode}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
+      style={[
+        styles.pillTitle,
+        indicator === undefined ? null : styles.pillTitleBesideIndicator,
+        { color: colors.title },
+        font,
+      ]}
+    >
+      {title}
+    </Text>
+  );
+
   const pillContent = (
     <Pressable
       ref={pillRef}
@@ -247,15 +305,32 @@ export function GlassDisclosureCore(
     >
       {/* Two lines by default: a long title still fits a phone's width at
           the accessibility text sizes. One in a navigation-bar slot */}
-      <Text
-        key={`title:${textKey}`}
-        numberOfLines={pillNumberOfLines}
-        ellipsizeMode={pillEllipsizeMode}
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
-        style={[styles.pillTitle, { color: colors.title }, font]}
-      >
-        {title}
-      </Text>
+      {indicator === undefined ? (
+        pillTitle
+      ) : (
+        <View style={styles.pillTitleRow}>
+          {pillTitle}
+          {/* Takes the indicator's width but not its height: the title's
+              lines set the row's height, and the indicator is centered on
+              them, as UIKit centers a title menu's chevron on the title */}
+          <View style={[styles.indicatorSlot, { width: indicatorSize }]}>
+            <Indicator
+              // Only on the closed pill: the card keeps the pill drawn
+              // under the panel while it opens
+              testID={open ? undefined : partID('indicator')}
+              icon={indicator}
+              color={colors.title}
+              size={indicatorSize}
+              baseSize={INDICATOR_SIZE}
+              maxFontSizeMultiplier={maxFontSizeMultiplier}
+              style={[
+                styles.indicator,
+                { width: indicatorSize, height: indicatorSize },
+              ]}
+            />
+          </View>
+        </View>
+      )}
       {subtitle ? (
         <Text
           key={`subtitle:${textKey}`}
@@ -527,6 +602,15 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   pillTitle: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
+  // The title truncates, not the indicator
+  pillTitleBesideIndicator: { flexShrink: 1 },
+  pillTitleRow: { flexDirection: 'row', maxWidth: '100%' },
+  indicatorSlot: {
+    marginStart: INDICATOR_GAP,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  indicator: { position: 'absolute' },
   pillSubtitle: { fontSize: 12 },
   panelContent: { padding: 12 },
   header: {

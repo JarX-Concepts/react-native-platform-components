@@ -140,7 +140,8 @@ past which it is re-encoded at a lower frame rate. The script header lists
 these settings.
 
 `example/e2e/native-regressions.test.ts` covers controlled selections, date
-dialog lifecycle, disabled menu options and TextField accessory/focus behavior.
+dialog lifecycle, disabled menu options, the Material dropdown of an embedded
+SelectionMenu and TextField accessory/focus behavior.
 Image cases start a local HTTP server on port 18763, verify the native requests
 and assert rendered image colors, including cache isolation and iOS menu reloads.
 The **Native Regressions** demo exposes the same cases for manual inspection;

@@ -77,7 +77,8 @@ export function GlassDisclosureDemo(): React.ReactElement {
   const [expanded, setExpanded] = useState(false);
   const [notifications, setNotifications] = useState(true);
   const [lastEvent, setLastEvent] = useState('—');
-  // The pill as a navigation title: an account's name, on one line
+  // The pill as a navigation title that switches accounts: an account's
+  // name with a disclosure indicator, on one line
   const [accountTitle, setAccountTitle] = useState(false);
   const [oneLine, setOneLine] = useState(false);
   // The header buttons grow with the text size: the pill keeps clear of the
@@ -169,6 +170,8 @@ export function GlassDisclosureDemo(): React.ReactElement {
             // header row, and "middle" keeps the account number visible
             pillNumberOfLines={oneLine ? 1 : undefined}
             pillEllipsizeMode={oneLine ? 'middle' : undefined}
+            // An account switcher: the chevron tells that the title opens
+            pillIndicator={accountTitle}
             expanded={expanded}
             onExpandedChange={setOpen}
             title={accountTitle ? ACCOUNT_TITLE : 'concept-plans'}
