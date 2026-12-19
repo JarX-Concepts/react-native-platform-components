@@ -150,6 +150,8 @@ export function Chip(props: ChipProps): React.ReactElement {
     disabled,
     labelStyle,
     haptics: _haptics,
+    // iOS only: the web follows the page's colors
+    ios: _ios,
     // Browsers scale text with page zoom, which has no cap
     maxFontSizeMultiplier: _maxFontSizeMultiplier,
     minHeight,
@@ -199,6 +201,8 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
     disabled,
     labelStyle,
     haptics: _haptics,
+    // iOS only: the web follows the page's colors
+    ios: _ios,
     maxFontSizeMultiplier: _maxFontSizeMultiplier,
     chipMinHeight,
     chipPaddingHorizontal,

@@ -77,6 +77,12 @@ public final class PCFloatingActionButtonView: UIView {
     /// The `haptics` prop; PCFloatingActionButton.mm plays it on a press
     public let haptics = PCHaptics()
 
+    /// "light" | "dark" | "system": the appearance this view and its
+    /// subviews draw in (`overrideUserInterfaceStyle`); "system" inherits.
+    public var colorScheme: String = "system" {
+        didSet { overrideUserInterfaceStyle = PCButtonSupport.interfaceStyle(colorScheme) }
+    }
+
     // MARK: - Events back to ObjC++
 
     public var onPress: (() -> Void)?

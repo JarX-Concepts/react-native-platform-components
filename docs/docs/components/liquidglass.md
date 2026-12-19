@@ -97,7 +97,7 @@ It reaches the React children too, since they are subviews of the glass. Colors 
 </LiquidGlass>
 ```
 
-On iOS 26 the glass also takes a light or dark look from what is behind it, and gives its content that look; over light artwork it is often light already. iOS 27's glass follows the appearance. In a `LiquidGlassContainer`, set the same `colorScheme` on each glass. [Button](/components/button#over-fixed-artwork-ios), ButtonGroup, SplitButton and [GlassDisclosure](/components/glassdisclosure) take the same prop. Before iOS 26 the view has no effect, but its content still takes the appearance. Android and the web ignore it.
+On iOS 26 the glass also takes a light or dark look from what is behind it, and gives its content that look; over light artwork it is often light already. iOS 27's glass follows the appearance. In a `LiquidGlassContainer`, set the same `colorScheme` on each glass. [Button](/components/button#over-fixed-artwork-ios), ButtonGroup, SplitButton, FloatingActionButton, Chip, ChipGroup, FloatingToolbar and [GlassDisclosure](/components/glassdisclosure) take the same prop. Before iOS 26 the view has no effect, but its content still takes the appearance. Android and the web ignore it.
 
 ### Platform Behavior
 

@@ -108,4 +108,16 @@ describe('FloatingActionButton', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     act(() => tree.unmount());
   });
+
+  it('passes the iOS color scheme, system by default', () => {
+    const tree = render(<FloatingActionButton icon="plus" />);
+    expect(lastNativeProps().ios).toEqual({ colorScheme: 'system' });
+    act(() =>
+      tree.update(
+        <FloatingActionButton icon="plus" ios={{ colorScheme: 'light' }} />
+      )
+    );
+    expect(lastNativeProps().ios).toEqual({ colorScheme: 'light' });
+    act(() => tree.unmount());
+  });
 });

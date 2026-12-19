@@ -2660,12 +2660,17 @@ describe('Platform Components Example', () => {
   // dark app against the light app. iOS 26's glass takes its light or dark
   // look from what is behind it, so over light artwork it is light either
   // way and only the prominent button's tint changes; iOS 27's glass and the
-  // gray fallback before iOS 26 follow the appearance, and turn dark.
+  // gray fallback before iOS 26 follow the appearance, and turn dark. The
+  // panel also holds a Chip, a FloatingActionButton and a FloatingToolbar
+  // with the same prop.
   itOnIOS('should test Button color scheme over light artwork', async () => {
     const PARTS = [
       'button-artwork-start',
       'button-artwork-sign-in',
       'button-artwork-glass',
+      'button-artwork-chip',
+      'button-artwork-fab',
+      'button-artwork-toolbar',
     ] as const;
     await selectDemo('Button');
     await scrollToId('button-artwork-scheme');
@@ -2708,7 +2713,16 @@ describe('Platform Components Example', () => {
     await pick('light');
     const forced = await lightness('artwork-forced-light');
     expectSame('Forced light in the dark app', forced, light);
-    const minChange = iosMajorVersion() === 26 ? [4, 0, 0] : [4, 10, 10];
+    // How much each part darkens following the dark app (measured: on iOS
+    // 26 only the tinted button and FAB; before iOS 26 the chip keeps its
+    // fallback colors)
+    const major = iosMajorVersion();
+    const minChange =
+      major === 26
+        ? [4, 0, 0, 0, 3, 0]
+        : major >= 27
+          ? [4, 10, 10, 10, 10, 10]
+          : [4, 10, 10, 0, 4, 10];
     if (dark.some((value, i) => Math.abs(value - light[i]!) < minChange[i]!)) {
       throw new Error(
         `Following the dark app: ${describe(dark)}; light ${describe(light)}`

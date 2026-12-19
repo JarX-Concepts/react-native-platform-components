@@ -122,7 +122,7 @@ Glass follows the app's appearance. Over artwork that looks the same in both mod
 - `'system'` (default) follows the app.
 - It changes in place: switching it restyles the button without a remount.
 - Glass on iOS 26 also takes a light or dark look from what is behind it, so over light artwork it is often light already and only the tint changes. iOS 27's glass follows the appearance, as do the regular styles before iOS 26 (a `glass` button's `.gray()` fallback turns dark gray).
-- [ButtonGroup and SplitButton](/components/buttongroup) take the same prop, and so do [LiquidGlass](/components/liquidglass#appearance) and [GlassDisclosure](/components/glassdisclosure).
+- [ButtonGroup and SplitButton](/components/buttongroup), [FloatingActionButton](/components/floatingactionbutton), [Chip and ChipGroup](/components/chip) and [FloatingToolbar](/components/floatingtoolbar) take the same prop, and so do [LiquidGlass](/components/liquidglass#appearance) and [GlassDisclosure](/components/glassdisclosure). A FloatingToolbar passes its appearance on to the buttons in it.
 - Android and the web ignore it.
 
 | Dark mode, `'system'` (iOS 27) | Dark mode, `'light'` (iOS 27) |

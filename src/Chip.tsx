@@ -84,6 +84,22 @@ export interface ChipProps extends ViewProps {
   haptics?: Haptics;
 
   /**
+   * iOS-specific configuration
+   */
+  ios?: {
+    /**
+     * Draws the chip in light or dark appearance regardless of the app's
+     * (`overrideUserInterfaceStyle`), for glass over artwork that stays
+     * light (or dark) in both modes. Live: changing it restyles the chip
+     * in place. Ignored on Android and web.
+     * - `'light'` / `'dark'`: force that appearance
+     * - `'system'`: follow the app (default)
+     * @default 'system'
+     */
+    colorScheme?: 'light' | 'dark' | 'system';
+  };
+
+  /**
    * Largest scale the label's font can reach with the system text size
    * (Dynamic Type / font scale), as on `Text`: `undefined` or `0` means no
    * cap; values of 1 or more cap it.
@@ -139,6 +155,7 @@ export function Chip(props: ChipProps): React.ReactElement {
     disabled,
     labelStyle,
     haptics,
+    ios,
     maxFontSizeMultiplier,
     minHeight,
     paddingHorizontal,
@@ -166,6 +183,11 @@ export function Chip(props: ChipProps): React.ReactElement {
 
   const handleClose = useCallback(() => onClose?.(), [onClose]);
 
+  const nativeIOS = useMemo(
+    () => ({ colorScheme: ios?.colorScheme ?? 'system' }),
+    [ios?.colorScheme]
+  );
+
   return (
     <NativeChip
       label={label}
@@ -183,6 +205,7 @@ export function Chip(props: ChipProps): React.ReactElement {
       chipPaddingHorizontal={paddingHorizontal ?? -1}
       spokenLabel={accessibilityLabel ?? ''}
       haptics={haptics ?? ''}
+      ios={nativeIOS}
       onChipPress={onPress || isSelectable ? handlePress : undefined}
       onChipClose={onClose ? handleClose : undefined}
       testID={testID}

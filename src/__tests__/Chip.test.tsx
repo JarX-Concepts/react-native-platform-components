@@ -349,3 +349,24 @@ describe('ChipGroup', () => {
     act(() => tree.unmount());
   });
 });
+
+describe('Chip and ChipGroup color scheme', () => {
+  it('passes the iOS color scheme, system by default', () => {
+    const chip = render(<Chip label="Share" />);
+    expect(lastProps(NativeChip).ios).toEqual({ colorScheme: 'system' });
+    act(() =>
+      chip.update(<Chip label="Share" ios={{ colorScheme: 'dark' }} />)
+    );
+    expect(lastProps(NativeChip).ios).toEqual({ colorScheme: 'dark' });
+    act(() => chip.unmount());
+
+    const chips = [{ label: 'One', value: 'one' }];
+    const group = render(<ChipGroup chips={chips} />);
+    expect(lastProps(NativeChipGroup).ios).toEqual({ colorScheme: 'system' });
+    act(() =>
+      group.update(<ChipGroup chips={chips} ios={{ colorScheme: 'light' }} />)
+    );
+    expect(lastProps(NativeChipGroup).ios).toEqual({ colorScheme: 'light' });
+    act(() => group.unmount());
+  });
+});

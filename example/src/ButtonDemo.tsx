@@ -12,6 +12,9 @@ import {
 import {
   Button,
   ButtonGroup,
+  Chip,
+  FloatingActionButton,
+  FloatingToolbar,
   type ButtonShape,
   type ButtonSize,
   type ButtonVariant,
@@ -832,6 +835,28 @@ export function ButtonDemo(): React.JSX.Element {
               <Text style={styles.artworkGlassText}>Glass</Text>
             </LiquidGlass>
           </View>
+          <View style={styles.wrap}>
+            <Chip
+              testID="button-artwork-chip"
+              label="Tour"
+              ios={{ colorScheme: artworkScheme }}
+            />
+            <FloatingActionButton
+              testID="button-artwork-fab"
+              icon={{ ios: 'plus', android: 'add' }}
+              size="small"
+              accessibilityLabel="Add"
+              ios={{ colorScheme: artworkScheme }}
+            />
+            {/* The toolbar's appearance reaches the Button in it */}
+            <FloatingToolbar
+              testID="button-artwork-toolbar"
+              ios={{ colorScheme: artworkScheme }}
+              style={styles.artworkToolbar}
+            >
+              <Button label="Skip" variant="text" />
+            </FloatingToolbar>
+          </View>
           <ButtonGroup
             testID="button-artwork-scheme"
             variant="glass"
@@ -1092,6 +1117,7 @@ const styles = StyleSheet.create({
     borderRadius: 130,
     backgroundColor: '#DCE8D2',
   },
+  artworkToolbar: { alignSelf: 'auto' },
   artworkGlass: {
     paddingHorizontal: 16,
     paddingVertical: 8,
