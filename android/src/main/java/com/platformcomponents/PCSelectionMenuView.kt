@@ -107,12 +107,31 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
   /** Embedded: the `accessibilityLabel`, on the field; "" = the field's own. */
   var spokenLabel: String = ""
 
+  // Embedded: the field around the menu, as on TextField
+  var label: String = ""
+  var supportingText: String = ""
+  var errorState: String = "none" // "none" | "error"
+  var errorText: String = ""
+  /** testID of the line below the field (the supporting text or the error) */
+  var supportingTextTestID: String = ""
+  /** Keep the line below the field while it's empty */
+  var reserveSupportingText: Boolean = false
+  var errorColor: Int? = null
+  var containerColor: Int? = null
+  var maxFontSizeMultiplier: Float = 0f // < 1 = no cap
+
   // --- Events ---
   var onSelect: ((index: Int, label: String, data: String) -> Unit)? = null
   var onRequestClose: (() -> Unit)? = null
 
   // --- Inline UI ---
+  /** The embedded field's outermost view: the TextInputLayout, or the Spinner's column. */
+  private var inlineWidget: View? = null
   private var inlineLayout: TextInputLayout? = null
+  /** The supporting / error line under the Spinner */
+  private var inlineHelper: TextView? = null
+  /** The Material field's helper text and error, as on TextField */
+  private val supportingLine = PCTextInputSupport.SupportingLine()
   private var inlineText: MaterialAutoCompleteTextView? = null
   private var inlineSpinner: Spinner? = null
   private var inlineDropdownOverlay: View? = null
@@ -231,6 +250,20 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     layout(left, top, right, top + maxOf(height, measuredHeight))
   }
 
+  /**
+   * Lays the field out again in place. React Native's root ignores
+   * requestLayout after the first pass, and Material swaps the helper text
+   * for the error (and floats the label) inside a field that keeps its
+   * height, so nothing else would measure the new views.
+   */
+  private fun relayoutInline() {
+    if (anchorMode != "inline" || measureAndLayoutPending) return
+    measureAndLayoutPending = true
+    PCManualLayout.beforeNextDraw(this) {
+      if (measureAndLayoutPending) measureAndLayout.run()
+    }
+  }
+
   override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
     if (anchorMode != "inline") {
       super.onLayout(changed, left, top, right, bottom)
@@ -255,6 +288,9 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
 
     // Layout children with the correct bounds
     super.onLayout(changed, left, top, right, actualBottom)
+    // Material creates the helper, error and placeholder views as they are
+    // needed; cap the new ones, as TextField does
+    inlineWidget?.let { PCThemeSupport.capTextSizes(it, maxFontSizeMultiplier) }
 
     // Update Fabric state with measured dimensions
     updateFrameSizeState()
@@ -279,8 +315,7 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     val wrapper = stateWrapper ?: return
 
     // Get the actual inline widget
-    val inlineWidget: View? = inlineLayout ?: inlineSpinner
-    if (inlineWidget == null) return
+    val inlineWidget: View = inlineWidget ?: return
 
     val density = resources.displayMetrics.density
 
@@ -370,7 +405,7 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
   fun applyPlaceholder(value: String?) {
     if (placeholder == value) return
     placeholder = value
-    inlineLayout?.hint = placeholder
+    applyHintAndPlaceholder()
     if (inlineSpinner != null) {
       refreshAdapters()
       refreshSelections()
@@ -455,6 +490,101 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     applyFieldAccessibility()
   }
 
+  fun applyLabel(value: String) {
+    if (label == value) return
+    label = value
+    applyHintAndPlaceholder()
+    // The Spinner shows the label while nothing is selected, without a placeholder
+    if (inlineSpinner != null) {
+      refreshAdapters()
+      refreshSelections()
+    }
+    applyFieldAccessibility()
+    if (anchorMode == "inline") post { updateFrameSizeState() }
+  }
+
+  fun applySupportingLine(supporting: String, state: String, message: String, testID: String, reserved: Boolean) {
+    val nextState = if (state == "error") "error" else "none"
+    if (supportingText == supporting && errorState == nextState && errorText == message &&
+      supportingTextTestID == testID && reserveSupportingText == reserved
+    ) return
+    supportingText = supporting
+    errorState = nextState
+    errorText = message
+    supportingTextTestID = testID
+    reserveSupportingText = reserved
+    applyHelperAndError()
+  }
+
+  fun applyFieldColors(error: Int?, container: Int?) {
+    if (errorColor == error && containerColor == container) return
+    // A color taken away goes back to the style's: fresh widgets have it
+    val cleared = (errorColor != null && error == null) || (containerColor != null && container == null)
+    errorColor = error
+    containerColor = container
+    if (cleared) {
+      if (anchorMode == "inline") rebuildUI()
+    } else {
+      applyFieldColorProps()
+    }
+  }
+
+  fun applyMaxFontSizeMultiplier(value: Float) {
+    if (maxFontSizeMultiplier == value) return
+    maxFontSizeMultiplier = value
+    // Fresh widgets start from their uncapped sizes
+    if (anchorMode == "inline") rebuildUI()
+  }
+
+  /** The line below the field: the supporting text and the error state. */
+  private val lineText: PCTextInputSupport.LineText
+    get() = PCTextInputSupport.LineText(
+      supportingText, errorState, errorText, reserveSupportingText, supportingTextTestID
+    )
+
+  /**
+   * The Material field's label, as on TextField: with one, the layout floats
+   * it and shows the placeholder while it is floated; without one the
+   * placeholder is the floating label, as before labels existed.
+   */
+  private fun applyHintAndPlaceholder() {
+    val til = inlineLayout ?: return
+    if (label.isNotEmpty()) {
+      til.hint = label
+      til.placeholderText = placeholder?.ifEmpty { null }
+    } else {
+      til.placeholderText = null
+      til.hint = placeholder
+    }
+    requestLayout()
+    relayoutInline()
+  }
+
+  /** The supporting / error line below the field, as on TextField. */
+  private fun applyHelperAndError() {
+    inlineLayout?.let { supportingLine.apply(it, lineText, characterCount = false) }
+    inlineHelper?.let { PCTextInputSupport.applySystemHelper(it, lineText, errorColor) }
+    if (anchorMode == "inline") {
+      requestLayout()
+      relayoutInline()
+      post { updateFrameSizeState() }
+    }
+  }
+
+  /** errorColor and containerColor over the Material style's colors. */
+  private fun applyFieldColorProps() {
+    val til = inlineLayout
+    if (til != null) {
+      PCTextInputSupport.applyErrorColor(til, errorColor)
+      PCTextInputSupport.applyContainerColor(til, containerColor)
+    }
+    inlineHelper?.let { PCTextInputSupport.applySystemHelper(it, lineText, errorColor) }
+  }
+
+  /** What the Spinner shows while nothing is selected: the placeholder, else the label. */
+  private val spinnerHint: String
+    get() = placeholder.orEmpty().ifEmpty { label }
+
   /**
    * The embedded field is the one view with the testID (its view tag and
    * resource-id, see PCTestID) and the label, so finding it by ID, reading its label and
@@ -481,13 +611,16 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     }
     val shown = options.firstOrNull { it.data == selectedData }?.label
     inlineText?.let { actv ->
+      // The Material layout gives TalkBack the label (or placeholder) and the error
       actv.contentDescription = spokenLabel.ifEmpty { null }
       ViewCompat.setStateDescription(actv, if (spokenLabel.isEmpty()) null else shown)
     }
     inlineSpinner?.let { sp ->
-      val text = shown ?: placeholder.orEmpty()
-      sp.contentDescription = spokenLabel.ifEmpty { text }.ifEmpty { null }
-      ViewCompat.setStateDescription(sp, if (spokenLabel.isEmpty()) null else text.ifEmpty { null })
+      val text = shown ?: spinnerHint
+      // Labeled as TextField is: accessibilityLabel, else the label
+      val spoken = spokenLabel.ifEmpty { label }
+      sp.contentDescription = spoken.ifEmpty { text }.ifEmpty { null }
+      ViewCompat.setStateDescription(sp, if (spoken.isEmpty()) null else text.ifEmpty { null })
     }
   }
 
@@ -542,7 +675,9 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     detachInlineDropdownOverlay()
     inlineDropdownOverlay = null
     removeAllViews()
+    inlineWidget = null
     inlineLayout = null
+    inlineHelper = null
     inlineText = null
     inlineSpinner = null
     inlineSpinnerSuppressCount = 0
@@ -569,6 +704,10 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     refreshAdapters()
     refreshSelections()
     updateEnabledState()
+    if (anchorMode == "inline") {
+      applyHelperAndError()
+      applyFieldColorProps()
+    }
     applyFieldAccessibility()
     requestLayout()
   }
@@ -599,7 +738,8 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
           FrameLayout.LayoutParams.WRAP_CONTENT,
           Gravity.CENTER_VERTICAL
         )
-        hint = placeholder
+        // The label, else the placeholder (see applyHintAndPlaceholder)
+        hint = label.ifEmpty { placeholder }
         endIconMode = TextInputLayout.END_ICON_DROPDOWN_MENU
       }
 
@@ -673,6 +813,8 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
         }
       }
 
+      // Before it joins the layout, which sizes the resting label from it
+      PCThemeSupport.capTextSize(actv, maxFontSizeMultiplier)
       til.addView(actv)
       if (isSearchable) {
         // Set after the field joins the layout, whose dropdown icon installs its
@@ -691,6 +833,8 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
       }
       addView(til)
       inlineLayout = til
+      inlineWidget = til
+      applyHintAndPlaceholder()
       stylePadding = intArrayOf(actv.paddingStart, actv.paddingTop, actv.paddingEnd, actv.paddingBottom)
     } else {
       // SYSTEM mode: Use custom Spinner with dropdown mode to ensure callbacks fire
@@ -781,15 +925,31 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
       }
 
       sp.apply {
+        layoutParams = LinearLayout.LayoutParams(
+          LinearLayout.LayoutParams.WRAP_CONTENT,
+          LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        visibility = View.VISIBLE
+      }
+
+      // The Spinner over its supporting / error line, as the platform
+      // TextField's; the line is gone while it has nothing to show
+      val helper = PCTextInputSupport.createSystemHelper(context)
+      val column = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
         layoutParams = FrameLayout.LayoutParams(
           FrameLayout.LayoutParams.WRAP_CONTENT,
           FrameLayout.LayoutParams.WRAP_CONTENT,
           Gravity.CENTER_VERTICAL
         )
-        visibility = View.VISIBLE
+        addView(sp)
+        addView(helper)
       }
+      PCThemeSupport.capTextSize(helper, maxFontSizeMultiplier)
 
-      addView(sp)
+      addView(column)
+      inlineWidget = column
+      inlineHelper = helper
       inlineSpinner = sp
       stylePadding = intArrayOf(sp.paddingStart, sp.paddingTop, sp.paddingEnd, sp.paddingBottom)
       // At least Material's 48dp touch target: the Spinner itself is only as
@@ -865,7 +1025,7 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
       inlineSpinnerHasPlaceholder = hasPlaceholder
       val adapter = object : ArrayAdapter<String>(
         sp.context, android.R.layout.simple_spinner_item,
-        if (hasPlaceholder) listOf(placeholder.orEmpty()) + labels else labels
+        if (hasPlaceholder) listOf(spinnerHint) + labels else labels
       ) {
         override fun areAllItemsEnabled() = !hasPlaceholder && options.none { it.disabled }
 
@@ -884,7 +1044,8 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
           (super.getView(position, convertView, parent) as TextView).apply {
             if (hasPlaceholder && position == 0) text = ""
-            hint = if (hasPlaceholder && position == 0) placeholder else null
+            hint = if (hasPlaceholder && position == 0) spinnerHint.ifEmpty { null } else null
+            PCThemeSupport.capTextSize(this, maxFontSizeMultiplier)
           }
       }
       adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)

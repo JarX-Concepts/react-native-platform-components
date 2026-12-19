@@ -126,6 +126,57 @@ class PCSelectionMenuViewManager :
     view.applySpokenLabel(value ?: "")
   }
 
+  // --- The field around the embedded menu, as on TextField ---
+
+  override fun setLabel(view: PCSelectionMenuView, value: String?) {
+    view.applyLabel(value ?: "")
+  }
+
+  override fun setSupportingText(view: PCSelectionMenuView, value: String?) {
+    view.applySupportingLine(
+      value ?: "", view.errorState, view.errorText, view.supportingTextTestID, view.reserveSupportingText
+    )
+  }
+
+  override fun setErrorState(view: PCSelectionMenuView, value: String?) {
+    view.applySupportingLine(
+      view.supportingText, value ?: "none", view.errorText, view.supportingTextTestID, view.reserveSupportingText
+    )
+  }
+
+  override fun setErrorText(view: PCSelectionMenuView, value: String?) {
+    view.applySupportingLine(
+      view.supportingText, view.errorState, value ?: "", view.supportingTextTestID, view.reserveSupportingText
+    )
+  }
+
+  // iOS only: Android keeps every message below its field
+  override fun setErrorTextDisplay(view: PCSelectionMenuView, value: String?) {}
+
+  override fun setSupportingTextTestID(view: PCSelectionMenuView, value: String?) {
+    view.applySupportingLine(
+      view.supportingText, view.errorState, view.errorText, value ?: "", view.reserveSupportingText
+    )
+  }
+
+  override fun setSupportingLine(view: PCSelectionMenuView, value: String?) {
+    view.applySupportingLine(
+      view.supportingText, view.errorState, view.errorText, view.supportingTextTestID, value == "reserved"
+    )
+  }
+
+  override fun setErrorColor(view: PCSelectionMenuView, value: Int?) {
+    view.applyFieldColors(value, view.containerColor)
+  }
+
+  override fun setContainerColor(view: PCSelectionMenuView, value: Int?) {
+    view.applyFieldColors(view.errorColor, value)
+  }
+
+  override fun setMaxFontSizeMultiplier(view: PCSelectionMenuView, value: Double) {
+    view.applyMaxFontSizeMultiplier(value.toFloat())
+  }
+
   /**
    * Embedded, testID goes on the field, which carries the label and takes the
    * touches, as its view tag and resource-id; the headless menu keeps it on

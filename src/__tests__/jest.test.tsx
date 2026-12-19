@@ -788,6 +788,43 @@ describe('menus, pickers and containers (mock)', () => {
     expect(byTestID(tree, 'color').props.accessibilityRole).toBeUndefined();
   });
 
+  it('SelectionMenu draws the embedded field text, as TextField does', () => {
+    const options = [{ label: 'Red', data: 'r' }];
+    const tree = render(
+      <SelectionMenu
+        testID="color"
+        presentation="embedded"
+        label="Color"
+        supportingText="Pick one"
+        supportingTextTestID="color-line"
+        options={options}
+        selected="r"
+      />
+    );
+    // Labeled by the label, with the shown option as its value
+    const field = byTestID(tree, 'color');
+    expect(field.props.accessibilityLabel).toBe('Color');
+    expect(field.props.accessibilityValue).toEqual({ text: 'Red' });
+    expect(byTestID(tree, 'color-line').props.children).toBe('Pick one');
+
+    act(() =>
+      tree.update(
+        <SelectionMenu
+          testID="color"
+          presentation="embedded"
+          label="Color"
+          supportingText="Pick one"
+          supportingTextTestID="color-line"
+          error="Pick a color"
+          options={options}
+          selected={null}
+        />
+      )
+    );
+    expect(byTestID(tree, 'color-line').props.children).toBe('Pick a color');
+    expect(byTestID(tree, 'color').props['aria-invalid']).toBe(true);
+  });
+
   it('ActionSheet lists its actions while visible', () => {
     const onSelect = jest.fn();
     const onCancel = jest.fn();

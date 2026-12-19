@@ -1206,8 +1206,10 @@ export const isDateRangePickerSupported: boolean = true;
 /**
  * Embedded: a view holding the field, an accessible view with the `button`
  * role carrying `testID` that shows the selected option's label (or the
- * placeholder) and is labeled by it, or by `accessibilityLabel` with the
- * shown text as its value, as on a device. Modal: a view carrying `testID`
+ * placeholder) and is labeled by it, or by `accessibilityLabel` (else
+ * `label`) with the shown text as its value, as on a device. The `label` is
+ * a `Text` above it, and the supporting or error text a `Text` below it
+ * with `supportingTextTestID`, as on `TextField`. Modal: a view carrying `testID`
  * that shows the same text. While the menu is open (embedded, or modal with
  * `visible`), each option is a `Pressable` with the test ID
  * `${testID}-${data}` that calls `onSelect` and shows its label and subtitle.
@@ -1229,6 +1231,14 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
     accessibilityLabel,
     minFieldHeight,
     fieldPaddingHorizontal,
+    label,
+    supportingText,
+    error,
+    supportingTextTestID,
+    reserveSupportingText,
+    errorColor,
+    containerColor,
+    maxFontSizeMultiplier,
     ios,
     android,
     ...viewProps
@@ -1239,6 +1249,9 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
   const open = embedded || !!visible;
   const shown = current ? current.label : placeholder;
   const text = shown ? <Text>{shown}</Text> : null;
+  // The field around the embedded menu, as on TextField
+  const spoken = accessibilityLabel ?? (label || undefined);
+  const helper = typeof error === 'string' && error ? error : supportingText;
 
   return (
     <View
@@ -1250,22 +1263,25 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
       }
       {...handlers({ onSelect, onRequestClose })}
     >
+      {embedded && label ? <Text>{label}</Text> : null}
       {embedded ? (
         <View
           testID={testID}
           accessible
           accessibilityRole="button"
-          accessibilityLabel={accessibilityLabel ?? shown}
-          accessibilityValue={
-            accessibilityLabel && shown ? { text: shown } : undefined
-          }
+          accessibilityLabel={spoken ?? shown}
+          accessibilityValue={spoken && shown ? { text: shown } : undefined}
           accessibilityState={{ disabled: !!disabled, expanded: open }}
+          aria-invalid={error ? true : undefined}
         >
           {text}
         </View>
       ) : (
         text
       )}
+      {embedded && (helper || reserveSupportingText) ? (
+        <Text testID={supportingTextTestID}>{helper ?? ''}</Text>
+      ) : null}
       {open && !disabled
         ? options.map((option, index) => (
             <Pressable

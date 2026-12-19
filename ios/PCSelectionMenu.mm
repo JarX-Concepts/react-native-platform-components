@@ -215,6 +215,48 @@ static inline NSString *ToNSString(const std::string &value) {
   if (!prevProps || newIos.borderStyle != oldIos.borderStyle) {
     _view.borderStyle = newIos.borderStyle == "roundedRect" ? @"roundedRect" : @"none";
   }
+  if (!prevProps || newIos.labelPlacement != oldIos.labelPlacement) {
+    _view.labelPlacement = ToNSString(newIos.labelPlacement);
+  }
+  if (!prevProps || newIos.labelWidth != oldIos.labelWidth) {
+    _view.labelWidth = newIos.labelWidth;
+  }
+  if (!prevProps || newIos.leadingFallback != oldIos.leadingFallback) {
+    _view.leadingFallback = ToNSString(newIos.leadingFallback);
+  }
+
+  // The field around the embedded menu, as on TextField
+  if (!prevProps || newProps.label != prevProps->label) {
+    _view.label = ToNSString(newProps.label);
+  }
+  if (!prevProps || newProps.supportingText != prevProps->supportingText) {
+    _view.supportingText = ToNSString(newProps.supportingText);
+  }
+  if (!prevProps || newProps.errorState != prevProps->errorState) {
+    _view.errorState = newProps.errorState == "error" ? @"error" : @"none";
+  }
+  if (!prevProps || newProps.errorText != prevProps->errorText) {
+    _view.errorText = ToNSString(newProps.errorText);
+  }
+  if (!prevProps || newProps.errorTextDisplay != prevProps->errorTextDisplay) {
+    _view.errorTextDisplay =
+        newProps.errorTextDisplay == "accessibility" ? @"accessibility" : @"inline";
+  }
+  if (!prevProps || newProps.supportingTextTestID != prevProps->supportingTextTestID) {
+    _view.supportingTextTestID = ToNSString(newProps.supportingTextTestID);
+  }
+  if (!prevProps || newProps.supportingLine != prevProps->supportingLine) {
+    _view.reserveSupportingText = newProps.supportingLine == "reserved";
+  }
+  if (!prevProps || newProps.errorColor != prevProps->errorColor) {
+    _view.errorColor = RCTUIColorFromSharedColor(newProps.errorColor);
+  }
+  if (!prevProps || newProps.containerColor != prevProps->containerColor) {
+    _view.containerColor = RCTUIColorFromSharedColor(newProps.containerColor);
+  }
+  if (!prevProps || newProps.maxFontSizeMultiplier != prevProps->maxFontSizeMultiplier) {
+    _view.maxFontSizeMultiplier = newProps.maxFontSizeMultiplier;
+  }
 
   // android.material (plumbed through; iOS can ignore)
   const auto &newAndroid = newProps.android;

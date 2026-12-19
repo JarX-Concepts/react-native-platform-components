@@ -745,6 +745,49 @@ describe('FormSection on iOS', () => {
     );
   });
 
+  it("lists an embedded SelectionMenu's error under the card, with a leading label", () => {
+    const menu = (error?: string) => (
+      <FormSection testID="section" labelWidth={90}>
+        <SelectionMenu
+          testID="carrier"
+          label="Carrier"
+          options={[{ label: 'USPS', data: 'usps' }]}
+          selected={null}
+          presentation="embedded"
+          supportingTextTestID="carrier-error"
+          error={error}
+        />
+      </FormSection>
+    );
+    const tree = render(menu());
+    const props = () =>
+      tree.root.find((node) => (node.type as unknown) === 'PCSelectionMenu')
+        .props;
+    // The leading label of a list row, in the section's column, as on a
+    // TextField; the menu keeps its own 44pt height
+    expect(props().ios).toMatchObject({
+      labelPlacement: 'leading',
+      labelWidth: 90,
+    });
+    expect(props().label).toBe('Carrier');
+    expect(props().errorTextDisplay).toBe('inline');
+
+    act(() => tree.update(menu('Pick a carrier')));
+    expect(host(tree, 'section-message-0').props.accessibilityLabel).toBe(
+      'Pick a carrier'
+    );
+    expect(host(tree, 'carrier-error').props.children).toBe('Pick a carrier');
+    // The field keeps the error look and gives VoiceOver the message
+    expect(props().errorState).toBe('error');
+    expect(props().errorText).toBe('Pick a carrier');
+    expect(props().errorTextDisplay).toBe('accessibility');
+    expect(props().supportingTextTestID).toBe('');
+
+    act(() => tree.update(menu()));
+    expect(hostOrNull(tree, 'section-message-0')).toBeNull();
+    expect(props().supportingTextTestID).toBe('carrier-error');
+  });
+
   describe('colors', () => {
     const Custom = () => {
       useFormSectionMessage('Pick a ZIP code');

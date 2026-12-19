@@ -1,5 +1,5 @@
 // SelectionMenuNativeComponent.ts
-import type { HostComponent, ViewProps } from 'react-native';
+import type { ColorValue, HostComponent, ViewProps } from 'react-native';
 import { codegenNativeComponent } from 'react-native';
 import type {
   BubblingEventHandler,
@@ -54,6 +54,12 @@ export type SelectionMenuAnchorMode = 'inline' | 'headless';
 export type IOSProps = Readonly<{
   /** Embedded: 'none' (borderless button) | 'roundedRect' (field box) */
   borderStyle?: string;
+  /** Embedded: '' | 'above' | 'leading': where the label sits */
+  labelPlacement?: string;
+  /** Embedded: width of a leading label column in points; 0 = default */
+  labelWidth?: Double;
+  /** Embedded: '' | 'above' | 'none': a leading label that doesn't fit moves above */
+  leadingFallback?: string;
 }>;
 
 /**
@@ -127,6 +133,43 @@ export interface SelectionMenuProps extends ViewProps {
    * carries the `testID` and takes the touches); '' = the field's own label.
    */
   spokenLabel?: string;
+
+  /**
+   * Embedded only, as on TextField: the field's label (iOS: a caption above
+   * the field or in a leading column; Android `m3`: the floating label).
+   */
+  label?: string;
+
+  /** Embedded only: helper text below the field. */
+  supportingText?: string;
+
+  /** Embedded only: 'none' | 'error' */
+  errorState?: string;
+
+  /** Embedded only: error message shown instead of the supporting text. */
+  errorText?: string;
+
+  /**
+   * Embedded only: 'inline' | 'accessibility': 'accessibility' leaves the
+   * error message out of the view (an iOS FormSection lists it under the
+   * card) and gives it to VoiceOver with the field. iOS only.
+   */
+  errorTextDisplay?: string;
+
+  /** Embedded only: E2E identifier of the supporting / error line. */
+  supportingTextTestID?: string;
+
+  /** Embedded only: 'reserved' | 'auto': keep the line below the field while it's empty. */
+  supportingLine?: string;
+
+  /** Embedded only: error label, outline and message color. */
+  errorColor?: ColorValue;
+
+  /** Embedded only: background of the field's box. */
+  containerColor?: ColorValue;
+
+  /** Embedded only: largest font scale the field's text may reach; 0 = no cap. */
+  maxFontSizeMultiplier?: Double;
 
   /**
    * Fired when the user selects an option.
