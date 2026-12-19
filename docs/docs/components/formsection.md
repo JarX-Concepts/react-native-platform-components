@@ -51,7 +51,8 @@ Put the section on the grouped background, `PlatformColor('systemGroupedBackgrou
 On iOS each child is a row of the card, with a separator between it and the next. `null`, `false` and `undefined` children make no row, so a row shown on a condition (`{memo && <TextField ... />}`) brings its separator with it, and a fragment's children are rows of their own.
 
 - **TextField**: a list row. It defaults to `ios.labelPlacement: 'leading'`, `ios.borderStyle: 'none'`, the section's `labelWidth`, and a `minFieldHeight` of the native row height, so the field is the row. Anything the field sets itself wins: `ios={{ labelPlacement: 'above' }}` keeps the label above the field in that row, and `minFieldHeight` a taller row. A TextField inside your own view in the row gets the same defaults.
-- **Switch, Checkbox, RadioGroup, RadioButton, SelectionMenu** and any other view: placed in the row with the row's horizontal inset, centered in the native row height, and padded above and below so a row that grows (a wrapping label at a large text size) keeps its margins. A Switch with a `label` is a settings row of its own: the whole row toggles it.
+- **SelectionMenu** (embedded) with a `label`: a native form picker row, the label at the leading edge and the value and chevron at the trailing edge, the value under the label at the accessibility text sizes. The section's `labelWidth` doesn't apply to it. See [SelectionMenu in a FormSection](/components/selectionmenu#in-a-formsection).
+- **Switch, Checkbox, RadioGroup, RadioButton, SelectionMenu** (without a label) and any other view: placed in the row with the row's horizontal inset, centered in the native row height, and padded above and below so a row that grows (a wrapping label at a large text size) keeps its margins. A Switch with a `label` is a settings row of its own: the whole row toggles it.
 
 The rows have no press highlight: rows that navigate somewhere are outside this component's scope.
 
@@ -104,10 +105,10 @@ The library's fields don't split themselves into rows: a TextField is a row only
 
 ### Validation messages
 
-An inset grouped list in UIKit shows a row's error under the card, in the section footer, not inside the row. On iOS a [TextField](/components/textfield#validation), [Checkbox](/components/checkbox#error) or [RadioGroup](/components/radiogroup#validation-message) in a FormSection does the same with a string `error`:
+An inset grouped list in UIKit shows a row's error under the card, in the section footer, not inside the row. On iOS a [TextField](/components/textfield#validation), embedded [SelectionMenu](/components/selectionmenu#in-a-formsection), [Checkbox](/components/checkbox#error) or [RadioGroup](/components/radiogroup#validation-message) in a FormSection does the same with a string `error`:
 
 - The message is listed under the card, in row order, above the section's `footer`, in the footer style (footnote, at the row inset) in red, the color of TextField's error state. It goes when the `error` is cleared or the row unmounts.
-- The row keeps its height. The control keeps its error look (the red caption, symbol or checkmark), and VoiceOver still reads the message with it: as the TextField's hint, after the Checkbox's state, after each RadioGroup option's state.
+- The row keeps its height. The control keeps its error look (the red caption, symbol or checkmark), and VoiceOver still reads the message with it: as the TextField's or SelectionMenu's hint, after the Checkbox's state, after each RadioGroup option's state.
 - Supporting text that isn't an error stays in the row, and `error={true}` only changes the colors, as elsewhere.
 
 | iOS 27, messages under the card |

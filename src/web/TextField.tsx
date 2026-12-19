@@ -16,15 +16,14 @@ import type {
 import { resolveSubmitBehavior } from '../submitBehavior';
 import { Icon } from './Icon';
 import {
-  cssFontFamily,
-  usePrimaryColor,
-  useWebFont,
-  useWebFontOverride,
-} from './shared';
-
-const ERROR_COLOR = '#B3261E';
-const MUTED_COLOR = 'rgba(128, 128, 128, 1)';
-const OUTLINE_COLOR = 'rgba(128, 128, 128, 0.5)';
+  FIELD_ERROR_COLOR as ERROR_COLOR,
+  FIELD_MUTED_COLOR as MUTED_COLOR,
+  FIELD_OUTLINE_COLOR as OUTLINE_COLOR,
+  FieldLabel,
+  FieldSupportingLine,
+  useFieldTextFont,
+} from './fieldText';
+import { cssFontFamily, usePrimaryColor, useWebFont } from './shared';
 
 function textEvent(text: string): TextFieldEvent {
   return { nativeEvent: { text } } as TextFieldEvent;
@@ -104,8 +103,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
     const font = useWebFont();
     // The React Native Text around the input: the provider's family, else
     // React Native Web's own font as before
-    const textFont = useWebFontOverride();
-    const textFontStyle = textFont ? { fontFamily: textFont } : null;
+    const textFontStyle = useFieldTextFont();
     const inputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
     const eventCount = useRef(0);
     const [uncontrolledText, setUncontrolledText] = useState(
@@ -167,7 +165,6 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
     // https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled
     const FieldContainer = actsAsButton ? Pressable : View;
     const lineHeight = (textStyle?.fontSize ?? 16) * 1.25;
-    const bottomText = errorText ?? supportingText;
     const counter = showCharacterCount
       ? maxLength !== undefined
         ? `${text.length} / ${maxLength}`
@@ -176,16 +173,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
 
     return (
       <View {...viewProps} style={[{ gap: 4 }, style]}>
-        {label ? (
-          <Text
-            style={[
-              { fontSize: 13, color: accent ?? MUTED_COLOR },
-              textFontStyle,
-            ]}
-          >
-            {label}
-          </Text>
-        ) : null}
+        <FieldLabel text={label} color={accent} />
         <FieldContainer
           onPress={actsAsButton ? onPress : undefined}
           accessibilityLabel={
@@ -336,32 +324,14 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
             )
           ) : null}
         </FieldContainer>
-        {bottomText || counter || reserveSupportingText ? (
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Text
-              testID={supportingTextTestID}
-              style={[
-                {
-                  flex: 1,
-                  fontSize: 12,
-                  // A reserved line keeps one line's height while it's empty
-                  minHeight: 15,
-                  color: errorText ? errorTint : MUTED_COLOR,
-                },
-                textFontStyle,
-              ]}
-            >
-              {bottomText ?? ''}
-            </Text>
-            {counter ? (
-              <Text
-                style={[{ fontSize: 12, color: MUTED_COLOR }, textFontStyle]}
-              >
-                {counter}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
+        <FieldSupportingLine
+          supportingText={supportingText}
+          errorText={errorText}
+          errorColor={errorTint}
+          reserved={reserveSupportingText}
+          lineTestID={supportingTextTestID}
+          counter={counter}
+        />
       </View>
     );
   }

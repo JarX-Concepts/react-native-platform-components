@@ -683,6 +683,28 @@ const adbPath = () =>
     ? `${process.env.ANDROID_HOME}/platform-tools/adb`
     : 'adb';
 
+// Android: checks the floating label of an empty Material field. TextInputLayout
+// owns the hint (the EditText's own is empty) and reports it, followed by the
+// helper text, as the empty field's accessibility text, which uiautomator
+// dumps.
+const expectAndroidHint = async (testID: string, hint: string) => {
+  const adb = `"${adbPath()}" -s ${device.id}`;
+  let found: string | undefined;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    execSync(`${adb} shell uiautomator dump /sdcard/pc-hint.xml`);
+    const dump = execSync(`${adb} shell cat /sdcard/pc-hint.xml`).toString();
+    const node = [...dump.matchAll(/<node\s([^>]*?)\/?>/g)]
+      .map(([, attributes]) => attributes!)
+      .find((attributes) => attributes.includes(`resource-id="${testID}"`));
+    found = node?.match(/\btext="([^"]*)"/)?.[1];
+    if (found === hint || found?.startsWith(`${hint}, `)) return;
+    await pause(500);
+  }
+  throw new Error(
+    `${testID} reads ${JSON.stringify(found)}, not the hint "${hint}"`
+  );
+};
+
 // Android: taps the view showing `text` in any window, through adb. A
 // dropdown is a window without focus, which Espresso can't search, and it
 // opens above or below its field depending on the room there; the dump of
@@ -1261,6 +1283,116 @@ describe('Platform Components Example', () => {
       throw new Error(
         `Back at the default size ${JSON.stringify(after)}, was ${JSON.stringify(before)}`
       );
+    }
+  });
+
+  // The field around an embedded menu, as on TextField: the label, the
+  // supporting text and the error message in its place, with the line's
+  // testID; in an iOS FormSection the message goes under the card
+  it('should test Selection Menu field text', async () => {
+    await selectDemo('Selection Menu');
+    await scrollToId('field-errors-switch');
+
+    // The label: iOS draws it above the field and labels the field with it;
+    // on Android it is the Material floating label, which TalkBack reads
+    // as the field's hint
+    if (isAndroid()) {
+      await expectAndroidHint('field-ship-from', 'Ship from');
+    } else {
+      await expect(
+        element(by.label('Ship from').and(by.type('UILabel')))
+      ).toBeVisible();
+      await expectLabel('field-ship-from', 'Ship from');
+    }
+    await expectText('field-ship-from-line', 'Where the package starts');
+    await expectText('field-size-line', 'Boxes up to 20 lb');
+
+    // A string error replaces the supporting text; `true` keeps it
+    await element(by.id('field-errors-switch')).tap();
+    await expectText('field-ship-from-line', 'Pick a state to ship from.');
+    await expectText('field-size-line', 'Boxes up to 20 lb');
+    await expect(element(by.id('field-ship-from-line'))).toBeVisible();
+
+    // In a FormSection on iOS the message is listed under the card (its
+    // testID is on the text there), and the row keeps its height
+    await scrollToId('field-section-footer');
+    await expectText('field-carrier-error', 'Choose a carrier.');
+    if (!isAndroid()) {
+      await expect(element(by.id('field-section-message-0'))).toHaveLabel(
+        'Choose a carrier.'
+      );
+      await expectLabel('field-carrier', 'Carrier');
+      // The Carrier row, with its message under the card, is as tall as the
+      // Speed row without one
+      const carrierRow = await heightOf('field-section-row-0');
+      const speedRow = await heightOf('field-section-row-1');
+      if (Math.abs(carrierRow - speedRow) > 0.5) {
+        throw new Error(
+          `The Carrier row is ${carrierRow} pt with its error under the card, the Speed row ${speedRow} pt`
+        );
+      }
+
+      // A native form picker row: the label at the leading edge, the value
+      // and chevron (the menu button) at the trailing edge; at the largest
+      // text size, the value under the label, indented
+      const formRow = async () => ({
+        row: await frameOf(by.id('field-section-row-1')),
+        label: await frameOf(by.label('Speed').and(by.type('UILabel'))),
+        value: await frameOf(by.id('field-speed')),
+      });
+      const rowAt = (size: string) => async () => {
+        const { row, label, value } = await formRow();
+        const rowEnd = row.x + row.width;
+        const beside =
+          label.x + label.width <= value.x &&
+          Math.abs(label.y + label.height / 2 - (value.y + value.height / 2)) <
+            2;
+        const trailing = value.x + value.width > rowEnd - 24;
+        const stacked =
+          value.y >= label.y + label.height - 1 && value.x > label.x + 8;
+        const ok = size === 'large' ? beside && trailing : stacked;
+        if (!ok) {
+          throw new Error(
+            `Speed row at ${size}: ${JSON.stringify({ row, label, value })}`
+          );
+        }
+      };
+      await rowAt('large')();
+      try {
+        setContentSize('accessibility-extra-extra-extra-large');
+        await pause(1500);
+        await scrollToId('field-speed');
+        await rowAt('accessibility')();
+      } finally {
+        resetContentSize();
+      }
+      await pause(1500);
+      await scrollToId('field-section-footer');
+      await rowAt('large')();
+    }
+
+    // Picking a value clears the error: the supporting text comes back
+    await scrollToId('field-ship-from', 'up');
+    if (isAndroid()) {
+      await element(by.id('field-ship-from')).tap();
+      // Let the dropdown finish opening: a tap during its animation is lost
+      await pause(1500);
+      tapTextThroughAdb('Alabama');
+      await pause(1500);
+    } else {
+      await element(by.id('field-ship-from')).tap();
+      const option = element(
+        by.text('Alabama').withAncestor(by.type('_UIContextMenuContainerView'))
+      ).atIndex(0);
+      await waitFor(option).toBeVisible().withTimeout(5000);
+      await option.tap();
+    }
+    await expectText('field-ship-from-line', 'Where the package starts');
+
+    await scrollToId('field-errors-switch');
+    await element(by.id('field-errors-switch')).tap();
+    if (!isAndroid()) {
+      await expect(element(by.id('field-section-message-0'))).not.toExist();
     }
   });
 
