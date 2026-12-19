@@ -538,18 +538,23 @@ describe('Native regression cases', () => {
     };
     await expectDrawn('initial');
 
-    // Hidden with display: 'none', then shown again and faded in from 0
-    await element(by.id('regression-fade-hide')).tap();
-    await waitFor(element(by.id('regression-fade-button')))
-      .not.toExist()
-      .withTimeout(3000);
-    await element(by.id('regression-fade-show')).tap();
-    await waitFor(element(by.text('Continue')))
-      .toBeVisible()
-      .withTimeout(3000);
-    await expectDrawn('shown');
-    await element(by.id('regression-fade-button')).tap();
-    await expectText('regression-fade-presses', 'Presses: 1');
+    // Hidden with display: 'none', then shown again and faded in from 0.
+    // #241: Animated's native driver can set the opacity back to 1 and then
+    // to 0 in one update as the fade starts, which only some fades do, so
+    // the cycle runs a few times.
+    for (let round = 1; round <= 3; round++) {
+      await element(by.id('regression-fade-hide')).tap();
+      await waitFor(element(by.id('regression-fade-button')))
+        .not.toExist()
+        .withTimeout(3000);
+      await element(by.id('regression-fade-show')).tap();
+      await waitFor(element(by.text('Continue')))
+        .toBeVisible()
+        .withTimeout(3000);
+      await expectDrawn(`shown ${round}`);
+      await element(by.id('regression-fade-button')).tap();
+      await expectText('regression-fade-presses', `Presses: ${round}`);
+    }
 
     // New views under opacity 0, then opacity 1 without a fade
     await element(by.id('regression-fade-remount')).tap();
