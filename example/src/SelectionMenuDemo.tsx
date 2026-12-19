@@ -85,6 +85,12 @@ const CARRIER_OPTIONS = [
   { label: 'FedEx', data: 'fedex' },
 ];
 
+const SPEED_OPTIONS = [
+  { label: 'Standard', data: 'standard' },
+  { label: 'Express', data: 'express' },
+  { label: 'Overnight', data: 'overnight' },
+];
+
 // Options with icons (SF Symbols / drawables and an image asset) and subtitles
 const NOTIFY_OPTIONS: SelectionMenuOption[] = [
   {
@@ -143,6 +149,7 @@ export function SelectionMenuDemo(): React.JSX.Element {
   const [shipFrom, setShipFrom] = useState<string | null>(null);
   const [size, setSize] = useState<string | null>(null);
   const [carrier, setCarrier] = useState<string | null>(null);
+  const [speed, setSpeed] = useState<string | null>('standard');
 
   const selectedLabel = useMemo(() => selected ?? 'None', [selected]);
 
@@ -459,13 +466,13 @@ export function SelectionMenuDemo(): React.JSX.Element {
         </Row>
       </Section>
 
-      {/* iOS: the label in the row's leading column, and the error under
-          the card. Android shows the menu as it is. */}
+      {/* iOS: native form picker rows, the label at the leading edge and
+          the value at the trailing edge, and the error under the card.
+          Android shows the menus as they are. */}
       <FormSection
         testID="field-section"
         header="Delivery"
         footer="Carriers pick up on weekdays."
-        labelWidth={90}
         style={styles.section}
       >
         <SelectionMenu
@@ -479,6 +486,15 @@ export function SelectionMenuDemo(): React.JSX.Element {
           presentation="embedded"
           android={{ material: 'm3' }}
           onSelect={(data) => setCarrier(data)}
+        />
+        <SelectionMenu
+          testID="field-speed"
+          label="Speed"
+          options={SPEED_OPTIONS}
+          selected={speed}
+          presentation="embedded"
+          android={{ material: 'm3' }}
+          onSelect={(data) => setSpeed(data)}
         />
       </FormSection>
     </>

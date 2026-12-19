@@ -1322,6 +1322,53 @@ describe('Platform Components Example', () => {
         'Choose a carrier.'
       );
       await expectLabel('field-carrier', 'Carrier');
+      // The Carrier row, with its message under the card, is as tall as the
+      // Speed row without one
+      const carrierRow = await heightOf('field-section-row-0');
+      const speedRow = await heightOf('field-section-row-1');
+      if (Math.abs(carrierRow - speedRow) > 0.5) {
+        throw new Error(
+          `The Carrier row is ${carrierRow} pt with its error under the card, the Speed row ${speedRow} pt`
+        );
+      }
+
+      // A native form picker row: the label at the leading edge, the value
+      // and chevron (the menu button) at the trailing edge; at the largest
+      // text size, the value under the label, indented
+      const formRow = async () => ({
+        row: await frameOf(by.id('field-section-row-1')),
+        label: await frameOf(by.label('Speed').and(by.type('UILabel'))),
+        value: await frameOf(by.id('field-speed')),
+      });
+      const rowAt = (size: string) => async () => {
+        const { row, label, value } = await formRow();
+        const rowEnd = row.x + row.width;
+        const beside =
+          label.x + label.width <= value.x &&
+          Math.abs(label.y + label.height / 2 - (value.y + value.height / 2)) <
+            2;
+        const trailing = value.x + value.width > rowEnd - 24;
+        const stacked =
+          value.y >= label.y + label.height - 1 && value.x > label.x + 8;
+        const ok = size === 'large' ? beside && trailing : stacked;
+        if (!ok) {
+          throw new Error(
+            `Speed row at ${size}: ${JSON.stringify({ row, label, value })}`
+          );
+        }
+      };
+      await rowAt('large')();
+      try {
+        setContentSize('accessibility-extra-extra-extra-large');
+        await pause(1500);
+        await scrollToId('field-speed');
+        await rowAt('accessibility')();
+      } finally {
+        resetContentSize();
+      }
+      await pause(1500);
+      await scrollToId('field-section-footer');
+      await rowAt('large')();
     }
 
     // Picking a value clears the error: the supporting text comes back

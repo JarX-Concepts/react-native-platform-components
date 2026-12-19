@@ -192,6 +192,22 @@ public final class PCSelectionMenuView: UIControl {
     private var stackedRow: Bool {
         labelPlacement == "leading" && !leadingLabel && !label.isEmpty && !boxed
     }
+    /// A FormSection row, drawn as a native form picker (SwiftUI's menu
+    /// Picker in a Form): the label at the leading edge at its own width, the
+    /// value and chevron at the trailing edge; the value under the label when
+    /// the two don't fit on one line, or at an accessibility text size. A
+    /// rounded-rect menu keeps the leading label column of a TextField row.
+    private var formRow: Bool {
+        labelPlacement == "formRow" && !label.isEmpty && !boxed
+    }
+    /// The form row's least space between the label and the value, and the
+    /// value's indent under a label it doesn't fit beside (SwiftUI, iOS 26)
+    private static let formRowSpacing: CGFloat = 8
+    private static let formRowValueIndent: CGFloat = 12
+    private static let formRowStackedBottom: CGFloat = 8
+    /// Between the borderless button's title and chevron: SwiftUI's, closer,
+    /// in a form row
+    private var borderlessImagePadding: CGFloat { formRow ? 4 : 8 }
     /// The box takes the error color where TextField's does: where it draws
     /// its rounded rect itself (a container color or padding), not UIKit's
     private var errorOutline: Bool {
@@ -379,7 +395,7 @@ public final class PCSelectionMenuView: UIControl {
             config.image = chevron
             config.preferredSymbolConfigurationForImage = chevronSymbol
             config.imagePlacement = .trailing
-            config.imagePadding = 8
+            config.imagePadding = borderlessImagePadding
             config.contentInsets = NSDirectionalEdgeInsets(
                 top: Self.borderlessInset, leading: horizontalPadding,
                 bottom: Self.borderlessInset, trailing: horizontalPadding)
@@ -443,9 +459,11 @@ public final class PCSelectionMenuView: UIControl {
         guard menuButton != nil else { return }
         let bodyFont = PCFieldSupport.scaledFont(
             .body, maxFontSizeMultiplier: maxFontSizeMultiplier, traits: traitCollection)
+        // A rounded-rect menu in a FormSection keeps the leading column
+        let placement = labelPlacement == "formRow" ? (boxed ? "leading" : "") : labelPlacement
         leadingLabel = PCFieldSupport.keepsLeadingLabel(
             label: label,
-            placement: labelPlacement,
+            placement: placement,
             fallback: leadingFallback,
             columnWidth: leadingColumnWidth,
             font: bodyFont,
@@ -453,13 +471,14 @@ public final class PCSelectionMenuView: UIControl {
         )
         captionLabel.text = label
         captionLabel.isHidden = label.isEmpty
-        // A caption above in the subheadline style; a leading label in the
-        // body style, as a list row's
-        captionLabel.font = leadingLabel
+        // A caption above in the subheadline style; a list row's label (a
+        // leading column or a form row) in the body style
+        let rowLabel = leadingLabel || formRow
+        captionLabel.font = rowLabel
             ? bodyFont
             : PCFieldSupport.scaledFont(
                 .subheadline, maxFontSizeMultiplier: maxFontSizeMultiplier, traits: traitCollection)
-        captionLabel.textColor = showsError ? errorTint : (leadingLabel ? .label : .secondaryLabel)
+        captionLabel.textColor = showsError ? errorTint : (rowLabel ? .label : .secondaryLabel)
 
         let message = PCFieldSupport.footer(
             errorState: errorState,
@@ -472,6 +491,13 @@ public final class PCSelectionMenuView: UIControl {
         footerLabel.font = PCFieldSupport.scaledFont(
             .footnote, maxFontSizeMultiplier: maxFontSizeMultiplier, traits: traitCollection)
         footerLabel.textColor = showsError ? errorTint : .secondaryLabel
+
+        // A label or placement change can make (or unmake) a form row
+        if !boxed, let button = menuButton, var config = button.configuration,
+           config.imagePadding != borderlessImagePadding {
+            config.imagePadding = borderlessImagePadding
+            button.configuration = config
+        }
 
         applyFieldAccessibility()
         invalidateIntrinsicContentSize()
@@ -541,6 +567,10 @@ public final class PCSelectionMenuView: UIControl {
         func place(_ x: CGFloat, _ width: CGFloat) -> CGFloat {
             rtl ? bounds.width - x - width : x
         }
+        if formRow {
+            layoutFormRow(m, place: place)
+            return
+        }
         let x = m.fieldOffset
         let fieldWidth = max(0, bounds.width - x)
         // The field takes the height the view has beyond the label and line
@@ -585,6 +615,48 @@ public final class PCSelectionMenuView: UIControl {
                     height: size.height
                 )
             }
+        }
+    }
+
+    /// A FormSection row as a native form picker (see formRow). The button
+    /// is only as wide as the value and chevron, so the menu opens from them.
+    private func layoutFormRow(_ m: FieldMetrics, place: (CGFloat, CGFloat) -> CGFloat) {
+        guard let button = menuButton else { return }
+        let fieldHeight = max(0, bounds.height - (m.total - m.fieldHeight))
+        let buttonWidth = max(0, min(m.fieldWidth, bounds.width - m.fieldOffset))
+        var rowBottom: CGFloat
+        if m.trailing {
+            // Side by side, centered on the taller; the value at the trailing edge
+            let rowHeight = max(fieldHeight, m.captionHeight)
+            let captionWidth = max(0, min(m.captionWidth, bounds.width - buttonWidth - Self.formRowSpacing))
+            captionLabel.frame = CGRect(
+                x: place(0, captionWidth),
+                y: (rowHeight - m.captionHeight) / 2,
+                width: captionWidth,
+                height: m.captionHeight
+            )
+            button.frame = CGRect(
+                x: place(bounds.width - buttonWidth, buttonWidth),
+                y: (rowHeight - fieldHeight) / 2,
+                width: buttonWidth,
+                height: fieldHeight
+            )
+            rowBottom = rowHeight
+        } else {
+            // The label across the row, the value under it
+            captionLabel.frame = CGRect(x: 0, y: m.topMargin, width: bounds.width, height: m.captionHeight)
+            let fieldY = m.topMargin + m.captionHeight + m.captionGap
+            button.frame = CGRect(
+                x: place(m.fieldOffset, buttonWidth), y: fieldY, width: buttonWidth, height: fieldHeight)
+            rowBottom = fieldY + fieldHeight
+        }
+        if m.footerHeight > 0 {
+            footerLabel.frame = CGRect(
+                x: 0,
+                y: rowBottom + PCFieldSupport.footerSpacing,
+                width: bounds.width,
+                height: m.footerHeight
+            )
         }
     }
 
@@ -853,21 +925,27 @@ public final class PCSelectionMenuView: UIControl {
         var captionWidth: CGFloat
         var footerHeight: CGFloat
         var leading: Bool
+        /// A form row with the label and the value on one line
+        var trailing: Bool = false
         /// The x of the field (and the line below): after a leading column
         var fieldOffset: CGFloat
         /// Above a stacked label: the button's own margin above its title
         var topMargin: CGFloat
         /// Between a caption above and the field
         var captionGap: CGFloat
+        /// Below everything: a stacked form row's margin under its value
+        var bottomMargin: CGFloat = 0
         var total: CGFloat {
-            var height = leading ? max(fieldHeight, captionHeight) : fieldHeight
-            if captionHeight > 0 && !leading { height += topMargin + captionHeight + captionGap }
+            let beside = leading || trailing
+            var height = beside ? max(fieldHeight, captionHeight) : fieldHeight
+            if captionHeight > 0 && !beside { height += topMargin + captionHeight + captionGap }
             if footerHeight > 0 { height += footerHeight + PCFieldSupport.footerSpacing }
-            return height
+            return height + bottomMargin
         }
     }
 
     private func fieldMetrics(width: CGFloat) -> FieldMetrics {
+        if formRow { return formRowMetrics(width: width) }
         let leading = leadingLabel
         let offset = leading ? leadingColumnWidth + PCFieldSupport.leadingSpacing : 0
         let field = inlineSize(width: width > 0 ? max(1, width - offset) : 0)
@@ -898,14 +976,66 @@ public final class PCSelectionMenuView: UIControl {
         )
     }
 
+    /// A form row (see formRow): the label and value on one line when they
+    /// fit, as SwiftUI lays them out, and never at an accessibility text size
+    private func formRowMetrics(width: CGFloat) -> FieldMetrics {
+        let unbounded = CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
+        let captionNatural = captionLabel.sizeThatFits(unbounded)
+        let captionOneLine = ceil(captionNatural.width)
+        let natural = inlineSize()
+        let accessibilitySize = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let oneLine = captionOneLine + Self.formRowSpacing + natural.width
+        if !accessibilitySize && (width <= 0 || oneLine <= width) {
+            let ownWidth = width > 0 ? width : oneLine
+            return FieldMetrics(
+                fieldWidth: natural.width,
+                fieldHeight: natural.height,
+                captionHeight: ceil(captionNatural.height),
+                captionWidth: captionOneLine,
+                footerHeight: PCFieldSupport.footerHeight(
+                    footerLabel, width: max(1, ownWidth), reserved: reserveSupportingText),
+                leading: false,
+                trailing: true,
+                fieldOffset: ownWidth - natural.width,
+                topMargin: 0,
+                captionGap: 0
+            )
+        }
+        // The value under the label, indented, wrapping when it's too long;
+        // the label keeps the button's margin above it, and the button's own
+        // margin is the space between them. SwiftUI's row is taller: a gap
+        // that grows with the text size and more room under the value
+        // (measured on iOS 26 at the Large and the largest sizes).
+        let indent = Self.formRowValueIndent
+        let metrics = UIFontMetrics(forTextStyle: .body)
+        let gap = max(0, metrics.scaledValue(for: 3, compatibleWith: traitCollection) - 3)
+        let field = inlineSize(width: width > 0 ? max(1, width - indent) : 0)
+        let ownWidth = width > 0 ? width : max(captionOneLine, indent + field.width)
+        let captionHeight = ceil(
+            captionLabel.sizeThatFits(CGSize(width: max(1, ownWidth), height: .greatestFiniteMagnitude)).height)
+        return FieldMetrics(
+            fieldWidth: field.width,
+            fieldHeight: field.height,
+            captionHeight: captionHeight,
+            captionWidth: captionOneLine,
+            footerHeight: PCFieldSupport.footerHeight(
+                footerLabel, width: max(1, ownWidth), reserved: reserveSupportingText),
+            leading: false,
+            fieldOffset: indent,
+            topMargin: Self.borderlessInset,
+            captionGap: gap,
+            bottomMargin: Self.formRowStackedBottom
+        )
+    }
+
     /// The field's size: the button's, with the label beside or above it and
     /// the line below. Given a `width`, the height is the one the wrapped
     /// title, label and message need there.
     private func fieldSize(width: CGFloat = 0) -> CGSize {
         let m = fieldMetrics(width: width)
-        let ownWidth = m.leading || m.captionHeight == 0
+        let ownWidth = m.leading || m.trailing || m.captionHeight == 0
             ? m.fieldOffset + m.fieldWidth
-            : max(m.fieldWidth, m.captionWidth)
+            : max(m.fieldOffset + m.fieldWidth, m.captionWidth)
         return CGSize(width: ceil(ownWidth), height: ceil(m.total))
     }
 

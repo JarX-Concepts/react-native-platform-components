@@ -54,7 +54,11 @@ export type SelectionMenuAnchorMode = 'inline' | 'headless';
 export type IOSProps = Readonly<{
   /** Embedded: 'none' (borderless button) | 'roundedRect' (field box) */
   borderStyle?: string;
-  /** Embedded: '' | 'above' | 'leading': where the label sits */
+  /**
+   * Embedded: '' | 'above' | 'leading' | 'formRow': where the label sits.
+   * 'formRow': a FormSection row, as a native form picker (the value at the
+   * trailing edge); a rounded-rect menu takes it as 'leading'.
+   */
   labelPlacement?: string;
   /** Embedded: width of a leading label column in points; 0 = default */
   labelWidth?: Double;

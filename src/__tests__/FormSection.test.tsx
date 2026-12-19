@@ -745,7 +745,7 @@ describe('FormSection on iOS', () => {
     );
   });
 
-  it("lists an embedded SelectionMenu's error under the card, with a leading label", () => {
+  it("lists an embedded SelectionMenu's error under the card, as a form picker row", () => {
     const menu = (error?: string) => (
       <FormSection testID="section" labelWidth={90}>
         <SelectionMenu
@@ -763,10 +763,11 @@ describe('FormSection on iOS', () => {
     const props = () =>
       tree.root.find((node) => (node.type as unknown) === 'PCSelectionMenu')
         .props;
-    // The leading label of a list row, in the section's column, as on a
-    // TextField; the menu keeps its own 44pt height
+    // A native form picker row: the label at the leading edge, the value
+    // at the trailing edge (a rounded-rect menu takes the section's
+    // labelWidth for TextField's leading column)
     expect(props().ios).toMatchObject({
-      labelPlacement: 'leading',
+      labelPlacement: 'formRow',
       labelWidth: 90,
     });
     expect(props().label).toBe('Carrier');
@@ -786,6 +787,26 @@ describe('FormSection on iOS', () => {
     act(() => tree.update(menu()));
     expect(hostOrNull(tree, 'section-message-0')).toBeNull();
     expect(props().supportingTextTestID).toBe('carrier-error');
+  });
+
+  it("keeps an embedded SelectionMenu's label above when asked, and a leading label in the form row", () => {
+    const menu = (labelPlacement: 'above' | 'leading') => (
+      <FormSection testID="section">
+        <SelectionMenu
+          label="Carrier"
+          options={[{ label: 'USPS', data: 'usps' }]}
+          selected={null}
+          presentation="embedded"
+          ios={{ labelPlacement }}
+        />
+      </FormSection>
+    );
+    const placement = (labelPlacement: 'above' | 'leading') =>
+      render(menu(labelPlacement)).root.find(
+        (node) => (node.type as unknown) === 'PCSelectionMenu'
+      ).props.ios.labelPlacement;
+    expect(placement('above')).toBe('above');
+    expect(placement('leading')).toBe('formRow');
   });
 
   describe('colors', () => {

@@ -105,7 +105,8 @@ export interface SelectionMenuProps extends ViewProps {
   /**
    * Embedded only: the field's label, as on `TextField`.
    * - iOS: a caption above the field (the rounded rect or the pop-up
-   *   button), or in a leading column in a `FormSection` row (see
+   *   button). In a `FormSection` row, the label at the row's leading edge
+   *   and the value at its trailing edge, as a native form picker (see
    *   `ios.labelPlacement`). It is the field's accessibility label, with
    *   the shown option as its value, unless `accessibilityLabel` is set.
    * - Android `m3`: the Material floating label; the `placeholder` then
@@ -191,15 +192,23 @@ export interface SelectionMenuProps extends ViewProps {
     /**
      * Embedded only: where the `label` sits, as on `TextField`: above the
      * field (default), or in a leading column with the field beside it,
-     * the layout of the grouped forms in Contacts and Settings. Default:
-     * `'above'`, and `'leading'` in a `FormSection`, which also defaults
-     * `labelWidth` to its own.
+     * the layout of the grouped forms in Contacts and Settings.
+     *
+     * In a `FormSection` the default is `'leading'`, and a borderless menu
+     * is drawn as a native form picker (SwiftUI's menu `Picker` in a
+     * `Form`): the label at the row's leading edge at its own width, the
+     * value and chevron at the trailing edge, and the value under the label
+     * when the two don't fit on one line or the text size is an
+     * accessibility size. `labelWidth` and `leadingFallback` don't apply to
+     * that row. A `'roundedRect'` menu keeps the leading column of a
+     * `TextField` row, with the section's `labelWidth`.
      */
     labelPlacement?: 'above' | 'leading';
 
     /**
-     * Embedded only: width of the leading label column, in points.
-     * Default: the `FormSection`'s `labelWidth`, else 100.
+     * Embedded only: width of the leading label column, in points. A
+     * borderless menu's `FormSection` row has no column: its label takes
+     * its own width. Default: the `FormSection`'s `labelWidth`, else 100.
      */
     labelWidth?: number;
 
@@ -208,7 +217,8 @@ export interface SelectionMenuProps extends ViewProps {
      * beside the field, as on `TextField`. `'above'` (default) moves it
      * above the field when it is wider than `labelWidth` or the text size
      * setting is an accessibility size, as Apple's lists do. `'none'` keeps
-     * the column and wraps the label inside it.
+     * the column and wraps the label inside it. A borderless menu's
+     * `FormSection` row follows the native form instead.
      */
     leadingFallback?: 'above' | 'none';
   };
@@ -362,15 +372,22 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
     };
   }, [android]);
 
-  // The leading label and its column in an iOS FormSection row, as on
-  // TextField; unset outside a section and in modal mode
+  // An iOS FormSection row: a native form picker ('formRow': the label at
+  // the leading edge, the value at the trailing edge), or a rounded-rect
+  // menu with TextField's leading label column, the section's labelWidth.
+  // Unset outside a section and in modal mode.
   const nativeIos = useMemo(() => {
-    const leading = embedded && section != null;
-    if (!ios && !leading) return undefined;
+    const inSection = embedded && section != null;
+    if (!ios && !inSection) return undefined;
+    const placement = ios?.labelPlacement;
     return {
       borderStyle: ios?.borderStyle ?? 'none',
-      labelPlacement: ios?.labelPlacement ?? (leading ? 'leading' : ''),
-      labelWidth: ios?.labelWidth ?? (leading ? section?.labelWidth : 0) ?? 0,
+      labelPlacement: inSection
+        ? placement === 'above'
+          ? 'above'
+          : 'formRow'
+        : (placement ?? ''),
+      labelWidth: ios?.labelWidth ?? (inSection ? section?.labelWidth : 0) ?? 0,
       leadingFallback: ios?.leadingFallback ?? '',
     };
   }, [ios, embedded, section]);
