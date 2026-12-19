@@ -22,6 +22,13 @@ import UIKit
 /// the glass comes in with the rest of the fade, as it does for glass that
 /// was on screen before the fade. Glass that is added visible costs one walk
 /// up its superviews.
+///
+/// The refresh runs on the next turn of the run loop, after the opacity
+/// setter has returned, and the observing stops only once a refresh has run
+/// while the view shows. Animated's native driver can set a layer's opacity
+/// twice in one update, to the value it had before the fade (1) and then to
+/// the fade's first value (0), so the opacity that let the view show may be
+/// gone when the refresh runs (#241).
 final class PCGlassVisibility {
     /// UIKit counts a view whose alpha is below this as hidden.
     static let hiddenAlpha: CGFloat = 0.01
@@ -60,10 +67,9 @@ final class PCGlassVisibility {
             stopObserving()
             return
         }
-        guard Self.chain(from: view).allSatisfy({ $0.alpha >= Self.hiddenAlpha }) else { return }
-        let transparent = transparentViews.compactMap(\.view)
-        stopObserving()
-        transparent.forEach(Self.refreshVisibility)
+        // Not the refresh's own alpha changes
+        guard !Self.refreshing, Self.isVisible(Self.chain(from: view)) else { return }
+        Self.scheduleRefresh(self)
     }
 
     private func stopObserving() {
@@ -83,32 +89,57 @@ final class PCGlassVisibility {
         return views
     }
 
+    private static func isVisible(_ chain: [UIView]) -> Bool {
+        chain.allSatisfy { $0.alpha >= hiddenAlpha }
+    }
+
     // MARK: - Refresh
 
-    /// Views whose visibility is refreshed at the end of this run loop turn,
-    /// once however many glass views they hold.
-    private static var pending: [ObjectIdentifier: Weak] = [:]
+    /// The glass waiting for the refresh at the end of this run loop turn,
+    /// which is done once for the transparent views they share.
+    private static var pending: [ObjectIdentifier: WeakOwner] = [:]
+    /// Set while the refresh changes alphas, which the observers ignore.
+    private static var refreshing = false
 
-    /// Makes UIKit work out again whether the subviews of `view` are hidden,
-    /// after the opacity setter that called the observer has returned.
-    private static func refreshVisibility(_ view: UIView) {
-        let key = ObjectIdentifier(view)
-        guard pending[key] == nil else { return }
+    /// Makes UIKit work out again whether the subviews of the owner's
+    /// transparent views are hidden, after the opacity setter that called the
+    /// observer has returned.
+    private static func scheduleRefresh(_ owner: PCGlassVisibility) {
         let firstPending = pending.isEmpty
-        pending[key] = Weak(view)
+        pending[ObjectIdentifier(owner)] = WeakOwner(owner: owner)
         guard firstPending else { return }
-        DispatchQueue.main.async {
-            let views = pending.values.compactMap(\.view)
-            pending.removeAll()
-            // Outer views first, so the inner ones are worked out against
-            // their ancestors' new state
-            for view in views.sorted(by: { depth(of: $0) < depth(of: $1) }) {
-                let alpha = view.alpha
-                guard alpha >= hiddenAlpha else { continue }
-                UIView.performWithoutAnimation {
-                    view.alpha = 0
-                    view.alpha = alpha
-                }
+        DispatchQueue.main.async(execute: refreshPending)
+    }
+
+    private static func refreshPending() {
+        let owners = pending.values.compactMap(\.owner)
+        pending.removeAll()
+        var views: [ObjectIdentifier: UIView] = [:]
+        for owner in owners {
+            for view in owner.transparentViews.compactMap(\.view) where view.alpha >= hiddenAlpha {
+                views[ObjectIdentifier(view)] = view
+            }
+        }
+        refreshing = true
+        // Outer views first, so the inner ones are worked out against their
+        // ancestors' new state
+        for view in views.values.sorted(by: { depth(of: $0) < depth(of: $1) }) {
+            let alpha = view.alpha
+            UIView.performWithoutAnimation {
+                view.alpha = 0
+                view.alpha = alpha
+            }
+        }
+        refreshing = false
+        for owner in owners {
+            guard let view = owner.view, view.window != nil else {
+                owner.stopObserving()
+                continue
+            }
+            // Done once the view shows. If an opacity went back below 0.01
+            // before the refresh, it waits for the next change.
+            if isVisible(chain(from: view)) {
+                owner.stopObserving()
             }
         }
     }
@@ -128,5 +159,9 @@ final class PCGlassVisibility {
     private struct Weak {
         weak var view: UIView?
         init(_ view: UIView) { self.view = view }
+    }
+
+    private struct WeakOwner {
+        weak var owner: PCGlassVisibility?
     }
 }
