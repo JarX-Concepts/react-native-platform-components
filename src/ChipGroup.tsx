@@ -112,6 +112,22 @@ export interface ChipGroupProps extends ViewProps {
   haptics?: Haptics;
 
   /**
+   * iOS-specific configuration
+   */
+  ios?: {
+    /**
+     * Draws the chips in light or dark appearance regardless of the app's
+     * (`overrideUserInterfaceStyle`), for glass over artwork that stays
+     * light (or dark) in both modes. Live: changing it restyles the chips
+     * in place. Ignored on Android and web.
+     * - `'light'` / `'dark'`: force that appearance
+     * - `'system'`: follow the app (default)
+     * @default 'system'
+     */
+    colorScheme?: 'light' | 'dark' | 'system';
+  };
+
+  /**
    * Largest scale the labels' font can reach with the system text size
    * (Dynamic Type / font scale), as on `Text`: `undefined` or `0` means no
    * cap; values of 1 or more cap it.
@@ -167,6 +183,7 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
     disabled,
     labelStyle,
     haptics,
+    ios,
     maxFontSizeMultiplier,
     chipMinHeight,
     chipPaddingHorizontal,
@@ -237,6 +254,11 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
 
   const isSelectionRequired = selectionRequired ?? selectionMode === 'single';
 
+  const nativeIOS = useMemo(
+    () => ({ colorScheme: ios?.colorScheme ?? 'system' }),
+    [ios?.colorScheme]
+  );
+
   return (
     <NativeChipGroup
       chips={nativeChips}
@@ -253,6 +275,7 @@ export function ChipGroup(props: ChipGroupProps): React.ReactElement {
       chipMinHeight={chipMinHeight ?? -1}
       chipPaddingHorizontal={chipPaddingHorizontal ?? -1}
       haptics={haptics ?? ''}
+      ios={nativeIOS}
       onChipPress={onPress ? handlePress : undefined}
       onChipClose={onClose ? handleClose : undefined}
       onGroupSelectionChange={

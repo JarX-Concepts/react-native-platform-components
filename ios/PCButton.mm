@@ -252,11 +252,15 @@ static UIFont *FontFromLabelStyle(const PCButtonLabelStyleStruct &style) {
     _view.menuItems = PCMenuItemsToArray(newProps.menu);
   }
 
-  // ios: {symbolEffect, symbolEffectTrigger}
+  // ios: {symbolEffect, symbolEffectTrigger, colorScheme}
   if (!prevProps || newProps.ios.symbolEffect != prevProps->ios.symbolEffect ||
       newProps.ios.symbolEffectTrigger != prevProps->ios.symbolEffectTrigger) {
     [_view setSymbolEffect:NSStringFromStd(newProps.ios.symbolEffect, @"")
                    trigger:NSStringFromStd(newProps.ios.symbolEffectTrigger, @"")];
+  }
+
+  if (!prevProps || newProps.ios.colorScheme != prevProps->ios.colorScheme) {
+    _view.colorScheme = NSStringFromStd(newProps.ios.colorScheme, @"system");
   }
 
   if (!prevProps || newProps.haptics != prevProps->haptics) {

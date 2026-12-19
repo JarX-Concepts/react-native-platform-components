@@ -76,6 +76,12 @@ import { ButtonGroup } from 'react-native-platform-components';
 | `accessibilityLabel` | `string`       | Screen-reader label. Defaults to `label`; give icon-only buttons one |
 | `testID`             | `string`       | Test ID of the native button, which has the label and takes the touches. Default: `${testID}-${value}`. A button folded into the overflow menu is found by its label. See [Test IDs in end-to-end tests](/guides/testing#test-ids-in-end-to-end-tests) |
 
+### iOS Props (`ios`)
+
+| Prop          | Type                             | Description |
+| ------------- | -------------------------------- | ----------- |
+| `colorScheme` | `'light' \| 'dark' \| 'system'` | Draws the buttons in the light or dark appearance whatever the app's, for glass over artwork that looks the same in both modes. Changes in place; ignored on Android and the web. See [Button](/components/button#over-fixed-artwork-ios). Default: `'system'` |
+
 ### Android Props (`android`)
 
 | Prop          | Type                           | Description                                                                                                                   |
@@ -236,6 +242,7 @@ It is a separate component rather than a ButtonGroup option because a split butt
 | `onMenuSelect`           | `(id: string, title: string) => void`                    | Called when a menu item is picked                                                            |
 | `onMenuOpen`             | `() => void`                                             | Called when the menu opens                                                                   |
 | `onMenuClose`            | `() => void`                                             | Called when the menu closes                                                                  |
+| `ios`                    | `{ colorScheme? }`                                       | As on [ButtonGroup](#ios-props-ios): forces a light or dark appearance on both buttons |
 | `android`                | `{ rippleColor?, strokeColor?, material? }`              | As on [Button](/components/button#android-props-android)                                     |
 | `testID`                 | `string`                                                 | Test ID of the main button; the trailing button gets `${testID}-menu`. Each has its own label and takes its own touches |
 

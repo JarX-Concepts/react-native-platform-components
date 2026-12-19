@@ -170,6 +170,11 @@ static inline bool IconEqual(const PCChipIconStruct &a, const PCChipIconStruct &
     _view.haptics.kind = NSStringFromStd(newProps.haptics, @"");
   }
 
+  // ios: {colorScheme}
+  if (!prevProps || newProps.ios.colorScheme != prevProps->ios.colorScheme) {
+    _view.colorScheme = NSStringFromStd(newProps.ios.colorScheme, @"system");
+  }
+
   const bool testIdChanged = !prevProps || newProps.testId != prevProps->testId;
 
   [super updateProps:props oldProps:oldProps];

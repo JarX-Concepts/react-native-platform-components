@@ -46,7 +46,7 @@ class PCFloatingToolbarViewManager :
   }
 
   override fun setIos(view: PCFloatingToolbarView, value: ReadableMap?) {
-    // iOS props are ignored on Android
+    // iOS props (effect, colorScheme...) are ignored on Android
   }
 
   // android: {variant}

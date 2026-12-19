@@ -15,6 +15,14 @@ export type FloatingActionButtonIconProps = Readonly<{
   iconTinted: string; // 'true' | 'false' — draw the image as a tinted template
 }>;
 
+/**
+ * iOS-specific configuration.
+ */
+export type FloatingActionButtonIOSProps = Readonly<{
+  /** 'light' | 'dark' | 'system' (overrideUserInterfaceStyle; system inherits) */
+  colorScheme?: string;
+}>;
+
 export interface FloatingActionButtonNativeProps extends ViewProps {
   /** The icon. */
   icon?: FloatingActionButtonIconProps;
@@ -48,6 +56,9 @@ export interface FloatingActionButtonNativeProps extends ViewProps {
    * 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error'
    */
   haptics?: string;
+
+  /** iOS-specific configuration (colorScheme). */
+  ios?: FloatingActionButtonIOSProps;
 
   /** Fired when the button is pressed. */
   onFabPress?: BubblingEventHandler<Readonly<{}>>;

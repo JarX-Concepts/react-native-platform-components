@@ -144,6 +144,22 @@ export interface ButtonGroupProps extends ViewProps {
   onSelectionChange?: (values: string[]) => void;
 
   /**
+   * iOS-specific configuration
+   */
+  ios?: {
+    /**
+     * Draws the buttons in light or dark appearance regardless of the app's
+     * (`overrideUserInterfaceStyle`), for glass buttons over artwork that
+     * stays light (or dark) in both modes. Live: changing it
+     * restyles the buttons in place. Ignored on Android and web.
+     * - `'light'` / `'dark'`: force that appearance
+     * - `'system'`: follow the app (default)
+     * @default 'system'
+     */
+    colorScheme?: 'light' | 'dark' | 'system';
+  };
+
+  /**
    * Android-specific configuration
    */
   android?: {
@@ -188,6 +204,7 @@ export function ButtonGroup(props: ButtonGroupProps): React.ReactElement {
     haptics,
     onPress,
     onSelectionChange,
+    ios,
     android,
     testID,
     ...viewProps
@@ -233,6 +250,11 @@ export function ButtonGroup(props: ButtonGroupProps): React.ReactElement {
     [onSelectionChange]
   );
 
+  const nativeIOS = useMemo(
+    () => ({ colorScheme: ios?.colorScheme ?? 'system' }),
+    [ios?.colorScheme]
+  );
+
   const nativeAndroid = useMemo(
     () => ({ material: android?.material ?? 'expressive' }),
     [android?.material]
@@ -266,6 +288,7 @@ export function ButtonGroup(props: ButtonGroupProps): React.ReactElement {
       onGroupSelectionChange={
         onSelectionChange ? handleSelectionChange : undefined
       }
+      ios={nativeIOS}
       android={nativeAndroid}
       testID={testID}
       {...viewProps}

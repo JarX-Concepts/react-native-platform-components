@@ -169,6 +169,9 @@ class PCChipGroupViewManager :
     view.haptics = PCHaptics.configure(view, value)
   }
 
+  // ios: {colorScheme}, iOS only
+  override fun setIos(view: PCChipGroupView, value: ReadableMap?) {}
+
   // --- Events ---
   private class ChipGroupEvent(
     surfaceId: Int,

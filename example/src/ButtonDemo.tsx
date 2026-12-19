@@ -1,14 +1,26 @@
 // ButtonDemo.tsx
 import React, { useMemo, useState } from 'react';
-import { Image, Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  Image,
+  Platform,
+  PlatformColor,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 import {
   Button,
   ButtonGroup,
+  Chip,
+  FloatingActionButton,
+  FloatingToolbar,
   type ButtonShape,
   type ButtonSize,
   type ButtonVariant,
   type ContextMenuAction,
   type Haptics,
+  LiquidGlass,
   type PlatformIcon,
   SelectionMenu,
   SplitButton,
@@ -85,6 +97,14 @@ const SORT_ICON: PlatformIcon = {
   ios: { type: 'sfSymbol', name: 'arrow.up.arrow.down' },
   android: { type: 'drawable', name: 'sort' },
 };
+
+// The appearance of the glass over the light artwork (ios.colorScheme)
+type ArtworkScheme = 'system' | 'light' | 'dark';
+const ARTWORK_SCHEMES: { label: string; value: ArtworkScheme }[] = [
+  { label: 'System', value: 'system' },
+  { label: 'Light', value: 'light' },
+  { label: 'Dark', value: 'dark' },
+];
 
 type SortKey = 'name' | 'date' | 'size';
 const SORT_KEYS: { id: SortKey; title: string }[] = [
@@ -248,6 +268,7 @@ export function ButtonDemo(): React.JSX.Element {
   const [overflowPressed, setOverflowPressed] = useState<string | null>(null);
   const [statementPicked, setStatementPicked] = useState(false);
   const [textCap, setTextCap] = useState(true);
+  const [artworkScheme, setArtworkScheme] = useState<ArtworkScheme>('light');
 
   const menu = useMemo(() => sortMenu(sortBy), [sortBy]);
   const toggled = [
@@ -779,6 +800,82 @@ export function ButtonDemo(): React.JSX.Element {
         </View>
       </Section>
 
+      {/* Artwork that stays light in both modes, like a welcome screen's
+          illustration. In dark mode glass takes the dark material and turns
+          muddy over it; ios.colorScheme 'light' keeps these light. The text
+          in the LiquidGlass uses a system color (PlatformColor), which
+          follows the glass's appearance */}
+      <Section title="Light Artwork">
+        <View testID="button-artwork" style={styles.artwork}>
+          <View style={styles.artworkSun} />
+          <View style={styles.artworkHill} />
+          <View style={styles.wrap}>
+            <Button
+              testID="button-artwork-start"
+              label="Get Started"
+              variant="prominentGlass"
+              ios={{ colorScheme: artworkScheme }}
+              onPress={() => setLastPressed('get started')}
+              {...common}
+            />
+            <Button
+              testID="button-artwork-sign-in"
+              label="Sign In"
+              variant="glass"
+              ios={{ colorScheme: artworkScheme }}
+              onPress={() => setLastPressed('sign in')}
+              {...common}
+            />
+            <LiquidGlass
+              testID="button-artwork-glass"
+              cornerStyle="capsule"
+              ios={{ colorScheme: artworkScheme }}
+              style={styles.artworkGlass}
+            >
+              <Text style={styles.artworkGlassText}>Glass</Text>
+            </LiquidGlass>
+          </View>
+          <View style={styles.wrap}>
+            <Chip
+              testID="button-artwork-chip"
+              label="Tour"
+              ios={{ colorScheme: artworkScheme }}
+            />
+            <FloatingActionButton
+              testID="button-artwork-fab"
+              icon={{ ios: 'plus', android: 'add' }}
+              size="small"
+              accessibilityLabel="Add"
+              ios={{ colorScheme: artworkScheme }}
+            />
+            {/* The toolbar's appearance reaches the Button in it */}
+            <FloatingToolbar
+              testID="button-artwork-toolbar"
+              ios={{ colorScheme: artworkScheme }}
+              style={styles.artworkToolbar}
+            >
+              <Button label="Skip" variant="text" />
+            </FloatingToolbar>
+          </View>
+          <ButtonGroup
+            testID="button-artwork-scheme"
+            variant="glass"
+            selection="single"
+            selectedValues={[artworkScheme]}
+            buttons={ARTWORK_SCHEMES.map(({ label, value }) => ({
+              label,
+              value,
+              testID: `button-artwork-scheme-${value}`,
+            }))}
+            onSelectionChange={([value]) =>
+              value && setArtworkScheme(value as ArtworkScheme)
+            }
+            ios={{ colorScheme: artworkScheme }}
+            size={size}
+          />
+        </View>
+      </Section>
+
       {/* SF Symbol effects: a trigger plays the effect once per change,
           without one it repeats */}
       {Platform.OS === 'ios' && (
@@ -993,5 +1090,41 @@ const styles = StyleSheet.create({
   backdrop: {
     backgroundColor: '#3B6E8F',
     paddingVertical: 12,
+  },
+  // Light in both modes, like a welcome screen's illustration
+  artwork: {
+    backgroundColor: '#F4EBDD',
+    borderRadius: 12,
+    gap: 12,
+    overflow: 'hidden',
+    padding: 12,
+  },
+  artworkSun: {
+    position: 'absolute',
+    top: -30,
+    right: -20,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: '#F9D9A6',
+  },
+  artworkHill: {
+    position: 'absolute',
+    bottom: -80,
+    left: -40,
+    width: 260,
+    height: 140,
+    borderRadius: 130,
+    backgroundColor: '#DCE8D2',
+  },
+  artworkToolbar: { alignSelf: 'auto' },
+  artworkGlass: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  // iOS: a system color, resolved in the glass's appearance, not the app's.
+  // Elsewhere the panel is light in both modes, so the text stays dark
+  artworkGlassText: {
+    color: Platform.OS === 'ios' ? PlatformColor('labelColor') : '#1C1B1F',
   },
 });

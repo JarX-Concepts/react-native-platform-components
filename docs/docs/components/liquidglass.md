@@ -33,7 +33,7 @@ Native glass morphism effect using **UIGlassEffect** on iOS 26+. On Android and 
 | `effect`      | `'clear' \| 'regular' \| 'none'` | Glass effect intensity (default: `'regular'`)        |
 | `interactive` | `boolean`                        | Enable touch interaction feedback (default: `false`) |
 | `tintColor`   | `string`                         | Overlay tint color (hex string)                      |
-| `colorScheme` | `'light' \| 'dark' \| 'system'`  | Appearance mode (default: `'system'`)                |
+| `colorScheme` | `'light' \| 'dark' \| 'system'`  | Draws the glass and its content in the light or dark appearance whatever the app's. See [Appearance](#appearance) (default: `'system'`) |
 
 ### Android Props (`android`)
 
@@ -84,6 +84,21 @@ Corner configurations are iOS 26 API. Elsewhere, `'capsule'` rounds to half the 
 | --- |
 | ![The same card on Android: the capsule is rounded to half its height, the concentric card uses its 8 dp cornerRadius](/img/components/liquidglass/corners-android.webp) |
 
+### Appearance
+
+`ios.colorScheme` sets the glass view's `overrideUserInterfaceStyle`: `'light'` or `'dark'` force that appearance, `'system'` (default) follows the app. Use it for glass over artwork that looks the same in both modes, where the dark glass of dark mode turns muddy. It changes in place.
+
+It reaches the React children too, since they are subviews of the glass. Colors that UIKit resolves per appearance follow the glass: system colors with `PlatformColor('labelColor')` and the like, and `DynamicColorIOS`. Colors picked in JavaScript, for example from `useColorScheme()`, follow the app and don't change. So a forced-light glass in a dark app should use system or dynamic colors for its text, or fixed ones.
+
+```tsx
+<LiquidGlass cornerStyle="capsule" ios={{ colorScheme: 'light' }}>
+  {/* labelColor resolves in the light appearance: dark text */}
+  <Text style={{ color: PlatformColor('labelColor') }}>Glass</Text>
+</LiquidGlass>
+```
+
+On iOS 26 the glass also takes a light or dark look from what is behind it, and gives its content that look; over light artwork it is often light already. iOS 27's glass follows the appearance. In a `LiquidGlassContainer`, set the same `colorScheme` on each glass. [Button](/components/button#over-fixed-artwork-ios), ButtonGroup, SplitButton, FloatingActionButton, Chip, ChipGroup, FloatingToolbar and [GlassDisclosure](/components/glassdisclosure) take the same prop. Before iOS 26 the view has no effect, but its content still takes the appearance. Android and the web ignore it.
+
 ### Platform Behavior
 
 | Platform      | iOS 26+             | iOS < 26    | Android      |
@@ -102,6 +117,12 @@ Corner configurations are iOS 26 API. Elsewhere, `'capsule'` rounds to half the 
 2. **Background content**: Glass effects work best over images or colorful backgrounds
 3. **Interactive mode**: Only applies on mount; cannot be toggled after initial render
 4. **Android fallback**: Set `android.fallbackBackgroundColor` for a semi-transparent background
+
+### Glass and opacity
+
+Don't put glass under a view whose `opacity` is animated. Apple's guidance for visual effect views is to leave their alpha, and their superviews', at 1: below 1, effects look wrong or don't show at all. Glass animates its own appearance instead: mount it (inside a container on screen it materializes), or animate `ios.effect` from `'none'` to an effect, and fade the content around it rather than the glass.
+
+When glass does sit under a fading view, such as a tab faded in with `Animated` or Reanimated, the library makes sure it appears. UIKit doesn't build glass for a view that counts as hidden, and works that out when the view is added: glass added while an ancestor's opacity is below 0.01 counts as hidden until an ancestor's `alpha` or `isHidden` changes through UIKit. React Native sets the layer's opacity instead, which UIKit doesn't see, so the glass used to stay a hole, title and all, after the fade. `LiquidGlass`, `Button`, `ButtonGroup`, `SplitButton`, `Chip`, `ChipGroup`, `FloatingActionButton` and `FloatingToolbar` now watch for that case: when the opacity above them passes 0.01, they have UIKit work out their visibility again (they set the faded view's `alpha` to 0 and back in one update, which changes nothing on screen), and the glass materializes during the rest of the fade. UIKit glass in your app's own native views needs the same: fade it with `UIView.alpha`, or keep it out of faded views.
 
 ## LiquidGlassContainer
 

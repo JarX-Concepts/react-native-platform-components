@@ -76,6 +76,18 @@ export interface FloatingToolbarProps extends ViewProps {
      * Default: the ScrollView's own (`'automatic'` unless changed).
      */
     scrollEdgeEffect?: FloatingToolbarScrollEdgeEffect;
+
+    /**
+     * Draws the toolbar and its actions in light or dark appearance
+     * regardless of the app's (`overrideUserInterfaceStyle`), for glass over
+     * artwork that stays light (or dark) in both modes. It reaches the
+     * children, such as `Button`s. Live: changing it restyles the toolbar in
+     * place. Ignored on Android and web.
+     * - `'light'` / `'dark'`: force that appearance
+     * - `'system'`: follow the app (default)
+     * @default 'system'
+     */
+    colorScheme?: 'light' | 'dark' | 'system';
   };
 
   /**
@@ -117,6 +129,7 @@ export function FloatingToolbar(
       effect: ios.effect ?? 'regular',
       interactive: ios.interactive ?? false,
       scrollEdgeEffect: ios.scrollEdgeEffect ?? '',
+      colorScheme: ios.colorScheme ?? 'system',
     };
   }, [ios]);
 

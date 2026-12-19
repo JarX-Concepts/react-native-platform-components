@@ -193,7 +193,7 @@ class PCButtonViewManager :
     view.applyMenu(PCMenuSupport.parseItems(value))
   }
 
-  // ios: symbol effects, iOS only
+  // ios: symbol effects and color scheme, iOS only
   override fun setIos(view: PCButtonView, value: ReadableMap?) {}
 
   // --- Events ---

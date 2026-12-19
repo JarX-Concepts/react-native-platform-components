@@ -38,6 +38,12 @@ public final class PCFloatingToolbarView: UIView {
         didSet { if oldValue != scrollEdgeEffect { applyScrollEdge() } }
     }
 
+    /// "light" | "dark" | "system": the appearance this view and its
+    /// subviews draw in (`overrideUserInterfaceStyle`); "system" inherits.
+    public var colorScheme: String = "system" {
+        didSet { overrideUserInterfaceStyle = PCButtonSupport.interfaceStyle(colorScheme) }
+    }
+
     /// Slide past the scroll view's edge while its content scrolls down
     public var hideOnScroll: Bool = false {
         didSet { if !hideOnScroll { setScrollHidden(false) } }
@@ -120,8 +126,16 @@ public final class PCFloatingToolbarView: UIView {
         }
     }
 
+    /// Brings the glass back when the toolbar was added under a transparent
+    /// ancestor (see PCGlassVisibility).
+    private lazy var glassVisibility = PCGlassVisibility(
+        view: self,
+        mayHaveGlass: { true }
+    )
+
     public override func didMoveToWindow() {
         super.didMoveToWindow()
+        glassVisibility.viewDidMoveToWindow()
         // Off screen, the scroll view gets its edge effect back
         if window == nil {
             unlinkScrollView()

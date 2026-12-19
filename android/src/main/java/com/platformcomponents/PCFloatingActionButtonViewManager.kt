@@ -101,6 +101,9 @@ class PCFloatingActionButtonViewManager :
     view.haptics = PCHaptics.configure(view, value)
   }
 
+  // ios: {colorScheme}, iOS only
+  override fun setIos(view: PCFloatingActionButtonView, value: ReadableMap?) {}
+
   override fun setScrollViewNativeID(view: PCFloatingActionButtonView, value: String?) {
     view.applyScrollViewNativeID(value ?: "")
   }

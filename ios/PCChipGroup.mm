@@ -217,6 +217,11 @@ static inline NSArray<NSString *> *NSArrayFromStd(const std::vector<std::string>
     _view.haptics.kind = NSStringFromStd(newProps.haptics, @"");
   }
 
+  // ios: {colorScheme}
+  if (!prevProps || newProps.ios.colorScheme != prevProps->ios.colorScheme) {
+    _view.colorScheme = NSStringFromStd(newProps.ios.colorScheme, @"system");
+  }
+
   [super updateProps:props oldProps:oldProps];
 
   // Update measurements when props change that affect layout

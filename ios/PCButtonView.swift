@@ -117,6 +117,12 @@ public final class PCButtonView: UIView {
     /// included), the menu handler on a pick
     public let haptics = PCHaptics()
 
+    /// "light" | "dark" | "system": the appearance this view and its
+    /// subviews draw in (`overrideUserInterfaceStyle`); "system" inherits.
+    public var colorScheme: String = "system" {
+        didSet { overrideUserInterfaceStyle = PCButtonSupport.interfaceStyle(colorScheme) }
+    }
+
     // MARK: - Events back to ObjC++
 
     public var onPress: (() -> Void)?
@@ -167,6 +173,13 @@ public final class PCButtonView: UIView {
     /// "" or an effect name; see `setSymbolEffect`.
     private var symbolEffect = ""
     private var symbolEffectTrigger = ""
+
+    /// Brings the glass back when the button was added under a transparent
+    /// ancestor (see PCGlassVisibility).
+    private lazy var glassVisibility = PCGlassVisibility(
+        view: self,
+        mayHaveGlass: { [weak self] in self.map { PCButtonSupport.isGlass($0.variant) } ?? false }
+    )
 
     // MARK: - Init
 
@@ -430,6 +443,11 @@ public final class PCButtonView: UIView {
             }
             config.imageColorTransformer = UIConfigurationColorTransformer { _ in color }
         }
+    }
+
+    public override func didMoveToWindow() {
+        super.didMoveToWindow()
+        glassVisibility.viewDidMoveToWindow()
     }
 
     // A scaled or capped title font is fixed, so it is rebuilt when the text

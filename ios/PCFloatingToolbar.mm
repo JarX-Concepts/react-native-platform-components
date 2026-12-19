@@ -82,6 +82,10 @@ using namespace facebook::react;
   if (!prevProps || newIos.scrollEdgeEffect != oldIos.scrollEdgeEffect) {
     _view.scrollEdgeEffect = [NSString stringWithUTF8String:newIos.scrollEdgeEffect.c_str()];
   }
+  // ios.colorScheme: "light" | "dark" | "system" ("" inherits too)
+  if (!prevProps || newIos.colorScheme != oldIos.colorScheme) {
+    _view.colorScheme = [NSString stringWithUTF8String:newIos.colorScheme.c_str()];
+  }
 
   // The linked ScrollView and hide on scroll
   if (!prevProps || newProps.scrollViewNativeID != prevProps->scrollViewNativeID) {
