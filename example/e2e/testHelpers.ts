@@ -350,20 +350,39 @@ export const selectDemo = async (label: string) => {
   await pause(1000);
 };
 
+const isTextField = async (testID: string) => {
+  if (!isAndroid()) return false;
+  try {
+    await expect(
+      element(by.id(testID).and(by.type('android.widget.EditText')))
+    ).toExist();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const selectMenuOption = async (
   menuId: string,
   optionLabel: string,
   currentLabel?: string
 ) => {
   // An embedded SelectionMenu's testID is on its field (the iOS menu button,
-  // the Android Spinner or Material text field), labeled by what it shows
+  // the Android Spinner or Material text field), labeled by what it shows.
+  // The Material (`m3`) field is an EditText, whose label Detox reads from
+  // its content description: its text shows the option.
   if (currentLabel) {
-    await waitFor(element(by.id(menuId)))
-      .toHaveLabel(currentLabel)
-      .withTimeout(5000);
+    const field = waitFor(element(by.id(menuId)));
+    await (
+      (await isTextField(menuId))
+        ? field.toHaveText(currentLabel)
+        : field.toHaveLabel(currentLabel)
+    ).withTimeout(5000);
   }
   await element(by.id(menuId)).tap();
   if (isAndroid()) {
+    // The Spinner's list and the Material dropdown's (a modal popup, which
+    // Espresso searches) are both a DropDownListView
     const option = element(
       by
         .text(optionLabel)

@@ -1039,4 +1039,21 @@ describe('GlassDisclosure mock', () => {
     press(byTestID(tree, 'card-close'));
     expect(onExpandedChange).toHaveBeenLastCalledWith(false);
   });
+  it('renders the pill indicator while the pill is closed', () => {
+    const element = (expanded: boolean) => (
+      <GlassDisclosure
+        testID="card"
+        expanded={expanded}
+        onExpandedChange={() => {}}
+        title="concept-plans"
+        pillIndicator
+      />
+    );
+    const tree = render(element(false));
+    expect(byTestID(tree, 'card-indicator')).toBeDefined();
+    act(() => tree.update(element(true)));
+    expect(
+      tree.root.findAll((node) => node.props.testID === 'card-indicator')
+    ).toHaveLength(0);
+  });
 });

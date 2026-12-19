@@ -209,6 +209,46 @@ describe('Native regression cases', () => {
     }
   });
 
+  // The Material exposed dropdown's list is a modal popup, which Espresso
+  // searches as it does the Spinner's (#233)
+  it('picks from and dismisses the Material dropdown of an embedded menu', async () => {
+    if (!isAndroid()) {
+      return;
+    }
+    await selectCase('options');
+    const field = element(by.id('regression-m3-menu'));
+    await selectMenuOption(
+      'regression-m3-menu',
+      'Second option',
+      'First option'
+    );
+    await expectText('regression-m3-request', 'second:1');
+    await expectText('regression-m3-calls', '1');
+    await waitFor(field).toHaveText('Second option').withTimeout(5000);
+
+    // Back closes the list without a pick
+    await field.tap();
+    const option = element(
+      by
+        .text('First option')
+        .withAncestor(by.type('android.widget.DropDownListView'))
+    );
+    await waitFor(option).toBeVisible().withTimeout(5000);
+    await device.pressBack();
+    await waitFor(option).not.toExist().withTimeout(5000);
+    await expect(field).toHaveText('Second option');
+    await expectText('regression-m3-calls', '1');
+
+    // and the field opens it again
+    await selectMenuOption(
+      'regression-m3-menu',
+      'First option',
+      'Second option'
+    );
+    await expectText('regression-m3-request', 'first:0');
+    await expectText('regression-m3-calls', '2');
+  });
+
   it('forwards image credentials and bodies and isolates cached accounts', async () => {
     const server = await startImageServer();
     try {
