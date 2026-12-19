@@ -1,8 +1,8 @@
 // SelectionMenu.tsx
 import React, { useCallback, useMemo } from 'react';
-import { Platform, type ViewProps } from 'react-native';
+import { Platform, type ColorValue, type ViewProps } from 'react-native';
 
-import { useFormSectionRow } from './FormSectionContext';
+import { useFormSectionMessage, useFormSectionRow } from './FormSectionContext';
 import NativeSelectionMenu, {
   type SelectionMenuNativeOption,
   type SelectionMenuSelectEvent,
@@ -103,15 +103,125 @@ export interface SelectionMenuProps extends ViewProps {
   fieldPaddingHorizontal?: number;
 
   /**
+   * Embedded only: the field's label, as on `TextField`.
+   * - iOS: a caption above the field (the rounded rect or the pop-up
+   *   button). In a `FormSection` row, the label at the row's leading edge
+   *   and the value at its trailing edge, as a native form picker (see
+   *   `ios.labelPlacement`). It is the field's accessibility label, with
+   *   the shown option as its value, unless `accessibilityLabel` is set.
+   * - Android `m3`: the Material floating label; the `placeholder` then
+   *   shows inside the field only while the label is floated, as on
+   *   `TextField`.
+   * - Android `system`: the Spinner has no label: it shows the
+   *   `placeholder`, else the label, while nothing is selected, as the
+   *   platform `TextField` does, and the label is its accessibility label.
+   * - Web: a caption above the `<select>`, which it labels.
+   */
+  label?: string;
+
+  /** Embedded only: helper text below the field, as on `TextField`. */
+  supportingText?: string;
+
+  /**
+   * Embedded only: error state, as on `TextField`. A string is shown below
+   * the field in place of the supporting text; `true` marks the field as
+   * invalid and keeps the supporting text, in the error color. With no
+   * message and no supporting text, `true` only changes the field's colors
+   * and adds nothing below it.
+   *
+   * In an iOS `FormSection` a string is listed under the card instead, in
+   * the section footer, as in UIKit's grouped lists, so the row keeps its
+   * height; the field keeps its error colors and its supporting text, and
+   * VoiceOver reads the message as the field's hint.
+   */
+  error?: boolean | string;
+
+  /**
+   * Embedded only: test identifier of the line below the field: the
+   * supporting text, or the error message in its place. Its text is the
+   * message, so `toHaveText` works on it. In an iOS `FormSection`, while
+   * the error message is listed under the card, it identifies the message
+   * there.
+   */
+  supportingTextTestID?: string;
+
+  /**
+   * Embedded only: keep the line below the field even while it's empty, so
+   * an error or supporting text appearing doesn't change the field's height
+   * and the form below doesn't move. Default: `false`.
+   */
+  reserveSupportingText?: boolean;
+
+  /**
+   * Embedded only: color of the label, message and (where the field draws
+   * an outline in the error state) the outline in the error state. Default:
+   * the system red / Material error color.
+   */
+  errorColor?: ColorValue;
+
+  /**
+   * Embedded only: background of the field's box, as on `TextField`: the
+   * iOS rounded rect (or the borderless button's area) and the Material
+   * dropdown's outlined or filled box. The Android `system` Spinner has no
+   * box and ignores it. The host `style.backgroundColor` paints the whole
+   * view.
+   */
+  containerColor?: ColorValue;
+
+  /**
+   * Embedded only: largest scale the field's text may reach with the
+   * system text size (Dynamic Type / font scale), as on React Native
+   * `Text` and `TextField`: `2` caps a 17pt font at 34pt. Unset or `0`: no
+   * cap. Applies to the shown option or placeholder, the label and the
+   * supporting text; the open menu is the system's and keeps the system
+   * size.
+   */
+  maxFontSizeMultiplier?: number;
+
+  /**
    * iOS-specific configuration.
    */
   ios?: {
     /**
-     * Embedded only: `'none'` (default), a borderless pop-up button with
-     * the tint color, or `'roundedRect'`, a field box drawn like
+     * Embedded only: `'none'` (default), a borderless pop-up button: the
+     * selected option in the tint color, the placeholder in the placeholder
+     * color, and a tinted chevron. Or `'roundedRect'`, a field box drawn like
      * `TextField`'s rounded rect, so a picker row lines up with text fields.
      */
     borderStyle?: 'none' | 'roundedRect';
+
+    /**
+     * Embedded only: where the `label` sits, as on `TextField`: above the
+     * field (default), or in a leading column with the field beside it,
+     * the layout of the grouped forms in Contacts and Settings.
+     *
+     * In a `FormSection` the default is `'leading'`, and a borderless menu
+     * is drawn as a native form picker (SwiftUI's menu `Picker` in a
+     * `Form`): the label at the row's leading edge at its own width, the
+     * value and chevron at the trailing edge, and the value under the label
+     * when the two don't fit on one line or the text size is an
+     * accessibility size. `labelWidth` and `leadingFallback` don't apply to
+     * that row. A `'roundedRect'` menu keeps the leading column of a
+     * `TextField` row, with the section's `labelWidth`.
+     */
+    labelPlacement?: 'above' | 'leading';
+
+    /**
+     * Embedded only: width of the leading label column, in points. A
+     * borderless menu's `FormSection` row has no column: its label takes
+     * its own width. Default: the `FormSection`'s `labelWidth`, else 100.
+     */
+    labelWidth?: number;
+
+    /**
+     * Embedded only: what a `'leading'` label does when it doesn't fit
+     * beside the field, as on `TextField`. `'above'` (default) moves it
+     * above the field when it is wider than `labelWidth` or the text size
+     * setting is an accessibility size, as Apple's lists do. `'none'` keeps
+     * the column and wraps the label inside it. A borderless menu's
+     * `FormSection` row follows the native form instead.
+     */
+    leadingFallback?: 'above' | 'none';
   };
 
   android?: {
@@ -197,6 +307,14 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
     onRequestClose,
     minFieldHeight,
     fieldPaddingHorizontal,
+    label,
+    supportingText,
+    error,
+    supportingTextTestID,
+    reserveSupportingText,
+    errorColor,
+    containerColor,
+    maxFontSizeMultiplier,
     ios,
     android,
     accessibilityLabel,
@@ -206,7 +324,13 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
   const embedded = presentation === 'embedded';
   // In an iOS FormSection: the embedded field is 44pt already, so the
   // section's row only adds the rest of its height
-  useFormSectionRow(embedded ? 'touchTarget' : null);
+  const section = useFormSectionRow(embedded ? 'touchTarget' : null);
+  // The error message of an embedded field in an iOS FormSection goes under
+  // the card, as a TextField's does
+  const inFooter = useFormSectionMessage(
+    embedded && error && typeof error === 'string' ? error : null,
+    { testID: supportingTextTestID }
+  );
 
   const selectedData = useMemo(
     () => normalizeSelectedData(selected),
@@ -225,11 +349,11 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
 
   const handleSelect = useCallback(
     (e: { nativeEvent: SelectionMenuSelectEvent }) => {
-      const { index, label, data } = e.nativeEvent;
+      const { index, label: optionLabel, data } = e.nativeEvent;
       const option = options[index];
       if (disabled || !option || option.disabled || option.data !== data)
         return;
-      onSelect?.(data, label, index);
+      onSelect?.(data, optionLabel, index);
     },
     [disabled, onSelect, options]
   );
@@ -249,10 +373,42 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
     };
   }, [android]);
 
-  const nativeIos = useMemo(
-    () => (ios ? { borderStyle: ios.borderStyle ?? 'none' } : undefined),
-    [ios]
-  );
+  // An iOS FormSection row: a native form picker ('formRow': the label at
+  // the leading edge, the value at the trailing edge), or a rounded-rect
+  // menu with TextField's leading label column, the section's labelWidth.
+  // Unset outside a section and in modal mode.
+  const nativeIos = useMemo(() => {
+    const inSection = embedded && section != null;
+    if (!ios && !inSection) return undefined;
+    const placement = ios?.labelPlacement;
+    return {
+      borderStyle: ios?.borderStyle ?? 'none',
+      labelPlacement: inSection
+        ? placement === 'above'
+          ? 'above'
+          : 'formRow'
+        : (placement ?? ''),
+      labelWidth: ios?.labelWidth ?? (inSection ? section?.labelWidth : 0) ?? 0,
+      leadingFallback: ios?.leadingFallback ?? '',
+    };
+  }, [ios, embedded, section]);
+
+  // The field around the embedded menu, as on TextField. The modal menu has
+  // no field: it gets none of it.
+  const field = embedded
+    ? {
+        label: label ?? '',
+        supportingText: supportingText ?? '',
+        errorState: error ? 'error' : 'none',
+        errorText: typeof error === 'string' ? error : '',
+        errorTextDisplay: inFooter ? 'accessibility' : 'inline',
+        supportingTextTestID: inFooter ? '' : (supportingTextTestID ?? ''),
+        supportingLine: reserveSupportingText ? 'reserved' : 'auto',
+        errorColor,
+        containerColor,
+        maxFontSizeMultiplier: maxFontSizeMultiplier ?? 0,
+      }
+    : undefined;
 
   // On Android, force a fresh native view when structural props change so the
   // widget gets a clean measurement cycle (TextInputLayout caches aggressively).
@@ -276,6 +432,7 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
       haptics={haptics ?? ''}
       minFieldHeight={minFieldHeight ?? 0}
       fieldPaddingHorizontal={fieldPaddingHorizontal ?? -1}
+      {...field}
       onSelect={onSelect ? handleSelect : undefined}
       onRequestClose={onRequestClose ? handleRequestClose : undefined}
       ios={nativeIos}

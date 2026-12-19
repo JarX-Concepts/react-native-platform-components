@@ -297,8 +297,8 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
         (borderStyle.isEmpty || borderStyle == "roundedRect")
             && (activeColor != nil || outlineColor != nil || containerColor != nil || fieldPaddingHorizontal >= 0)
     }
-    private var leadingColumnWidth: CGFloat { labelWidth > 0 ? labelWidth : 100 }
-    private let leadingSpacing: CGFloat = 8
+    private var leadingColumnWidth: CGFloat { labelWidth > 0 ? labelWidth : PCFieldSupport.defaultLabelWidth }
+    private let leadingSpacing = PCFieldSupport.leadingSpacing
 
     // MARK: - Events back to ObjC++
 
@@ -351,8 +351,8 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
 
     // MARK: - Layout metrics
 
-    private let captionSpacing: CGFloat = 6
-    private let footerSpacing: CGFloat = 4
+    private let captionSpacing = PCFieldSupport.captionSpacing
+    private let footerSpacing = PCFieldSupport.footerSpacing
     private let singleLineMinHeight: CGFloat = 34
     private let textViewInsets = UIEdgeInsets(top: 7, left: 4, bottom: 7, right: 4)
     /// The drawn box's text padding, UIKit's rounded-rect padding
@@ -802,18 +802,16 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
 
     /// Supporting text, error message and counter below the field.
     private func applyFooter() {
-        let showsError = errorState == "error"
-        let inlineError = errorTextDisplay != "accessibility"
-        let message = showsError && inlineError && !errorText.isEmpty ? errorText : supportingText
-        // A message shown elsewhere is the input's hint, read after its value
-        let hint = showsError && !inlineError && !errorText.isEmpty ? errorText : nil
+        let (message, hint) = PCFieldSupport.footer(
+            errorState: errorState,
+            errorText: errorText,
+            errorTextDisplay: errorTextDisplay,
+            supportingText: supportingText
+        )
         textField.accessibilityHint = hint
         textView.accessibilityHint = hint
-        footerLabel.text = message
-        footerLabel.isHidden = message.isEmpty && !reserveSupportingText
-        footerLabel.accessibilityIdentifier = supportingTextTestID.isEmpty ? nil : supportingTextTestID
-        // A reserved, empty line has nothing to read out
-        footerLabel.isAccessibilityElement = !message.isEmpty
+        PCFieldSupport.applyFooter(
+            footerLabel, message: message, reserved: reserveSupportingText, testID: supportingTextTestID)
 
         if characterCount {
             let count = (text as NSString).length
@@ -833,19 +831,8 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
     /// `base` replaces the style's own font (the `textStyle` font, given at
     /// its default-size point size), scaled along the style's curve.
     private func scaledFont(_ style: UIFont.TextStyle, base: UIFont? = nil) -> UIFont {
-        let font = base ?? .preferredFont(
-            forTextStyle: style,
-            compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)
-        )
-        let metrics = UIFontMetrics(forTextStyle: style)
-        if maxFontSizeMultiplier >= 1 {
-            return metrics.scaledFont(
-                for: font,
-                maximumPointSize: font.pointSize * maxFontSizeMultiplier,
-                compatibleWith: traitCollection
-            )
-        }
-        return metrics.scaledFont(for: font, compatibleWith: traitCollection)
+        PCFieldSupport.scaledFont(
+            style, base: base, maxFontSizeMultiplier: maxFontSizeMultiplier, traits: traitCollection)
     }
 
     private var inputFont: UIFont { scaledFont(.body, base: textFont) }
@@ -855,14 +842,14 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
     /// stack the label above the value at the accessibility text sizes, and
     /// when the label is too wide for its column.
     private func resolveLeadingLabel() -> Bool {
-        guard labelPlacement == "leading", !label.isEmpty else { return false }
-        if leadingFallback == "none" { return true }
-        // Decided by the text size setting, as Apple's lists do, so the label
-        // stacks even where maxFontSizeMultiplier keeps the text smaller
-        if traitCollection.preferredContentSizeCategory.isAccessibilityCategory { return false }
-        let font = scaledFont(.body)
-        let width = ceil((label as NSString).size(withAttributes: [.font: font]).width)
-        return width <= leadingColumnWidth
+        PCFieldSupport.keepsLeadingLabel(
+            label: label,
+            placement: labelPlacement,
+            fallback: leadingFallback,
+            columnWidth: leadingColumnWidth,
+            font: scaledFont(.body),
+            traits: traitCollection
+        )
     }
 
     private func applyFonts() {
@@ -1382,12 +1369,8 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
                 : ceil(counterLabel.sizeThatFits(CGSize(width: fieldWidth, height: .greatestFiniteMagnitude)).width) + 8
             let messageWidth = max(1, fieldWidth - counterWidth)
             // A reserved line is at least one line tall while it's empty
-            let messageHeight = footerLabel.isHidden
-                ? 0
-                : max(
-                    ceil(footerLabel.sizeThatFits(CGSize(width: messageWidth, height: .greatestFiniteMagnitude)).height),
-                    reserveSupportingText ? ceil(footerLabel.font.lineHeight) : 0
-                )
+            let messageHeight = PCFieldSupport.footerHeight(
+                footerLabel, width: messageWidth, reserved: reserveSupportingText)
             let counterHeight = counterLabel.isHidden ? 0 : ceil(counterLabel.font.lineHeight)
             footerHeight = max(messageHeight, counterHeight)
         }

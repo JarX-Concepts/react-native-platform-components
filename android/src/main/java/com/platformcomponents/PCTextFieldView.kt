@@ -25,8 +25,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.util.TypedValue
 import android.view.MotionEvent
-import androidx.core.widget.TextViewCompat
-import androidx.appcompat.R as AppCompatR
 import com.facebook.react.bridge.WritableNativeMap
 import com.facebook.react.uimanager.PixelUtil
 import com.facebook.react.uimanager.ReactCompoundViewGroup
@@ -63,9 +61,6 @@ class PCTextFieldView(context: Context) :
 
   companion object {
     private const val TAG = "PCTextField"
-
-    /** Holds the line below a Material field when there's no text for it. */
-    private const val LINE_PLACEHOLDER = " "
   }
 
   // --- State Wrapper for Fabric state updates ---
@@ -619,14 +614,7 @@ class PCTextFieldView(context: Context) :
         contentDescription = spokenLabel.ifEmpty { null }
         isEnabled = fieldEnabled
       }
-      val helper = TextView(context).apply {
-        layoutParams = LinearLayout.LayoutParams(
-          ViewGroup.LayoutParams.MATCH_PARENT,
-          ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { marginStart = dp(4); topMargin = dp(2) }
-        TextViewCompat.setTextAppearance(this, android.R.style.TextAppearance_Material_Small)
-        visibility = View.GONE
-      }
+      val helper = PCTextInputSupport.createSystemHelper(context)
       column.addView(edit)
       column.addView(helper)
       addView(column)
@@ -809,95 +797,39 @@ class PCTextFieldView(context: Context) :
     requestLayout()
   }
 
+  /** The line below the field: the supporting text and the error state. */
+  private val lineText: PCTextInputSupport.LineText
+    get() = PCTextInputSupport.LineText(
+      supportingText, errorState, errorText, reserveSupportingText, supportingTextTestID
+    )
+
+  /** The Material field's helper text and error (see PCTextInputSupport.SupportingLine). */
+  private val supportingLine = PCTextInputSupport.SupportingLine()
+
   private fun applyHelperAndError() {
     val til = layout
     if (til == null) {
       applySystemHelper()
       return
     }
-    // An empty helper text turns the line off, so a reserved line holds a
-    // placeholder (shown blank, see applySupportingLine)
-    til.helperText = supportingText.ifEmpty { if (reserveSupportingText) LINE_PLACEHOLDER else null }
-    if (errorState == "error") {
-      // No message: the supporting text turns to the error color, as the
-      // Material spec shows. Material only shows the error state (outline,
-      // label and icon colors, "invalid" for accessibility) with a non-empty
-      // error, so a placeholder stands in when there's nothing to show.
-      til.isErrorEnabled = true
-      til.error = errorText.ifEmpty { supportingText.ifEmpty { LINE_PLACEHOLDER } }
-    } else {
-      til.error = null
-      til.isErrorEnabled = false
-    }
-    applySupportingLine()
+    supportingLine.apply(til, lineText, characterCount)
     requestLayout()
   }
 
-  /** The indicator row this view hid, to show again (see applySupportingLine). */
-  private var hiddenIndicatorRow: View? = null
-
-  /**
-   * The line below a Material field, once Material has set it up:
-   *
-   * - An error with nothing to show only changes the field's colors (#174).
-   *   Its placeholder would take a line below the box, so the indicator row
-   *   holding it is hidden, unless the line is reserved or shows the counter.
-   * - Placeholders show blank: an empty TextView keeps its one-line height,
-   *   and its text is what tests read (`toHaveText('')`).
-   * - The testID goes on the view that shows the line, the error's or the
-   *   helper text's, so it never matches two views. Material creates them
-   *   when the error or the helper text turns on.
-   */
   private fun applySupportingLine() {
     val til = layout ?: return
-    val errorView = til.findViewById<TextView>(MaterialR.id.textinput_error)
-    val helperView = til.findViewById<TextView>(MaterialR.id.textinput_helper_text)
-    listOfNotNull(errorView, helperView).forEach {
-      if (it.text?.toString() == LINE_PLACEHOLDER) it.text = ""
-    }
-    val showsError = errorView != null && errorState == "error"
-    PCTestID.apply(errorView, if (showsError) supportingTextTestID else null)
-    PCTestID.apply(helperView, if (showsError) null else supportingTextTestID)
-
-    // Material's indicator row: error and helper sit in a caption frame in it
-    val row = errorView?.parent?.parent as? View
-    val blank = showsError && errorText.isEmpty() && supportingText.isEmpty()
-    if (row != null && row.parent === til && blank && !reserveSupportingText && !characterCount) {
-      row.visibility = View.GONE
-      hiddenIndicatorRow = row
-    } else {
-      // Material shows the row while it has an indicator in it
-      hiddenIndicatorRow?.let { hidden ->
-        val hasIndicator = errorView != null || helperView != null ||
-          til.findViewById<View>(MaterialR.id.textinput_counter) != null
-        if (hidden.parent === til && hasIndicator) hidden.visibility = View.VISIBLE
-      }
-      hiddenIndicatorRow = null
-    }
+    supportingLine.refresh(til, lineText, characterCount)
   }
 
   /** The system field's supporting / error line, in the theme's secondary or error color. */
   private fun applySystemHelper() {
     val helper = helperView ?: return
-    val showsError = errorState == "error"
-    val message = if (showsError && errorText.isNotEmpty()) errorText else supportingText
-    helper.text = message
-    helper.visibility = if (message.isEmpty() && !reserveSupportingText) View.GONE else View.VISIBLE
-    PCTestID.apply(helper, supportingTextTestID)
-    val color = if (showsError) {
-      errorColor ?: themeColor(AppCompatR.attr.colorError, 0xFFB3261E.toInt())
-    } else {
-      themeColor(android.R.attr.textColorSecondary, 0xFF757575.toInt())
-    }
-    helper.setTextColor(color)
+    PCTextInputSupport.applySystemHelper(helper, lineText, errorColor)
     requestLayout()
   }
 
-  private fun themeColor(attr: Int, fallback: Int): Int {
-    val value = TypedValue()
-    if (!context.theme.resolveAttribute(attr, value, true)) return fallback
-    return if (value.resourceId != 0) context.getColor(value.resourceId) else value.data
-  }
+  private fun themeColor(attr: Int, fallback: Int): Int =
+    PCTextInputSupport.themeColor(context, attr, fallback)
 
   private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
@@ -1089,14 +1021,8 @@ class PCTextFieldView(context: Context) :
       til.hintTextColor = ColorStateList.valueOf(it)
       til.cursorColor = ColorStateList.valueOf(it)
     }
-    errorColor?.let {
-      val list = ColorStateList.valueOf(it)
-      til.setErrorTextColor(list)
-      til.setBoxStrokeErrorColor(list)
-      til.setErrorIconTintList(list)
-      til.cursorErrorColor = list
-    }
-    containerColor?.let { if (til.boxBackgroundMode != TextInputLayout.BOX_BACKGROUND_NONE) til.boxBackgroundColor = it }
+    PCTextInputSupport.applyErrorColor(til, errorColor)
+    PCTextInputSupport.applyContainerColor(til, containerColor)
     placeholderTextColor?.let { til.placeholderTextColor = ColorStateList.valueOf(it) }
   }
 

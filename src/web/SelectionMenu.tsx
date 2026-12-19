@@ -1,14 +1,22 @@
 // web/SelectionMenu.tsx
-import React from 'react';
+import React, { useId } from 'react';
 import { View } from 'react-native';
 
 import type { SelectionMenuProps } from '../SelectionMenu';
 import { ModalDialog } from './ModalDialog';
 import { Icon } from './Icon';
-import { eventValue, usePrimaryColor, useWebFont } from './shared';
+import {
+  FIELD_ERROR_COLOR,
+  FieldLabel,
+  FieldSupportingLine,
+} from './fieldText';
+import { cssColor, eventValue, usePrimaryColor, useWebFont } from './shared';
 
 /**
- * `embedded` renders a `<select>` (labels only) carrying the `testID`.
+ * `embedded` renders a `<select>` (labels only) carrying the `testID`, with
+ * the `label` above it and the supporting or error line below, as the web
+ * `TextField` draws them; `containerColor` fills it. Browsers scale text with
+ * page zoom, so `maxFontSizeMultiplier` is ignored.
  * `modal` stays headless like on native: while `visible`, it opens the options in a `<dialog>`, with their
  * image icons and subtitles; picking one calls `onSelect`, and Escape or a
  * click outside calls `onRequestClose`. `android.searchable` is ignored.
@@ -26,15 +34,30 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
     onRequestClose,
     minFieldHeight,
     fieldPaddingHorizontal,
+    label: fieldLabel,
+    supportingText,
+    error,
+    supportingTextTestID,
+    reserveSupportingText,
+    errorColor,
+    containerColor,
+    maxFontSizeMultiplier,
     ios,
     android,
     testID,
+    style,
     ...viewProps
   } = props;
 
   const primary = usePrimaryColor();
   const font = useWebFont();
-  const label = accessibilityLabel ?? placeholder ?? 'Select an option';
+  const lineId = useId();
+  // The modal menu has no field, so no field label
+  const label =
+    accessibilityLabel ??
+    (presentation === 'embedded' && fieldLabel ? fieldLabel : undefined) ??
+    placeholder ??
+    'Select an option';
 
   const select = (index: number) => {
     const option = options[index];
@@ -43,12 +66,28 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
   };
 
   if (presentation === 'embedded') {
+    const errorText = typeof error === 'string' ? error : undefined;
+    const invalid = error !== undefined && error !== false && error !== '';
+    const errorTint = errorColor ?? FIELD_ERROR_COLOR;
+    const describedBy =
+      (errorText ?? supportingText) ? `${lineId}-line` : undefined;
     return (
-      <View {...viewProps}>
+      <View
+        {...viewProps}
+        style={[
+          fieldLabel || describedBy || reserveSupportingText
+            ? { gap: 4 }
+            : null,
+          style,
+        ]}
+      >
+        <FieldLabel text={fieldLabel} color={invalid ? errorTint : undefined} />
         {/* The testID is on the <select>, which has the label and the clicks */}
         <select
           data-testid={testID}
           aria-label={label}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
           value={selected ?? ''}
           disabled={disabled}
           onChange={(event) => {
@@ -60,12 +99,16 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
             width: '100%',
             minHeight: minFieldHeight || 40,
             padding: `0 ${fieldPaddingHorizontal ?? 8}px`,
-            border: '1px solid color-mix(in srgb, CanvasText 30%, transparent)',
+            border: `1px solid ${
+              invalid
+                ? cssColor(errorTint)
+                : 'color-mix(in srgb, CanvasText 30%, transparent)'
+            }`,
             borderRadius: 8,
             fontFamily: font,
             fontSize: 16,
             color: 'inherit',
-            backgroundColor: 'transparent',
+            backgroundColor: cssColor(containerColor) ?? 'transparent',
             accentColor: primary,
           }}
         >
@@ -84,6 +127,14 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
             </option>
           ))}
         </select>
+        <FieldSupportingLine
+          supportingText={supportingText}
+          errorText={errorText}
+          errorColor={errorTint}
+          reserved={reserveSupportingText}
+          lineTestID={supportingTextTestID}
+          lineId={describedBy}
+        />
       </View>
     );
   }
@@ -91,7 +142,7 @@ export function SelectionMenu(props: SelectionMenuProps): React.ReactElement {
   const dismiss = () => onRequestClose?.();
 
   return (
-    <View {...viewProps} testID={testID}>
+    <View {...viewProps} style={style} testID={testID}>
       {visible && !disabled ? (
         <ModalDialog label={label} onDismiss={dismiss}>
           <div
