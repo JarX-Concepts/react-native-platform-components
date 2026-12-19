@@ -1,6 +1,7 @@
 import {
   AccessibilityInfo,
   BackHandler,
+  Dimensions,
   Pressable,
   StyleSheet,
   Text,
@@ -10,6 +11,7 @@ import renderer, { act } from 'react-test-renderer';
 
 import {
   GlassDisclosureCore,
+  type GlassDisclosureIndicatorProps,
   type GlassDisclosureParts,
 } from '../GlassDisclosureCore';
 import type { GlassDisclosureProps } from '../GlassDisclosure';
@@ -24,12 +26,20 @@ function StubContainer(props: LiquidGlassContainerProps) {
   return <View testID="glass-container" {...props} />;
 }
 
+function StubIndicator(props: GlassDisclosureIndicatorProps) {
+  return <View testID={props.testID} style={props.style} />;
+}
+
 function parts(liquidGlass: boolean): GlassDisclosureParts {
   return {
     glass: liquidGlass,
     LiquidGlass: StubGlass,
     LiquidGlassContainer: StubContainer,
     CloseButton: (props) => <Pressable {...props} />,
+    Indicator: StubIndicator,
+    // As on Android: an SF Symbol alone draws nothing
+    hasIndicator: (icon) =>
+      icon === true || !(typeof icon === 'object' && 'ios' in icon),
     colors: { surface: 'white', title: 'black', subtitle: 'gray' },
   };
 }
@@ -387,6 +397,119 @@ describe('GlassDisclosure', () => {
     expect(styled(card)).toEqual([{ pill: true, panel: false }]);
     rerender(card, { pillStyle, glass: false, expanded: true });
     expect(styled(card)).toEqual([{ pill: true, panel: false }]);
+  });
+
+  describe('pillIndicator', () => {
+    const indicators = (tree: renderer.ReactTestRenderer) =>
+      tree.root.findAllByType(StubIndicator).map((node) => node.props);
+    const pillTitle = (tree: renderer.ReactTestRenderer) =>
+      tree.root
+        .findAllByType(Text)
+        .find((node) => node.props.children === 'concept-plans')!;
+    const setFontScale = (fontScale: number) =>
+      jest
+        .spyOn(Dimensions, 'get')
+        .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
+
+    beforeEach(() => setFontScale(1));
+
+    it('draws none by default', () => {
+      for (const pillIndicator of [undefined, false]) {
+        const tree = render({ pillIndicator });
+        expect(indicators(tree)).toEqual([]);
+        expect(
+          StyleSheet.flatten(pillTitle(tree).props.style).flexShrink
+        ).toBeUndefined();
+      }
+    });
+
+    it("draws the platform's indicator after the title, in its color", () => {
+      const tree = render({ pillIndicator: true });
+      const [indicator] = indicators(tree);
+      expect(indicator).toMatchObject({
+        icon: true,
+        color: 'black',
+        size: 20,
+        baseSize: 20,
+        testID: 'disclosure-indicator',
+      });
+      expect(StyleSheet.flatten(indicator!.style)).toMatchObject({
+        position: 'absolute',
+        width: 20,
+        height: 20,
+      });
+      // In a row with the title, which truncates first
+      const rows = tree.root.findAll(
+        (node) =>
+          typeof node.type === 'string' &&
+          StyleSheet.flatten(node.props.style)?.flexDirection === 'row' &&
+          node.findAll((n) => n.props.testID === 'disclosure-indicator')
+            .length > 0 &&
+          node.findAll((n) => n.props.children === 'concept-plans').length > 0
+      );
+      expect(rows).toHaveLength(1);
+      expect(StyleSheet.flatten(pillTitle(tree).props.style).flexShrink).toBe(
+        1
+      );
+    });
+
+    it('is decorative: the pill stays a collapsed button with its label', () => {
+      const tree = render({ pillIndicator: true });
+      const pill = byTestID(tree, 'disclosure-pill')[0]!;
+      expect(pill.props.accessibilityRole).toBe('button');
+      expect(pill.props.accessibilityState).toEqual({ expanded: false });
+      expect(pill.props.accessibilityLabel).toBe(
+        'concept-plans, 5 members • 3 tabs'
+      );
+      expect(texts(tree).filter((text) => text !== 'Panel content')).toEqual([
+        'concept-plans',
+        '5 members • 3 tabs',
+      ]);
+    });
+
+    it('takes a PlatformIcon, and draws nothing where it has no source', () => {
+      const icon = { type: 'drawable' as const, name: 'unfold_more' };
+      expect(indicators(render({ pillIndicator: icon }))[0]!.icon).toBe(icon);
+
+      const iosOnly = { ios: 'chevron.up.chevron.down' };
+      const tree = render({ pillIndicator: iosOnly });
+      expect(indicators(tree)).toEqual([]);
+      expect(
+        StyleSheet.flatten(pillTitle(tree).props.style).flexShrink
+      ).toBeUndefined();
+    });
+
+    it('scales with the text, up to maxFontSizeMultiplier', () => {
+      setFontScale(3.12);
+      expect(indicators(render({ pillIndicator: true }))[0]!.size).toBeCloseTo(
+        62.4
+      );
+      const capped = indicators(
+        render({ pillIndicator: true, maxFontSizeMultiplier: 1.5 })
+      )[0]!;
+      expect(capped).toMatchObject({ size: 30, maxFontSizeMultiplier: 1.5 });
+    });
+
+    it('is on the closed pill only', () => {
+      // Liquid Glass: the panel takes the pill's place
+      const tree = render({ pillIndicator: true });
+      rerender(tree, { pillIndicator: true, expanded: true });
+      expect(byTestID(tree, 'disclosure-indicator')).toEqual([]);
+      expect(indicators(tree)).toEqual([]);
+      rerender(tree, { pillIndicator: true, expanded: false });
+      settle();
+      expect(byTestID(tree, 'disclosure-indicator')).toHaveLength(1);
+
+      // Card: the pill stays drawn under the opening panel, untagged
+      const card = render({ pillIndicator: true, glass: false });
+      rerender(card, { pillIndicator: true, glass: false, expanded: true });
+      settle();
+      expect(byTestID(card, 'disclosure-indicator')).toEqual([]);
+      expect(indicators(card)).toHaveLength(1);
+      rerender(card, { pillIndicator: true, glass: false, expanded: false });
+      settle();
+      expect(byTestID(card, 'disclosure-indicator')).toHaveLength(1);
+    });
   });
 
   it('crossfades a card instead of morphing with Reduce Motion', async () => {

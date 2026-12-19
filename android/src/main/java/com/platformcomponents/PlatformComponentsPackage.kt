@@ -34,6 +34,7 @@ class PlatformComponentsViewPackage : BaseReactPackage() {
           PCNavigationRailViewManager(),
           PCFloatingActionButtonViewManager(),
           PCProgressIndicatorViewManager(),
+          PCIconViewManager(),
       )
   }
 

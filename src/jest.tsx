@@ -1583,6 +1583,7 @@ export function GlassDisclosure(
     pillStyle,
     pillNumberOfLines,
     pillEllipsizeMode,
+    pillIndicator,
     maxFontSizeMultiplier,
     backdropColor,
     closeAccessibilityLabel,
@@ -1621,6 +1622,14 @@ export function GlassDisclosure(
           >
             {title}
           </Text>
+          {pillIndicator ? (
+            // Decorative, as on the platforms
+            <View
+              testID={partID('indicator')}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
+          ) : null}
           {subtitle ? <Text>{subtitle}</Text> : null}
         </Pressable>
       )}

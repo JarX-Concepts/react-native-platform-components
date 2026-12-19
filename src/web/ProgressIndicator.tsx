@@ -24,11 +24,16 @@ const trackFor = (primary: string) =>
   `color-mix(in srgb, ${primary} 24%, Canvas)`;
 
 /**
- * The browser's `<progress>` for a linear bar (one per segment), and a
- * CSS ring for the circular and loading variants, spinning while
- * indeterminate. The view carries the `progressbar` role, the label and
- * the value; the elements inside are hidden from assistive technology.
- * `android.wavy` and `android.stopIndicator` are ignored.
+ * A track and a fill for a linear bar (one per segment), sweeping while
+ * indeterminate, and a CSS ring for the circular and loading variants,
+ * spinning while indeterminate. The view carries the `progressbar` role,
+ * the label and the value; the elements inside are hidden from assistive
+ * technology. `android.wavy` and `android.stopIndicator` are ignored.
+ *
+ * Not `<progress>`: a styled one (a background for the track) loses the
+ * native look, and the browser then draws its fill with its own stylesheet
+ * (`::-webkit-progress-value`, green in Chrome), which no inline style
+ * reaches, so `color` and `accent-color` were ignored.
  */
 export function ProgressIndicator(
   props: ProgressIndicatorProps
@@ -54,7 +59,8 @@ export function ProgressIndicator(
     Platform.OS
   );
 
-  // The Web Animations API spins the ring without a stylesheet.
+  // The Web Animations API spins the ring, and sweeps the indeterminate
+  // bar, without a stylesheet.
   const spinnerRef = useRef<AnimatableElement | null>(null);
   const spins = variant !== 'linear' && value === undefined;
   useEffect(() => {
@@ -66,6 +72,19 @@ export function ProgressIndicator(
     );
     return () => animation.cancel();
   }, [spins]);
+  const sweepRef = useRef<AnimatableElement | null>(null);
+  const sweeps = variant === 'linear' && value === undefined;
+  useEffect(() => {
+    const sweep = sweepRef.current;
+    if (!sweeps || !sweep?.animate) return undefined;
+    // A 40% fill runs from just before the track's start to past its end.
+    // A logical margin, so it runs the other way in a right-to-left page.
+    const animation = sweep.animate(
+      [{ marginInlineStart: '-40%' }, { marginInlineStart: '100%' }],
+      { duration: 1500, iterations: Infinity, easing: 'ease-in-out' }
+    );
+    return () => animation.cancel();
+  }, [sweeps]);
 
   let content: React.ReactNode;
   if (variant === 'linear') {
@@ -82,20 +101,40 @@ export function ProgressIndicator(
               ? undefined
               : Math.min(1, Math.max(0, value * count - index));
           return (
-            <progress
+            <div
               key={index}
-              max={1}
-              value={fill}
+              data-progress-segment=""
               style={{
+                // The fill is a flex item, so it starts at the inline start:
+                // the right edge in a right-to-left page, like <progress>
+                display: 'flex',
                 flex: 1,
                 minWidth: 0,
                 height: '100%',
-                accentColor: indicator,
+                overflow: 'hidden',
                 backgroundColor: track,
-                border: 'none',
                 borderRadius: 999,
               }}
-            />
+            >
+              <div
+                data-progress-fill={fill === undefined ? '' : String(fill)}
+                ref={
+                  fill === undefined
+                    ? (element) => {
+                        sweepRef.current =
+                          element as unknown as AnimatableElement;
+                      }
+                    : undefined
+                }
+                style={{
+                  flexShrink: 0,
+                  height: '100%',
+                  width: fill === undefined ? '40%' : `${fill * 100}%`,
+                  backgroundColor: indicator,
+                  borderRadius: 999,
+                }}
+              />
+            </div>
           );
         })}
       </div>

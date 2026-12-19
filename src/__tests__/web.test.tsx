@@ -37,6 +37,7 @@ import {
   TextField,
   setNativeTheme,
   useNativeTheme,
+  type PlatformIcon,
   type TextFieldRef,
 } from '../index.web';
 import { nextSelection } from '../web/ButtonGroup';
@@ -684,10 +685,23 @@ describe('FloatingActionButton (web)', () => {
 });
 
 describe('ProgressIndicator (web)', () => {
+  // A segment's fill: its `data-progress-fill` is the fill, '' while
+  // indeterminate
   const progressViews = (tree: ReactTestRenderer) =>
-    tree.root.findAll((node) => node.type === 'progress');
+    tree.root
+      .findAll(
+        (node) =>
+          node.type === 'div' && node.props['data-progress-fill'] !== undefined
+      )
+      .map((node) => ({
+        node,
+        value:
+          node.props['data-progress-fill'] === ''
+            ? undefined
+            : Number(node.props['data-progress-fill']),
+      }));
 
-  it('renders <progress> on a labeled progressbar view', () => {
+  it('renders a track and fill on a labeled progressbar view', () => {
     const tree = render(
       <ProgressIndicator
         testID="upload"
@@ -709,19 +723,35 @@ describe('ProgressIndicator (web)', () => {
     });
     const bars = progressViews(tree);
     expect(bars).toHaveLength(1);
-    expect(bars[0]!.props.value).toBe(0.25);
-    expect(bars[0]!.props.max).toBe(1);
+    expect(bars[0]!.value).toBe(0.25);
+    expect(bars[0]!.node.props.style.width).toBe('25%');
 
-    // Indeterminate: a <progress> without a value
+    // Indeterminate: a fill without a value
     act(() => tree.update(<ProgressIndicator />));
-    expect(progressViews(tree)[0]!.props.value).toBeUndefined();
+    expect(progressViews(tree)[0]!.value).toBeUndefined();
   });
 
-  it('fills one <progress> per segment', () => {
+  it('fills one segment per step', () => {
     const tree = render(<ProgressIndicator progress={0.5} segments={4} />);
-    expect(progressViews(tree).map((bar) => bar.props.value)).toEqual([
-      1, 1, 0, 0,
-    ]);
+    expect(progressViews(tree).map((bar) => bar.value)).toEqual([1, 1, 0, 0]);
+  });
+
+  // Chrome draws a styled <progress> fill green from its own stylesheet,
+  // whatever the color: the fill must be an element we color
+  it('colors the fill and the track itself', () => {
+    const tree = render(
+      <ProgressIndicator progress={0.5} color="#ff5500" trackColor="#eeeeee" />
+    );
+    expect(tree.root.findAll((node) => node.type === 'progress')).toHaveLength(
+      0
+    );
+    const [bar] = progressViews(tree);
+    expect(bar!.node.props.style.backgroundColor).toBe('#ff5500');
+    const segment = tree.root.find(
+      (node) =>
+        node.type === 'div' && node.props['data-progress-segment'] !== undefined
+    );
+    expect(segment.props.style.backgroundColor).toBe('#eeeeee');
   });
 
   it('draws a ring for the circular and loading variants', () => {
@@ -1845,5 +1875,55 @@ describe('GlassDisclosure (web)', () => {
     act(() => tree.update(element(false)));
     expect(listeners.size).toBe(0);
     act(() => tree.unmount());
+  });
+  it("draws the pill indicator: a chevron, or the icon's web image", async () => {
+    const element = (pillIndicator: boolean | PlatformIcon) => (
+      <GlassDisclosure
+        testID="card"
+        expanded={false}
+        onExpandedChange={() => {}}
+        title="concept-plans"
+        pillIndicator={pillIndicator}
+      />
+    );
+    const indicator = (tree: ReactTestRenderer) =>
+      tree.root.findAll(
+        (node) =>
+          node.props.testID === 'card-indicator' &&
+          typeof node.type === 'string'
+      );
+
+    // The chevron: a turned square's two borders, in the title's color
+    const chevron = render(element(true));
+    await act(async () => {});
+    const [box] = indicator(chevron);
+    expect(box!.props['aria-hidden']).toBe(true);
+    const borders = box!.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        StyleSheet.flatten(node.props.style)?.borderColor === 'CanvasText'
+    );
+    expect(borders).toHaveLength(1);
+    expect(chevron.root.findAllByType(Image)).toHaveLength(0);
+    act(() => chevron.unmount());
+
+    // A web image, tinted with the title's color
+    const image = render(
+      element({
+        ios: 'chevron.down',
+        web: { type: 'image', source: { uri: 'https://example.com/c.png' } },
+      })
+    );
+    await act(async () => {});
+    expect(indicator(image)).toHaveLength(1);
+    const [icon] = image.root.findAllByType(Image);
+    expect(StyleSheet.flatten(icon!.props.style).tintColor).toBe('CanvasText');
+    act(() => image.unmount());
+
+    // Nothing to draw on the web: no indicator, and the title alone
+    const symbol = render(element('chevron.down'));
+    await act(async () => {});
+    expect(indicator(symbol)).toHaveLength(0);
+    act(() => symbol.unmount());
   });
 });
