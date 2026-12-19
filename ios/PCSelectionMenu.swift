@@ -347,19 +347,28 @@ public final class PCSelectionMenuView: UIControl {
         // A value too long for the field's width wraps onto more lines, as
         // a pop-up button's title does, rather than being cut off
         config.titleLineBreakMode = .byWordWrapping
-        if maxFontSizeMultiplier >= 1 {
-            // The title's body font, capped as TextField caps its text
-            let font = PCFieldSupport.scaledFont(
+        let hasValue = !selectedData.isEmpty && parsedOptions.contains { $0.data == selectedData }
+        // The title's body font, capped as TextField caps its text
+        let cappedFont = maxFontSizeMultiplier >= 1
+            ? PCFieldSupport.scaledFont(
                 .body, maxFontSizeMultiplier: maxFontSizeMultiplier, traits: traitCollection)
+            : nil
+        // Borderless, the placeholder is in the placeholder color, as a
+        // TextField's beside it, so an empty picker doesn't read as answered;
+        // the chevron keeps the tint, which says the field opens a menu
+        let placeholderTitle = !boxed && !hasValue
+        if cappedFont != nil || placeholderTitle {
             config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-                var capped = attributes
-                capped.font = font
-                return capped
+                var title = attributes
+                if let cappedFont { title.font = cappedFont }
+                if placeholderTitle { title.foregroundColor = .placeholderText }
+                return title
             }
-            chevronSymbol = UIImage.SymbolConfiguration(font: font, scale: .small)
+        }
+        if let cappedFont {
+            chevronSymbol = UIImage.SymbolConfiguration(font: cappedFont, scale: .small)
         }
         if boxed {
-            let hasValue = !selectedData.isEmpty && parsedOptions.contains { $0.data == selectedData }
             config.baseForegroundColor = hasValue ? .label : .placeholderText
             // UIKit's rounded-rect field: a hairline border, white 0.8
             // (light) / 0.2 (dark), on the system background

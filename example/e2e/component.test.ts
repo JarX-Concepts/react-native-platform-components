@@ -14,6 +14,7 @@ import {
   waitForPopoverElement,
 } from './testHelpers';
 import { colorShare, readScreenshot } from './imageAssertions';
+import type { PNG } from 'pngjs';
 
 const isAndroid = () => device.getPlatform() === 'android';
 
@@ -1330,6 +1331,57 @@ describe('Platform Components Example', () => {
         throw new Error(
           `The Carrier row is ${carrierRow} pt with its error under the card, the Speed row ${speedRow} pt`
         );
+      }
+
+      // The placeholder in the placeholder color, a chosen value in the
+      // tint; the chevron keeps the tint on both
+      const tintedAndGray = async (
+        id: string,
+        image: PNG,
+        pointsWide: number
+      ) => {
+        const { x, y, width, height } = await frameOf(by.id(id));
+        const scale = image.width / pointsWide;
+        let tinted = 0;
+        let gray = 0;
+        for (let py = Math.round(y * scale); py < (y + height) * scale; py++) {
+          for (let px = Math.round(x * scale); px < (x + width) * scale; px++) {
+            const i = (py * image.width + px) * 4;
+            const [r, g, b] = [
+              image.data[i]!,
+              image.data[i + 1]!,
+              image.data[i + 2]!,
+            ];
+            if (b > 200 && r < 120 && g > 80 && g < 190) tinted++;
+            else if (
+              Math.abs(r - g) < 8 &&
+              Math.abs(g - b) < 10 &&
+              r > 140 &&
+              r < 225
+            )
+              gray++;
+          }
+        }
+        return { tinted, gray };
+      };
+      {
+        const image = await readScreenshot(
+          await device.takeScreenshot('form-row-colors')
+        );
+        const row = await frameOf(by.id('field-section-row-0'));
+        const pointsWide = row.x * 2 + row.width;
+        const empty = await tintedAndGray('field-carrier', image, pointsWide);
+        const chosen = await tintedAndGray('field-speed', image, pointsWide);
+        if (
+          empty.gray < 100 ||
+          empty.tinted < 20 ||
+          empty.tinted > chosen.tinted / 3 ||
+          chosen.tinted < 150
+        ) {
+          throw new Error(
+            `Placeholder vs value colors: ${JSON.stringify({ empty, chosen })}`
+          );
+        }
       }
 
       // A native form picker row: the label at the leading edge, the value
