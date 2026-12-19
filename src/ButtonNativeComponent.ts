@@ -89,6 +89,9 @@ export type ButtonIOSProps = Readonly<{
    * value changes.
    */
   symbolEffectTrigger?: string;
+
+  /** 'light' | 'dark' | 'system' (overrideUserInterfaceStyle; system inherits) */
+  colorScheme?: string;
 }>;
 
 export interface ButtonNativeProps extends ViewProps {

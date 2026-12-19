@@ -229,7 +229,11 @@ describe('Button', () => {
     expect(props.menu).toEqual([]);
     expect(props.onSelectedChange).toBeUndefined();
     expect(props.onMenuSelect).toBeUndefined();
-    expect(props.ios).toEqual({ symbolEffect: '', symbolEffectTrigger: '' });
+    expect(props.ios).toEqual({
+      symbolEffect: '',
+      symbolEffectTrigger: '',
+      colorScheme: 'system',
+    });
     act(() => tree.unmount());
   });
 
@@ -337,6 +341,7 @@ describe('Button', () => {
     expect(lastNativeProps().ios).toEqual({
       symbolEffect: 'bounce',
       symbolEffectTrigger: '3',
+      colorScheme: 'system',
     });
     act(() =>
       tree.update(<Button icon="bell" ios={{ symbolEffect: 'pulse' }} />)
@@ -344,7 +349,24 @@ describe('Button', () => {
     expect(lastNativeProps().ios).toEqual({
       symbolEffect: 'pulse',
       symbolEffectTrigger: '',
+      colorScheme: 'system',
     });
+    act(() => tree.unmount());
+  });
+
+  it('passes the color scheme and updates it in place', () => {
+    const tree = render(
+      <Button label="Start" variant="glass" ios={{ colorScheme: 'light' }} />
+    );
+    expect(lastNativeProps().ios.colorScheme).toBe('light');
+    act(() =>
+      tree.update(
+        <Button label="Start" variant="glass" ios={{ colorScheme: 'dark' }} />
+      )
+    );
+    expect(lastNativeProps().ios.colorScheme).toBe('dark');
+    act(() => tree.update(<Button label="Start" variant="glass" />));
+    expect(lastNativeProps().ios.colorScheme).toBe('system');
     act(() => tree.unmount());
   });
 });
