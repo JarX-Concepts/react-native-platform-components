@@ -913,6 +913,41 @@ class NativeRegressionTest {
     }
   }
 
+  // The Material dropdown's list is a modal popup: a focusable window, which
+  // Espresso's default root matcher searches (#233). Back closes it.
+  @Test
+  fun materialSelectionMenuListIsModal() {
+    lateinit var field: PCSelectionMenuView
+    val reported = mutableListOf<String>()
+    onMain {
+      field = PCSelectionMenuView(activity)
+      field.applyAnchorMode("inline")
+      field.applyAndroidMaterial("m3")
+      field.applyOptions(listOf(PCSelectionMenuView.Option("Alpha", "a"), PCSelectionMenuView.Option("Beta", "b")))
+      field.applySelectedData("a")
+      field.onSelect = { _, _, data -> reported.add(data) }
+      host.addView(field)
+    }
+    settle()
+    onMain { descendant<MaterialAutoCompleteTextView>(field).showDropDown() }
+    settle()
+    onView(withText("Beta")).perform(click())
+    settle()
+    onMain {
+      assertEquals(listOf("b"), reported)
+      assertFalse(descendant<MaterialAutoCompleteTextView>(field).isPopupShowing)
+    }
+    onMain { descendant<MaterialAutoCompleteTextView>(field).showDropDown() }
+    settle()
+    onView(withText("Beta")).check(matches(isDisplayed()))
+    androidx.test.espresso.Espresso.pressBack()
+    settle()
+    onMain {
+      assertFalse(descendant<MaterialAutoCompleteTextView>(field).isPopupShowing)
+      assertEquals(listOf("b"), reported)
+    }
+  }
+
   @Test
   fun disabledSystemOptionsRemainVisibleAndCannotChangeSelection() {
     lateinit var field: PCSelectionMenuView
