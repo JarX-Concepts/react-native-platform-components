@@ -212,6 +212,17 @@ export interface ButtonProps extends ViewProps {
      * repeating it. The first value doesn't play.
      */
     symbolEffectTrigger?: number | string;
+
+    /**
+     * Draws the button in light or dark appearance regardless of the app's
+     * (`overrideUserInterfaceStyle`), for glass buttons over artwork that stays
+     * light (or dark) in both modes. Live: changing it
+     * restyles the button in place. Ignored on Android and web.
+     * - `'light'` / `'dark'`: force that appearance
+     * - `'system'`: follow the app (default)
+     * @default 'system'
+     */
+    colorScheme?: 'light' | 'dark' | 'system';
   };
 
   /**
@@ -313,8 +324,9 @@ export function Button(props: ButtonProps): React.ReactElement {
         ios?.symbolEffectTrigger === undefined
           ? ''
           : String(ios.symbolEffectTrigger),
+      colorScheme: ios?.colorScheme ?? 'system',
     }),
-    [ios?.symbolEffect, ios?.symbolEffectTrigger]
+    [ios?.symbolEffect, ios?.symbolEffectTrigger, ios?.colorScheme]
   );
 
   const isToggle = selected !== undefined;

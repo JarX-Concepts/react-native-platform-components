@@ -60,6 +60,7 @@ import { Button } from 'react-native-platform-components';
 | --------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `symbolEffect`        | `'bounce' \| 'pulse' \| 'variableColor' \| 'wiggle' \| 'rotate' \| 'breathe'` | Animates the SF Symbol icon. See [Symbol effects](#symbol-effects-ios) |
 | `symbolEffectTrigger` | `number \| string`   | Plays `symbolEffect` once each time it changes. Unset, the effect repeats                                   |
+| `colorScheme`         | `'light' \| 'dark' \| 'system'` | Draws the button in the light or dark appearance whatever the app's (`overrideUserInterfaceStyle`). See [Over fixed artwork](#over-fixed-artwork-ios). Default: `'system'` |
 
 ### Android Props (`android`)
 
@@ -107,6 +108,26 @@ Four more variants give the iOS 26 Liquid Glass buttons. Earlier iOS versions an
 | ![Clear glass buttons above regular glass buttons over a photo on iOS 26](/img/components/button/clear-glass-ios.webp) |
 
 **Don't fade glass buttons with `opacity`.** Apple's guidance is to leave a glass view's alpha, and its ancestors', at 1, and let the glass animate its own appearance. A glass button that sits in a faded view (a tab faded in with `Animated` or Reanimated, a "pop" on its wrapper) still appears: UIKit gives no glass to a button added while an ancestor's opacity is below 0.01, and React Native's opacity changes don't tell UIKit when it's visible again, so the button notices the fade passing 0.01 and has UIKit materialize its glass then. See [Glass and opacity](/components/liquidglass#glass-and-opacity).
+
+#### Over fixed artwork (iOS)
+
+Glass follows the app's appearance. Over artwork that looks the same in both modes, such as a welcome screen's light illustration, the dark glass of dark mode turns muddy. `ios.colorScheme` draws a button in one appearance whatever the app's, through the view's `overrideUserInterfaceStyle`:
+
+```tsx
+<Button label="Get Started" variant="prominentGlass" ios={{ colorScheme: 'light' }} />
+<Button label="Sign In" variant="glass" ios={{ colorScheme: 'light' }} />
+```
+
+- `'light'` / `'dark'` force that appearance on the button and what it draws: the glass, the label, the icon and system colors given as `color` or `tintColor` (`PlatformColor`, `DynamicColorIOS`).
+- `'system'` (default) follows the app.
+- It changes in place: switching it restyles the button without a remount.
+- Glass on iOS 26 also takes a light or dark look from what is behind it, so over light artwork it is often light already and only the tint changes. iOS 27's glass follows the appearance, as do the regular styles before iOS 26 (a `glass` button's `.gray()` fallback turns dark gray).
+- [ButtonGroup and SplitButton](/components/buttongroup), [FloatingActionButton](/components/floatingactionbutton), [Chip and ChipGroup](/components/chip) and [FloatingToolbar](/components/floatingtoolbar) take the same prop, and so do [LiquidGlass](/components/liquidglass#appearance) and [GlassDisclosure](/components/glassdisclosure). A FloatingToolbar passes its appearance on to the buttons in it.
+- Android and the web ignore it.
+
+| Dark mode, `'system'` (iOS 27) | Dark mode, `'light'` (iOS 27) |
+| --- | --- |
+| ![Glass buttons over light artwork in dark mode on iOS 27: the glass is dark and muddy](/img/components/button/color-scheme-system-ios.webp) | ![The same buttons with ios.colorScheme light: light glass and dark labels](/img/components/button/color-scheme-light-ios.webp) |
 
 ### Sizes
 

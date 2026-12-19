@@ -331,6 +331,12 @@ public final class PCChipView: UIView {
     /// The `haptics` prop: PCChip.mm plays it on a press or a close
     public let haptics = PCHaptics()
 
+    /// "light" | "dark" | "system": the appearance this view and its
+    /// subviews draw in (`overrideUserInterfaceStyle`); "system" inherits.
+    public var colorScheme: String = "system" {
+        didSet { overrideUserInterfaceStyle = PCButtonSupport.interfaceStyle(colorScheme) }
+    }
+
     // MARK: - Events back to ObjC++
 
     public var onPress: (() -> Void)?

@@ -218,4 +218,16 @@ describe('ButtonGroup', () => {
     expect(lastNativeProps().overflow).toBe('wrap');
     act(() => tree.unmount());
   });
+
+  it('passes the iOS color scheme, system by default', () => {
+    const tree = render(<ButtonGroup buttons={BUTTONS} />);
+    expect(lastNativeProps().ios).toEqual({ colorScheme: 'system' });
+    act(() =>
+      tree.update(
+        <ButtonGroup buttons={BUTTONS} ios={{ colorScheme: 'light' }} />
+      )
+    );
+    expect(lastNativeProps().ios).toEqual({ colorScheme: 'light' });
+    act(() => tree.unmount());
+  });
 });

@@ -59,6 +59,12 @@ public final class PCButtonGroupView: UIView {
         didSet { if oldValue != selectedValues { applyConfigurations() } }
     }
 
+    /// "light" | "dark" | "system": the appearance this view and its
+    /// subviews draw in (`overrideUserInterfaceStyle`); "system" inherits.
+    public var colorScheme: String = "system" {
+        didSet { overrideUserInterfaceStyle = PCButtonSupport.interfaceStyle(colorScheme) }
+    }
+
     /// Whether at least one button must stay selected
     public var selectionRequired: Bool = false
 

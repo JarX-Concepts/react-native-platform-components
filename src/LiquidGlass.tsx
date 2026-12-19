@@ -106,7 +106,11 @@ export interface LiquidGlassProps extends ViewProps {
     tintColor?: string;
 
     /**
-     * Appearance adaptation mode.
+     * Appearance adaptation mode (`overrideUserInterfaceStyle`), for glass
+     * over artwork that looks the same in both modes. It reaches the
+     * children: system colors (`PlatformColor`) and `DynamicColorIOS`
+     * resolve in this appearance, colors picked in JavaScript (from
+     * `useColorScheme()`) don't. Changes in place. Ignored on Android and web.
      * - 'light': Force light appearance
      * - 'dark': Force dark appearance
      * - 'system': Follow system appearance (default)

@@ -4,6 +4,16 @@ import UIKit
 /// UIButton configuration and icon handling shared by PCButtonView and
 /// PCButtonGroupView.
 enum PCButtonSupport {
+    /// The `ios.colorScheme` prop as an interface style: "light" and "dark"
+    /// force one, anything else ("system", "") inherits.
+    static func interfaceStyle(_ colorScheme: String) -> UIUserInterfaceStyle {
+        switch colorScheme {
+        case "light": return .light
+        case "dark": return .dark
+        default: return .unspecified
+        }
+    }
+
     struct Icon: Hashable {
         /// "", "sfSymbol", "drawable" (ignored on iOS) or "image"
         var type: String = ""

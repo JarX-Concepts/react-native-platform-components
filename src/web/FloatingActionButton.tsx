@@ -35,6 +35,8 @@ export function FloatingActionButton(
     accessibilityLabel,
     onPress,
     scrollViewNativeID: _scrollViewNativeID,
+    // iOS only: the web follows the page's colors
+    ios: _ios,
     style,
     testID,
     ...viewProps

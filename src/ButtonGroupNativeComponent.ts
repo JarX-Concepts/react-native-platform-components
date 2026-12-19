@@ -96,6 +96,11 @@ export type ButtonGroupAndroidProps = Readonly<{
   material?: string;
 }>;
 
+export type ButtonGroupIOSProps = Readonly<{
+  /** 'light' | 'dark' | 'system' (overrideUserInterfaceStyle; system inherits) */
+  colorScheme?: string;
+}>;
+
 export interface ButtonGroupNativeProps extends ViewProps {
   /** Buttons to display. */
   buttons: ReadonlyArray<ButtonGroupButton>;
@@ -196,6 +201,8 @@ export interface ButtonGroupNativeProps extends ViewProps {
 
   /** Fired when the split button's menu closes. */
   onMenuClose?: BubblingEventHandler<Readonly<{}>>;
+
+  ios?: ButtonGroupIOSProps;
 
   android?: ButtonGroupAndroidProps;
 }

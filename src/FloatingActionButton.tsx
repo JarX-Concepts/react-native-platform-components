@@ -65,6 +65,22 @@ export interface FloatingActionButtonProps extends ViewProps {
    */
   haptics?: Haptics;
 
+  /**
+   * iOS-specific configuration
+   */
+  ios?: {
+    /**
+     * Draws the button in light or dark appearance regardless of the app's
+     * (`overrideUserInterfaceStyle`), for glass over artwork that stays
+     * light (or dark) in both modes. Live: changing it restyles the button
+     * in place. Ignored on Android and web.
+     * - `'light'` / `'dark'`: force that appearance
+     * - `'system'`: follow the app (default)
+     * @default 'system'
+     */
+    colorScheme?: 'light' | 'dark' | 'system';
+  };
+
   /** Called when the button is pressed. */
   onPress?: () => void;
 
@@ -93,6 +109,7 @@ export function FloatingActionButton(
     disabled,
     accessibilityLabel,
     haptics,
+    ios,
     onPress,
     scrollViewNativeID,
     ...viewProps
@@ -101,6 +118,11 @@ export function FloatingActionButton(
   const nativeIcon = useMemo(() => resolveIcon(icon), [icon]);
 
   const handlePress = useCallback(() => onPress?.(), [onPress]);
+
+  const nativeIOS = useMemo(
+    () => ({ colorScheme: ios?.colorScheme ?? 'system' }),
+    [ios?.colorScheme]
+  );
 
   return (
     <NativeFloatingActionButton
@@ -114,6 +136,7 @@ export function FloatingActionButton(
       spokenLabel={accessibilityLabel ?? ''}
       scrollViewNativeID={scrollViewNativeID ?? ''}
       haptics={haptics ?? ''}
+      ios={nativeIOS}
       onFabPress={onPress ? handlePress : undefined}
       {...viewProps}
     />

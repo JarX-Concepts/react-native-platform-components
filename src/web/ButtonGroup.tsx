@@ -60,6 +60,8 @@ export function ButtonGroup(props: ButtonGroupProps): React.ReactElement {
     overflow,
     onPress,
     onSelectionChange,
+    // iOS only: the web follows the page's colors
+    ios: _ios,
     android,
     style,
     testID,

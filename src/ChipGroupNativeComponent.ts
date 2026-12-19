@@ -47,6 +47,14 @@ export type ChipGroupSelectionEvent = Readonly<{
   values: string[];
 }>;
 
+/**
+ * iOS-specific configuration.
+ */
+export type ChipGroupIOSProps = Readonly<{
+  /** 'light' | 'dark' | 'system' (overrideUserInterfaceStyle; system inherits) */
+  colorScheme?: string;
+}>;
+
 export interface ChipGroupNativeProps extends ViewProps {
   /** Chips to display. */
   chips: ReadonlyArray<ChipGroupChip>;
@@ -99,6 +107,9 @@ export interface ChipGroupNativeProps extends ViewProps {
    * 'warning' | 'error'
    */
   haptics?: string;
+
+  /** iOS-specific configuration (colorScheme). */
+  ios?: ChipGroupIOSProps;
 
   /** Fired when a chip is pressed. */
   onChipPress?: BubblingEventHandler<ChipGroupPressEvent>;
