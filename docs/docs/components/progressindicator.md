@@ -18,7 +18,7 @@ Shows how far along a task is, or that something is in progress. One component c
 
 - **Android**: Material 3 `LinearProgressIndicator` and `CircularProgressIndicator`, with the Material 3 Expressive wavy shape (`android.wavy`), and the Expressive `LoadingIndicator` (the morphing shape) for `variant="loading"`.
 - **iOS**: `UIProgressView` for a determinate bar and `UIActivityIndicatorView` for indeterminate progress. See [iOS](#ios) for the cases UIKit has no control for.
-- **Web**: the browser's `<progress>` for a bar, and a CSS ring for the circular and loading variants.
+- **Web**: a track and a fill for a bar, colored with `color` and `trackColor`, and a CSS ring for the circular and loading variants.
 
 | iOS 26                                                                                                                                             | Android                                                                                                                                                                                                           |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
