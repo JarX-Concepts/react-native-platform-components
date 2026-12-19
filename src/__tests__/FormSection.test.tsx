@@ -745,6 +745,70 @@ describe('FormSection on iOS', () => {
     );
   });
 
+  it("lists an embedded SelectionMenu's error under the card, as a form picker row", () => {
+    const menu = (error?: string) => (
+      <FormSection testID="section" labelWidth={90}>
+        <SelectionMenu
+          testID="carrier"
+          label="Carrier"
+          options={[{ label: 'USPS', data: 'usps' }]}
+          selected={null}
+          presentation="embedded"
+          supportingTextTestID="carrier-error"
+          error={error}
+        />
+      </FormSection>
+    );
+    const tree = render(menu());
+    const props = () =>
+      tree.root.find((node) => (node.type as unknown) === 'PCSelectionMenu')
+        .props;
+    // A native form picker row: the label at the leading edge, the value
+    // at the trailing edge (a rounded-rect menu takes the section's
+    // labelWidth for TextField's leading column)
+    expect(props().ios).toMatchObject({
+      labelPlacement: 'formRow',
+      labelWidth: 90,
+    });
+    expect(props().label).toBe('Carrier');
+    expect(props().errorTextDisplay).toBe('inline');
+
+    act(() => tree.update(menu('Pick a carrier')));
+    expect(host(tree, 'section-message-0').props.accessibilityLabel).toBe(
+      'Pick a carrier'
+    );
+    expect(host(tree, 'carrier-error').props.children).toBe('Pick a carrier');
+    // The field keeps the error look and gives VoiceOver the message
+    expect(props().errorState).toBe('error');
+    expect(props().errorText).toBe('Pick a carrier');
+    expect(props().errorTextDisplay).toBe('accessibility');
+    expect(props().supportingTextTestID).toBe('');
+
+    act(() => tree.update(menu()));
+    expect(hostOrNull(tree, 'section-message-0')).toBeNull();
+    expect(props().supportingTextTestID).toBe('carrier-error');
+  });
+
+  it("keeps an embedded SelectionMenu's label above when asked, and a leading label in the form row", () => {
+    const menu = (labelPlacement: 'above' | 'leading') => (
+      <FormSection testID="section">
+        <SelectionMenu
+          label="Carrier"
+          options={[{ label: 'USPS', data: 'usps' }]}
+          selected={null}
+          presentation="embedded"
+          ios={{ labelPlacement }}
+        />
+      </FormSection>
+    );
+    const placement = (labelPlacement: 'above' | 'leading') =>
+      render(menu(labelPlacement)).root.find(
+        (node) => (node.type as unknown) === 'PCSelectionMenu'
+      ).props.ios.labelPlacement;
+    expect(placement('above')).toBe('above');
+    expect(placement('leading')).toBe('formRow');
+  });
+
   describe('colors', () => {
     const Custom = () => {
       useFormSectionMessage('Pick a ZIP code');

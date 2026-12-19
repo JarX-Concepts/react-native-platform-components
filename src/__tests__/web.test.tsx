@@ -1055,6 +1055,55 @@ describe('SelectionMenu (web)', () => {
     expect(hostsWithTestID(modal)).toHaveLength(1);
   });
 
+  it('embedded: the label above, the supporting or error line below', () => {
+    const tree = render(
+      <SelectionMenu
+        testID="color"
+        presentation="embedded"
+        label="Color"
+        supportingText="Pick one"
+        supportingTextTestID="color-line"
+        containerColor="white"
+        options={options}
+        selected={null}
+      />
+    );
+    const select = () => tree.root.findByType('select');
+    const line = () => tree.root.findByProps({ testID: 'color-line' });
+    const texts = () =>
+      tree.root.findAllByType(Text).map((node) => node.props.children);
+    expect(texts()).toContain('Color');
+    expect(select().props['aria-label']).toBe('Color');
+    expect(select().props['aria-invalid']).toBeUndefined();
+    expect(select().props.style.backgroundColor).toBe('white');
+    expect(line().props.children).toBe('Pick one');
+    // The line describes the select
+    expect(select().props['aria-describedby']).toBe(line().props.nativeID);
+
+    act(() =>
+      tree.update(
+        <SelectionMenu
+          testID="color"
+          presentation="embedded"
+          label="Color"
+          supportingText="Pick one"
+          supportingTextTestID="color-line"
+          error="Pick a color"
+          options={options}
+          selected={null}
+        />
+      )
+    );
+    expect(line().props.children).toBe('Pick a color');
+    expect(select().props['aria-invalid']).toBe(true);
+
+    // Defaults: no label or line, as before
+    const plain = render(
+      <SelectionMenu presentation="embedded" options={options} selected="r" />
+    );
+    expect(plain.root.findAllByType(Text)).toHaveLength(0);
+  });
+
   it('modal: lists the options in a dialog while visible', () => {
     const onSelect = jest.fn();
     const onRequestClose = jest.fn();

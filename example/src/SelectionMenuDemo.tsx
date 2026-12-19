@@ -2,12 +2,21 @@
 import React, { useMemo, useState } from 'react';
 import { Platform, StyleSheet, Switch, View } from 'react-native';
 import {
+  FormSection,
   SelectionMenu,
   TextField,
   type AndroidMaterialMode,
   type SelectionMenuOption,
 } from 'react-native-platform-components';
-import { ActionField, Divider, PillButton, Row, Section, ui } from './DemoUI';
+import {
+  ActionField,
+  Divider,
+  PillButton,
+  Row,
+  Section,
+  ui,
+  useDemoColors,
+} from './DemoUI';
 
 const US_STATES = [
   'Alabama',
@@ -64,6 +73,24 @@ const US_STATES = [
 
 const STATE_OPTIONS = US_STATES.map((s) => ({ label: s, data: s }));
 
+const SIZE_OPTIONS = [
+  { label: 'Small', data: 's' },
+  { label: 'Medium', data: 'm' },
+  { label: 'Large', data: 'l' },
+];
+
+const CARRIER_OPTIONS = [
+  { label: 'USPS', data: 'usps' },
+  { label: 'UPS', data: 'ups' },
+  { label: 'FedEx', data: 'fedex' },
+];
+
+const SPEED_OPTIONS = [
+  { label: 'Standard', data: 'standard' },
+  { label: 'Express', data: 'express' },
+  { label: 'Overnight', data: 'overnight' },
+];
+
 // Options with icons (SF Symbols / drawables and an image asset) and subtitles
 const NOTIFY_OPTIONS: SelectionMenuOption[] = [
   {
@@ -114,6 +141,15 @@ export function SelectionMenuDemo(): React.JSX.Element {
   const fieldHeight = tallFields
     ? Platform.select({ ios: 50, default: 64 })
     : undefined;
+
+  // The field around an embedded menu: a label, supporting text and an
+  // error message, as on TextField
+  const colors = useDemoColors();
+  const [showErrors, setShowErrors] = useState(false);
+  const [shipFrom, setShipFrom] = useState<string | null>(null);
+  const [size, setSize] = useState<string | null>(null);
+  const [carrier, setCarrier] = useState<string | null>(null);
+  const [speed, setSpeed] = useState<string | null>('standard');
 
   const selectedLabel = useMemo(() => selected ?? 'None', [selected]);
 
@@ -378,10 +414,94 @@ export function SelectionMenuDemo(): React.JSX.Element {
           </>
         )}
       </Section>
+
+      <Section title="Field Text">
+        {/* A label above, supporting text below, and the error message in
+            its place: the iOS rounded rect, the Material dropdown, on a
+            tinted field */}
+        <View style={styles.form}>
+          <SelectionMenu
+            testID="field-ship-from"
+            label="Ship from"
+            options={STATE_OPTIONS}
+            selected={shipFrom}
+            placeholder="Select a state"
+            supportingText="Where the package starts"
+            supportingTextTestID="field-ship-from-line"
+            error={
+              showErrors && !shipFrom ? 'Pick a state to ship from.' : undefined
+            }
+            reserveSupportingText
+            containerColor={colors.fill}
+            presentation="embedded"
+            ios={{ borderStyle: 'roundedRect' }}
+            android={{ material: 'm3' }}
+            onSelect={(data) => setShipFrom(data)}
+          />
+          {/* The borderless pop-up on iOS, the Material toggle's style on
+              Android, with its text capped at 1.5x */}
+          <SelectionMenu
+            testID="field-size"
+            label="Size"
+            options={SIZE_OPTIONS}
+            selected={size}
+            placeholder="Select a size"
+            supportingTextTestID="field-size-line"
+            error={showErrors && !size}
+            supportingText="Boxes up to 20 lb"
+            maxFontSizeMultiplier={1.5}
+            presentation="embedded"
+            android={Platform.OS === 'android' ? { material } : undefined}
+            onSelect={(data) => setSize(data)}
+          />
+        </View>
+        <Divider />
+        <Row label="Show errors">
+          <Switch
+            style={ui.alignEnd}
+            testID="field-errors-switch"
+            value={showErrors}
+            onValueChange={setShowErrors}
+          />
+        </Row>
+      </Section>
+
+      {/* iOS: native form picker rows, the label at the leading edge and
+          the value at the trailing edge, and the error under the card.
+          Android shows the menus as they are. */}
+      <FormSection
+        testID="field-section"
+        header="Delivery"
+        footer="Carriers pick up on weekdays."
+        style={styles.section}
+      >
+        <SelectionMenu
+          testID="field-carrier"
+          label="Carrier"
+          options={CARRIER_OPTIONS}
+          selected={carrier}
+          placeholder="Choose"
+          supportingTextTestID="field-carrier-error"
+          error={showErrors && !carrier ? 'Choose a carrier.' : undefined}
+          presentation="embedded"
+          android={{ material: 'm3' }}
+          onSelect={(data) => setCarrier(data)}
+        />
+        <SelectionMenu
+          testID="field-speed"
+          label="Speed"
+          options={SPEED_OPTIONS}
+          selected={speed}
+          presentation="embedded"
+          android={{ material: 'm3' }}
+          onSelect={(data) => setSpeed(data)}
+        />
+      </FormSection>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   form: { gap: 8, padding: 12 },
+  section: { marginTop: 8, marginBottom: 16 },
 });

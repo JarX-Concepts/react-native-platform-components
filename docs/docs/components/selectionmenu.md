@@ -36,6 +36,17 @@ Native selection menu with **modal** and **embedded** modes.
 | `ios.borderStyle`        | `'none' \| 'roundedRect'`                                                                      | Embedded only: a borderless pop-up button (default) or a field box. See [Form field](#form-field)                                        |
 | `android.variant`        | `'outlined' \| 'filled'`                                                                       | Embedded `m3` only: the Material exposed dropdown style (default: `'outlined'`)                                                          |
 | `android.dense`          | `boolean`                                                                                      | Embedded `m3` only: the dense, shorter field                                                                                             |
+| `label`                  | `string`                                                                                       | Embedded only: the field's label, as on TextField. See [Label, supporting text and errors](#label-supporting-text-and-errors)                                     |
+| `supportingText`         | `string`                                                                                       | Embedded only: helper text below the field                                                                                              |
+| `error`                  | `boolean \| string`                                                                            | Embedded only: error state; a string is the message, in place of the supporting text. See [Label, supporting text and errors](#label-supporting-text-and-errors)  |
+| `supportingTextTestID`   | `string`                                                                                       | Embedded only: test identifier of the line below the field (supporting text or error)                                                  |
+| `reserveSupportingText`  | `boolean`                                                                                      | Embedded only: keep the line below the field while it's empty, so the layout doesn't move. Default: `false`                            |
+| `errorColor`             | `ColorValue`                                                                                   | Embedded only: color of the error state, as on TextField. Default: the platform's error red                                            |
+| `containerColor`         | `ColorValue`                                                                                   | Embedded only: the field's background, as on TextField. Ignored by the Android `system` Spinner                                        |
+| `maxFontSizeMultiplier`  | `number`                                                                                       | Embedded only: cap on the system text size scale, as on `Text`. Unset or `0`: no cap. Ignored on web                                   |
+| `ios.labelPlacement`     | `'above' \| 'leading'`                                                                         | Embedded only: the label above the field, or in a leading column beside it. Default: `'leading'` in a FormSection, else `'above'`. See [In a FormSection](#in-a-formsection) |
+| `ios.labelWidth`         | `number`                                                                                       | Embedded only: width of the leading label column. Not used by a borderless menu's FormSection row. Default: the FormSection's `labelWidth`, else 100 |
+| `ios.leadingFallback`    | `'above' \| 'none'`                                                                            | Embedded only: a leading label that doesn't fit moves above the field (default), or stays and wraps. Not used by a borderless menu's FormSection row |
 | `testID`                 | `string`                                                                                       | Embedded: on the field, which also has the label and takes the touches. Modal: on the component's view. See [Testing](#testing)          |
 | `accessibilityLabel`     | `string`                                                                                       | Embedded: the field's label, with the shown option as its value. Default: the field is labeled by what it shows. See [Testing](#testing) |
 
@@ -161,7 +172,7 @@ Image sources are drawn as templates in the menu's icon color unless `tinted: fa
 
 In a form, the embedded menu can take the same size as a [TextField](/components/textfield) beside it.
 
-- **iOS:** `ios.borderStyle: 'roundedRect'` draws the field box, a copy of `UITextField`'s rounded rect (34pt, a hairline border, 7pt of padding). The selected option shows in the label color, the placeholder in the placeholder color, and a chevron sits at the trailing edge. The default, `'none'`, is the borderless pop-up button in the tint color, 44pt tall.
+- **iOS:** `ios.borderStyle: 'roundedRect'` draws the field box, a copy of `UITextField`'s rounded rect (34pt, a hairline border, 7pt of padding). The selected option shows in the label color, the placeholder in the placeholder color, and a chevron sits at the trailing edge. The default, `'none'`, is the borderless pop-up button, 44pt tall: the selected option in the tint color, the placeholder in the placeholder color (as a TextField's beside it, so an empty picker doesn't look answered), and the chevron in the tint color either way.
 - **Android:** `android.material: 'm3'` is the Material 3 exposed dropdown menu. `android.variant` (`'outlined'` or `'filled'`) and `android.dense` select the same styles as on TextField: 56dp, or 48dp dense. The `placeholder` is the field's floating label, as a TextField's `label` is. The default `'system'` Spinner is as tall as Material's 48dp touch target.
 
 `minFieldHeight` and `fieldPaddingHorizontal` work as they do on TextField. `minFieldHeight` is the smallest height of the field: the extra space goes above and below the text, which stays centered, and Material's resting label stays level with it. `fieldPaddingHorizontal` is the space between the field's leading side and its text; the trailing side keeps room for the arrow or chevron. A `style` height taller than the field centers it on Android; on iOS the box takes the full height.
@@ -182,6 +193,50 @@ In a form, the embedded menu can take the same size as a [TextField](/components
 | iOS 26                                                                                                                                | Android                                                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | ![A TextField and a SelectionMenu with the rounded rect, the same size, on iOS 26](/img/components/selectionmenu/form-field-ios.webp) | ![A Material TextField and an exposed dropdown menu, the same size, on Android](/img/components/selectionmenu/form-field-android.webp) |
+
+### Label, supporting text and errors
+
+The embedded field takes TextField's field text, with the same props, types and defaults: `label`, `supportingText`, `error`, `supportingTextTestID`, `reserveSupportingText`, `errorColor`, `containerColor` and `maxFontSizeMultiplier`. The new lines sit outside the field: `minFieldHeight` is still the height of the field itself. Modal mode ignores them.
+
+- **iOS:** the `label` is a caption above the field (subheadline); in a [FormSection](/components/formsection) it is the row's label, as in a native form picker (see [In a FormSection](#in-a-formsection)). The supporting text or the error message is a footnote line below the field. In the error state the caption and the line turn red; with `ios.borderStyle: 'roundedRect'` and a `containerColor` (or a `fieldPaddingHorizontal`) the box's outline does too, as TextField's drawn box does. VoiceOver reads the label, the shown option as its value, and the line as its hint.
+- **Android `m3`:** the label is the exposed dropdown's floating label, and the supporting text and error are `TextInputLayout`'s helper text and error, as on TextField. With a `label`, the `placeholder` shows in the field only while the label is floated, as a TextField's does; without one, the placeholder is the floating label, as before.
+- **Android `system`:** a `Spinner` has no label of its own. It shows the `placeholder` while nothing is selected, else the `label`, and TalkBack reads the `label` as the field's label. The supporting text or error is a line below it, in the theme's secondary or error color, as on TextField's platform field. `containerColor` is ignored.
+- **Web:** the label is a caption above the `<select>`, which it also names, and the line below is linked to it with `aria-describedby`; the error sets `aria-invalid` and a red border. `maxFontSizeMultiplier` is ignored, as it is on web TextFields.
+
+`error={true}` turns the field and its supporting text red without a message. A string is the message, shown in place of the supporting text. `reserveSupportingText` keeps the line's height while it's empty, so a message that comes and goes doesn't move the form.
+
+```tsx
+<SelectionMenu
+  presentation="embedded"
+  label="Ship from"
+  placeholder="Select a state"
+  supportingText="Where the package starts"
+  error={submitted && !state ? 'Pick a state to ship from.' : undefined}
+  supportingTextTestID="ship-from-line"
+  reserveSupportingText
+  options={STATES}
+  selected={state}
+  onSelect={setState}
+  ios={{ borderStyle: 'roundedRect' }}
+  android={{ material: 'm3' }}
+/>
+```
+
+| iOS 26 | Android |
+| --- | --- |
+| ![Ship from and Size menus on iOS 26 with captions above them, the Select a size placeholder in gray, the Ship from box tinted with a red outline, and a FormSection Delivery card with Carrier and Speed rows, their labels at the leading edge and the placeholder Choose in gray and the value Standard in blue at the trailing edge, in the error state: red captions, Pick a state to ship from under the box, the Size supporting text in red, and Choose a carrier under the card](/img/components/selectionmenu/field-text-ios.webp) | ![The same menus on Android: Material exposed dropdowns labeled Ship from, Size and Carrier in the error state, with red outlines, Pick a state to ship from under Ship from, the Size supporting text in red, and Choose a carrier under the Carrier dropdown](/img/components/selectionmenu/field-text-android.webp) |
+
+#### In a FormSection
+
+On iOS an embedded menu with a `label` in a [FormSection](/components/formsection) is a native form picker row, as SwiftUI draws a menu `Picker` in a `Form` on iOS 26:
+
+- The label sits at the row's leading edge in the label color, at its own width: the section's `labelWidth` and `ios.leadingFallback` don't apply to it.
+- The value and its chevron sit at the trailing edge in the tint color (a placeholder in the placeholder color, with the chevron still tinted). The menu opens from them.
+- When the label and the value don't fit on one line, and at every accessibility text size, the value moves under the label, indented, and wraps if it has to.
+- `ios={{ labelPlacement: 'above' }}` keeps the caption above the pop-up instead. A `roundedRect` menu keeps TextField's leading label column, with the section's `labelWidth`.
+- Without a `label`, the menu is placed in the row as any other view.
+
+A string `error` goes under the card with the section's other [validation messages](/components/formsection#validation-messages), in row order, carrying the `supportingTextTestID`; the caption stays red and VoiceOver still reads the message as the field's hint. Android and web show the menu as it is, with its own line.
 
 ### Searchable dropdown (Android)
 
@@ -226,7 +281,7 @@ await waitFor(element(by.id('state-menu')))
 
 | Field                         | View with the `testID`                         | Label                                                                                                                                                                                                                                                                                |
 | ----------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| iOS (both `ios.borderStyle`s) | The menu `UIButton`, the size of the component | The shown option or placeholder; with `accessibilityLabel`, that label and the shown text as its value                                                                                                                                                                               |
+| iOS (both `ios.borderStyle`s) | The menu `UIButton`, the size of the field     | The shown option or placeholder; with `accessibilityLabel` or `label`, that label and the shown text as its value                                                                                                                                                                             |
 | Android `m3` exposed dropdown | The dropdown's text field (an `EditText`)      | With `accessibilityLabel`, that label (its content description) and the selected option as its state description. Without one, TalkBack reads the text with the placeholder (Material's floating label), and Detox's `toHaveLabel` finds no label: check the value with `toHaveText` |
 | Android `system` Spinner      | The `Spinner`                                  | The shown option or placeholder; with `accessibilityLabel`, that label and the shown option as its state description                                                                                                                                                                 |
 
@@ -246,6 +301,8 @@ await waitFor(element(by.id('state-menu')))
 With `android.searchable`, the list stays in the dropdown's own popup: the field keeps the focus and the keyboard while the user types, so the list is in a window without focus, which Espresso doesn't search. Tap an option there by its position on screen, for example from the bounds `adb shell uiautomator dump --windows` reports, or with UI Automator, Appium or Maestro, which see every window. Up to 1.16.0, the list of every `m3` dropdown was in a window without focus.
 
 The host view React Native creates carries neither the ID nor the label, so VoiceOver and TalkBack announce the field once. In modal mode the component has no field of its own: `testID` and `accessibilityLabel` stay on its invisible view, and your trigger carries its own.
+
+With a `label`, check it with `toHaveLabel` on iOS. On Android `m3` it is the floating label (the text field's hint), and on the `system` Spinner the content description. The line below the field (supporting text or error) carries `supportingTextTestID`, so `expect(element(by.id('ship-from-line'))).toHaveText('Pick a state to ship from.')` works on both platforms; in an iOS FormSection the message under the card carries it.
 
 Up to 1.9.0, the embedded `testID` was on the component's container. Tests that reached the field through it, such as `element(by.type('android.widget.EditText').withAncestor(by.id('state-menu')))`, find it with `element(by.id('state-menu'))` now.
 

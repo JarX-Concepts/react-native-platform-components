@@ -138,6 +138,104 @@ describe('SelectionMenu', () => {
     act(() => tree.unmount());
   });
 
+  it('gives the embedded field the field props, as TextField does', () => {
+    const tree = render(
+      <SelectionMenu
+        selected={null}
+        options={[]}
+        presentation="embedded"
+        label="State"
+        supportingText="Where you live"
+        supportingTextTestID="state-line"
+        reserveSupportingText
+        errorColor="red"
+        containerColor="white"
+        maxFontSizeMultiplier={1.5}
+        ios={{ labelPlacement: 'leading', labelWidth: 80 }}
+      />
+    );
+    expect(lastNativeProps()).toMatchObject({
+      label: 'State',
+      supportingText: 'Where you live',
+      errorState: 'none',
+      errorText: '',
+      errorTextDisplay: 'inline',
+      supportingTextTestID: 'state-line',
+      supportingLine: 'reserved',
+      errorColor: 'red',
+      containerColor: 'white',
+      maxFontSizeMultiplier: 1.5,
+      ios: {
+        borderStyle: 'none',
+        labelPlacement: 'leading',
+        labelWidth: 80,
+        leadingFallback: '',
+      },
+    });
+
+    // A string is the message; `true` only the error state
+    act(() =>
+      tree.update(
+        <SelectionMenu
+          selected={null}
+          options={[]}
+          presentation="embedded"
+          error="Pick a state"
+        />
+      )
+    );
+    expect(lastNativeProps()).toMatchObject({
+      label: '',
+      errorState: 'error',
+      errorText: 'Pick a state',
+      supportingLine: 'auto',
+      maxFontSizeMultiplier: 0,
+    });
+    act(() =>
+      tree.update(
+        <SelectionMenu
+          selected={null}
+          options={[]}
+          presentation="embedded"
+          error
+        />
+      )
+    );
+    expect(lastNativeProps()).toMatchObject({
+      errorState: 'error',
+      errorText: '',
+    });
+    act(() => tree.unmount());
+  });
+
+  it('leaves the field props out of the modal menu, which has no field', () => {
+    const tree = render(
+      <SelectionMenu
+        selected={null}
+        options={[]}
+        visible
+        label="State"
+        error="Pick a state"
+        supportingText="Where you live"
+        containerColor="white"
+      />
+    );
+    const props = lastNativeProps();
+    for (const key of [
+      'label',
+      'supportingText',
+      'errorState',
+      'errorText',
+      'supportingLine',
+      'containerColor',
+      'maxFontSizeMultiplier',
+    ]) {
+      expect(props).not.toHaveProperty(key);
+    }
+    expect(props.ios).toBeUndefined();
+    act(() => tree.unmount());
+  });
+
   it('maps android.searchable to a string flag', () => {
     Platform.OS = 'android';
     const tree = render(
@@ -190,7 +288,12 @@ describe('SelectionMenu', () => {
     const props = lastNativeProps();
     expect(props.minFieldHeight).toBe(44);
     expect(props.fieldPaddingHorizontal).toBe(12);
-    expect(props.ios).toEqual({ borderStyle: 'roundedRect' });
+    expect(props.ios).toEqual({
+      borderStyle: 'roundedRect',
+      labelPlacement: '',
+      labelWidth: 0,
+      leadingFallback: '',
+    });
     expect(props.android).toMatchObject({
       variant: 'filled',
       density: 'dense',
