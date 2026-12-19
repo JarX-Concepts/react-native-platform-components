@@ -107,6 +107,8 @@ describe('GlassDisclosure after a text-size change', () => {
     LiquidGlass: (props) => <View {...props} />,
     LiquidGlassContainer: (props) => <View {...props} />,
     CloseButton: (props) => <Pressable {...props} />,
+    Indicator: ({ style, testID }) => <View style={style} testID={testID} />,
+    hasIndicator: () => true,
     colors: { surface: 'white', title: 'black', subtitle: 'gray' },
   };
   const element = () => (
