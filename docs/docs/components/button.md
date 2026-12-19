@@ -160,7 +160,7 @@ When a design specifies a radius, set `cornerRadius` (points on iOS, dp on Andro
 
 ### Loading
 
-`loading` swaps the label and icon for the platform's spinner while a request is in flight. The button keeps its size, so the layout doesn't jump, keeps its enabled colors, and ignores presses. It also sets `accessibilityState.busy`, merged with any `accessibilityState` you pass.
+`loading` swaps the label and icon for the platform's spinner while a request is in flight. The button keeps its size, so the layout doesn't jump, keeps its enabled colors, and ignores presses. It also sets `accessibilityState.busy`, merged with any `accessibilityState` you pass. On iOS, a button that is also `disabled`, as a form's submit button often is while it submits, draws its spinner in `disabledTintColor` when you set one, as it would its label.
 
 ```tsx
 <Button label="Save" loading={saving} onPress={save} />
@@ -329,7 +329,7 @@ Colors take any React Native `ColorValue`. Fonts follow the `Text` style convent
 | `color`               | `backgroundTint`               | `baseBackgroundColor` |
 | `tintColor`           | Text color and `iconTint`      | `baseForegroundColor` |
 | `disabledColor`       | Disabled state of `backgroundTint` | Background color while `!isEnabled` (`configurationUpdateHandler`) |
-| `disabledTintColor`   | Disabled state of the text color and `iconTint` | Title and image color while `!isEnabled` |
+| `disabledTintColor`   | Disabled state of the text color and `iconTint` | Title, image and loading spinner color while `!isEnabled` |
 | `labelStyle`          | Typeface and size              | Title font            |
 | `maxFontSizeMultiplier` | Scaled sp size capped at the multiplier | Dynamic Type size of the title and SF Symbol capped at the multiplier |
 | `android.rippleColor` | Press ripple                   | —                     |
