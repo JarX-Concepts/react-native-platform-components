@@ -48,6 +48,9 @@ final class PCGlassVisibility {
         guard Self.glassAvailable, mayHaveGlass(), let view, view.window != nil else { return }
         let chain = Self.chain(from: view)
         let transparent = chain.filter { $0.alpha < Self.hiddenAlpha }
+        PCGlassDiag.log("attach \(PCGlassDiag.name(view)) observe=\(!transparent.isEmpty) chain=\(PCGlassDiag.describe(chain))")
+        PCGlassDiag.audit(view, after: 0.3)
+        PCGlassDiag.audit(view, after: 2.0)
         guard !transparent.isEmpty else { return }
         transparentViews = transparent.map(Weak.init)
         observations = chain.map { ancestor in
@@ -62,6 +65,7 @@ final class PCGlassVisibility {
         }
         guard Self.chain(from: view).allSatisfy({ $0.alpha >= Self.hiddenAlpha }) else { return }
         let transparent = transparentViews.compactMap(\.view)
+        PCGlassDiag.log("visible \(PCGlassDiag.name(view)) refresh=\(transparent.map(PCGlassDiag.name))")
         stopObserving()
         transparent.forEach(Self.refreshVisibility)
     }
@@ -109,6 +113,7 @@ final class PCGlassVisibility {
                     view.alpha = 0
                     view.alpha = alpha
                 }
+                PCGlassDiag.log("refreshed \(PCGlassDiag.name(view)) a=\(alpha)")
             }
         }
     }
@@ -128,5 +133,50 @@ final class PCGlassVisibility {
     private struct Weak {
         weak var view: UIView?
         init(_ view: UIView) { self.view = view }
+    }
+}
+
+// TEMP diagnostics for the CI iOS 27.2 failure; not for merging
+enum PCGlassDiag {
+    static func log(_ message: String) {
+        NSLog("PCGV %@", message)
+    }
+
+    static func name(_ view: UIView) -> String {
+        "\(type(of: view))@\(String(UInt(bitPattern: ObjectIdentifier(view).hashValue), radix: 16))"
+    }
+
+    /// H when UIKit counts the view as in a hidden ancestor
+    static func flag(_ view: UIView) -> String {
+        let sel = NSSelectorFromString("_ivarDescription")
+        guard view.responds(to: sel),
+              let text = view.perform(sel)?.takeUnretainedValue() as? String,
+              let line = text.split(separator: "\n").first(where: { $0.contains("isInHiddenAncestor") })
+        else { return "?" }
+        return line.hasSuffix("YES") ? "H" : "-"
+    }
+
+    static func describe(_ chain: [UIView]) -> String {
+        chain.prefix(10).map { v in
+            "\(type(of: v)) a=\(String(format: "%.2f", v.alpha)) o=\(String(format: "%.2f", v.layer.opacity)) \(flag(v))\(v.isHidden ? " hidden" : "")"
+        }.joined(separator: " | ")
+    }
+
+    /// The flags of the view's first descendants, and its chain, a while later
+    static func audit(_ view: UIView, after delay: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak view] in
+            guard let view, view.window != nil else { return }
+            var down: [String] = []
+            var queue: [(UIView, Int)] = view.subviews.map { ($0, 1) }
+            while !queue.isEmpty, down.count < 12 {
+                let (v, depth) = queue.removeFirst()
+                down.append("\(depth):\(type(of: v)) \(flag(v))\(v.isHidden ? " hidden" : "")")
+                if depth < 4 { queue.append(contentsOf: v.subviews.map { ($0, depth + 1) }) }
+            }
+            var chain: [UIView] = []
+            var current: UIView? = view
+            while let v = current { chain.append(v); current = v.superview }
+            log("audit+\(delay) \(name(view)) self=\(flag(view)) down=[\(down.joined(separator: ", "))] chain=\(describe(chain))")
+        }
     }
 }

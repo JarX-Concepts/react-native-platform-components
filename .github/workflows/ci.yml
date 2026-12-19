@@ -393,7 +393,7 @@ jobs:
       # The Detox logs, plus the crash reports macOS writes when the simulated
       # app dies and CoreSimulator's logs for when the simulator itself stops
       - name: Upload Detox logs and crash reports (iOS)
-        if: failure()
+        if: always()  # TEMP: logs from passing runs too, for the glass diagnostics
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: detox-logs-${{ env.IOS_E2E_ARTIFACT }}-${{ strategy.job-index }}
