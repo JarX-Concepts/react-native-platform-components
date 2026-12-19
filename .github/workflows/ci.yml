@@ -9,6 +9,15 @@ on:
   merge_group:
     types:
       - checks_requested
+  # A run of everything on any branch: gh workflow run ci.yml --ref <branch>
+  workflow_dispatch:
+
+# Pull requests run a lighter set than main. macOS runners are the
+# bottleneck: the free plan runs five macOS jobs at once across the whole
+# organization, and running everything takes eleven, so a few open pull
+# requests queued for hours. A pull request runs the iOS e2e flows on one
+# iOS version and the iOS builds that catch the most; main, a manual run and
+# the merge queue run everything (the jobs whose `if` names the event).
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -230,6 +239,13 @@ jobs:
   # 27.2 (an app built with Xcode 27, the build-ios27-e2e and test-ios27 jobs
   # below, which reuse these steps): UIKit keeps an app built with an older
   # SDK on that SDK's behavior, so only an iOS 27 SDK build shows iOS 27's.
+  #
+  # Pull requests run iOS 26.5 only. There the flows check the most: Detox
+  # can't see under iOS 27's glass (detoxSeesUnderGlass in
+  # example/e2e/testHelpers.ts), so on iOS 27 popover elements are only
+  # checked to exist and are tapped through XCUITest, and the flows run with
+  # four times the timeouts. iOS 27.2 runs on main; build-expo-ios still
+  # builds the library with Xcode 27 on every pull request.
   build-ios-e2e:
     runs-on: macos-latest
     timeout-minutes: 60
@@ -303,6 +319,7 @@ jobs:
           retention-days: 1
 
   build-ios27-e2e:
+    if: github.event_name != 'pull_request'
     runs-on: xcode-27
     timeout-minutes: 60
 
@@ -409,6 +426,7 @@ jobs:
   test-ios27:
     name: test-ios27 (${{ matrix.shard }})
     needs: build-ios27-e2e
+    if: github.event_name != 'pull_request'
     runs-on: xcode-27
     timeout-minutes: 60
 
@@ -438,6 +456,9 @@ jobs:
   # iOS builds the declared floor (SDK 54). Android goes one release lower than
   # we promise (SDK 52 / RN 0.76), which keeps the native code portable: the
   # declared floor follows the supported React Native and Expo versions.
+  #
+  # build-floor-ios runs on main only: build-legacy-xcode-ios builds the same
+  # app on every pull request, with an older Xcode.
   build-floor-android:
     name: build-floor-android (Expo SDK 52 / RN 0.76, below the declared floor)
     runs-on: ubuntu-latest
@@ -489,6 +510,7 @@ jobs:
 
   build-floor-ios:
     name: build-floor-ios (Expo SDK 54 / RN 0.81)
+    if: github.event_name != 'pull_request'
     runs-on: macos-latest
 
     env:
