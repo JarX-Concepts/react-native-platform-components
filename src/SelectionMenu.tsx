@@ -183,8 +183,9 @@ export interface SelectionMenuProps extends ViewProps {
    */
   ios?: {
     /**
-     * Embedded only: `'none'` (default), a borderless pop-up button with
-     * the tint color, or `'roundedRect'`, a field box drawn like
+     * Embedded only: `'none'` (default), a borderless pop-up button: the
+     * selected option in the tint color, the placeholder in the placeholder
+     * color, and a tinted chevron. Or `'roundedRect'`, a field box drawn like
      * `TextField`'s rounded rect, so a picker row lines up with text fields.
      */
     borderStyle?: 'none' | 'roundedRect';
