@@ -13,7 +13,7 @@ import {
   tapPopoverElement,
   waitForPopoverElement,
 } from './testHelpers';
-import { colorShare, readScreenshot } from './imageAssertions';
+import { colorShare, meanLuminance, readScreenshot } from './imageAssertions';
 
 const isAndroid = () => device.getPlatform() === 'android';
 
@@ -2651,6 +2651,91 @@ describe('Platform Components Example', () => {
         `Back at the default size ${JSON.stringify(after)}, was ${JSON.stringify(before)}`
       );
     }
+  });
+
+  // iOS: ios.colorScheme 'light' draws glass over artwork that is light in
+  // both modes in the light appearance while the app is dark, and a change
+  // restyles it in place. Glass has no fixed colors (it shows what is behind
+  // it), so the flow compares how light each part draws: forced light in the
+  // dark app against the light app. iOS 26's glass takes its light or dark
+  // look from what is behind it, so over light artwork it is light either
+  // way and only the prominent button's tint changes; iOS 27's glass and the
+  // gray fallback before iOS 26 follow the appearance, and turn dark. The
+  // panel also holds a Chip, a FloatingActionButton and a FloatingToolbar
+  // with the same prop.
+  itOnIOS('should test Button color scheme over light artwork', async () => {
+    const PARTS = [
+      'button-artwork-start',
+      'button-artwork-sign-in',
+      'button-artwork-glass',
+      'button-artwork-chip',
+      'button-artwork-fab',
+      'button-artwork-toolbar',
+    ] as const;
+    await selectDemo('Button');
+    await scrollToId('button-artwork-scheme');
+    // Clear of the page's bottom edge, where iOS 26 fades the content
+    await element(by.id('demo-scroll')).scroll(150, 'down');
+    await pause(500);
+    const pointsWide = (await frameOf(by.id('demo-scroll'))).width;
+    const frames = {} as Record<
+      (typeof PARTS)[number],
+      Detox.AndroidElementAttributes['frame']
+    >;
+    for (const part of PARTS) frames[part] = await frameOf(by.id(part));
+    const lightness = async (name: string) => {
+      const image = await readScreenshot(await device.takeScreenshot(name));
+      return PARTS.map((part) =>
+        meanLuminance(image, frames[part], pointsWide)
+      );
+    };
+    const pick = async (scheme: string) => {
+      await element(by.id(`button-artwork-scheme-${scheme}`)).tap();
+      await pause(1200);
+    };
+    const describe = (values: number[]) =>
+      PARTS.map((part, i) => `${part} ${Math.round(values[i]!)}`).join(', ');
+    const expectSame = (what: string, values: number[], expected: number[]) => {
+      if (values.some((value, i) => Math.abs(value - expected[i]!) > 2)) {
+        throw new Error(
+          `${what}: ${describe(values)}; expected ${describe(expected)}`
+        );
+      }
+    };
+
+    // Following the light app: the reference
+    await pick('system');
+    const light = await lightness('artwork-light-app');
+    setAppearance('dark');
+    await pause(1500);
+    const dark = await lightness('artwork-dark-app');
+    // Forced light, in place: as in the light app
+    await pick('light');
+    const forced = await lightness('artwork-forced-light');
+    expectSame('Forced light in the dark app', forced, light);
+    // How much each part darkens following the dark app (measured: on iOS
+    // 26 only the tinted button and FAB; before iOS 26 the chip keeps its
+    // fallback colors)
+    const major = iosMajorVersion();
+    const minChange =
+      major === 26
+        ? [4, 0, 0, 0, 3, 0]
+        : major >= 27
+          ? [4, 10, 10, 10, 10, 10]
+          : [4, 10, 10, 0, 4, 10];
+    if (dark.some((value, i) => Math.abs(value - light[i]!) < minChange[i]!)) {
+      throw new Error(
+        `Following the dark app: ${describe(dark)}; light ${describe(light)}`
+      );
+    }
+    // And back to following the app, in place
+    await pick('system');
+    expectSame(
+      'Following the dark app again',
+      await lightness('artwork-dark-again'),
+      dark
+    );
+    setAppearance('light');
   });
 
   // iOS: maxFontSizeMultiplier on ButtonGroup and SplitButton caps their SF

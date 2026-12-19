@@ -50,6 +50,7 @@ The toolbar centers itself horizontally (`alignSelf: 'center'`) and adds the Mat
 | `effect`           | `'regular' \| 'clear'`                           | Liquid Glass style on iOS 26. Default: `'regular'`                          |
 | `interactive`      | `boolean`                                        | iOS 26: the glass scales and shimmers under a touch (`UIGlassEffect.isInteractive`). Default: `false` |
 | `scrollEdgeEffect` | `'automatic' \| 'soft' \| 'hard' \| 'hidden'`    | iOS 26: the linked ScrollView's edge effect under the toolbar. Default: the ScrollView's own |
+| `colorScheme`      | `'light' \| 'dark' \| 'system'` | Draws the toolbar and the buttons in it in the light or dark appearance whatever the app's (`overrideUserInterfaceStyle`), for glass over artwork that looks the same in both modes. Changes in place; ignored on Android and the web. See [Button: Over fixed artwork](/components/button#over-fixed-artwork-ios). Default: `'system'` |
 
 ### Android Props (`android`)
 

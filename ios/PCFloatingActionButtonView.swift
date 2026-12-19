@@ -77,6 +77,12 @@ public final class PCFloatingActionButtonView: UIView {
     /// The `haptics` prop; PCFloatingActionButton.mm plays it on a press
     public let haptics = PCHaptics()
 
+    /// "light" | "dark" | "system": the appearance this view and its
+    /// subviews draw in (`overrideUserInterfaceStyle`); "system" inherits.
+    public var colorScheme: String = "system" {
+        didSet { overrideUserInterfaceStyle = PCButtonSupport.interfaceStyle(colorScheme) }
+    }
+
     // MARK: - Events back to ObjC++
 
     public var onPress: (() -> Void)?
@@ -385,8 +391,16 @@ public final class PCFloatingActionButtonView: UIView {
         return scroll
     }
 
+    /// Brings the glass back when the button was added under a transparent
+    /// ancestor (see PCGlassVisibility).
+    private lazy var glassVisibility = PCGlassVisibility(
+        view: self,
+        mayHaveGlass: { true }
+    )
+
     public override func didMoveToWindow() {
         super.didMoveToWindow()
+        glassVisibility.viewDidMoveToWindow()
         if window == nil {
             detachScrollView()
         } else {

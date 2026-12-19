@@ -92,3 +92,38 @@ export function colorShare(
   const pixels = (x1 - x0) * (y1 - y0);
   return { share: pixels > 0 ? count / pixels : 0, count };
 }
+
+/**
+ * The mean luminance (0 to 255, Rec. 709 weights) of `region` of a
+ * screenshot `pointsWide` points wide: how light a translucent view such as
+ * glass draws, whose exact colors depend on what is behind it.
+ */
+export function meanLuminance(
+  image: PNG,
+  region: ImageRegion,
+  pointsWide: number
+): number {
+  const scale = image.width / pointsWide;
+  const x0 = Math.max(0, Math.round(region.x * scale));
+  const x1 = Math.min(
+    image.width,
+    Math.round((region.x + region.width) * scale)
+  );
+  const y0 = Math.max(0, Math.round(region.y * scale));
+  const y1 = Math.min(
+    image.height,
+    Math.round((region.y + region.height) * scale)
+  );
+  let sum = 0;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const pixel = (y * image.width + x) * 4;
+      sum +=
+        0.2126 * image.data[pixel]! +
+        0.7152 * image.data[pixel + 1]! +
+        0.0722 * image.data[pixel + 2]!;
+    }
+  }
+  const pixels = (x1 - x0) * (y1 - y0);
+  return pixels > 0 ? sum / pixels : 0;
+}

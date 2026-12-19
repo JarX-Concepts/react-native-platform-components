@@ -296,6 +296,11 @@ static UIFont *FontFromLabelStyle(const PCButtonGroupLabelStyleStruct &style) {
     _view.haptics.kind = NSStringFromStd(newProps.haptics, @"");
   }
 
+  // ios: {colorScheme}
+  if (!prevProps || newProps.ios.colorScheme != prevProps->ios.colorScheme) {
+    _view.colorScheme = NSStringFromStd(newProps.ios.colorScheme, @"system");
+  }
+
   // androidRippleColor / androidStrokeColor / android: Android only
 
   [super updateProps:props oldProps:oldProps];

@@ -61,6 +61,18 @@ final class PCChipCell: UIView {
     /// owner can lay out and remeasure
     var onTextSizeChange: (() -> Void)?
 
+    /// Brings the glass back when the chip was added under a transparent
+    /// ancestor (see PCGlassVisibility).
+    private lazy var glassVisibility = PCGlassVisibility(
+        view: self,
+        mayHaveGlass: { true }
+    )
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        glassVisibility.viewDidMoveToWindow()
+    }
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         clipsToBounds = false
@@ -318,6 +330,12 @@ public final class PCChipView: UIView {
 
     /// The `haptics` prop: PCChip.mm plays it on a press or a close
     public let haptics = PCHaptics()
+
+    /// "light" | "dark" | "system": the appearance this view and its
+    /// subviews draw in (`overrideUserInterfaceStyle`); "system" inherits.
+    public var colorScheme: String = "system" {
+        didSet { overrideUserInterfaceStyle = PCButtonSupport.interfaceStyle(colorScheme) }
+    }
 
     // MARK: - Events back to ObjC++
 

@@ -4,6 +4,16 @@ import UIKit
 /// UIButton configuration and icon handling shared by PCButtonView and
 /// PCButtonGroupView.
 enum PCButtonSupport {
+    /// The `ios.colorScheme` prop as an interface style: "light" and "dark"
+    /// force one, anything else ("system", "") inherits.
+    static func interfaceStyle(_ colorScheme: String) -> UIUserInterfaceStyle {
+        switch colorScheme {
+        case "light": return .light
+        case "dark": return .dark
+        default: return .unspecified
+        }
+    }
+
     struct Icon: Hashable {
         /// "", "sfSymbol", "drawable" (ignored on iOS) or "image"
         var type: String = ""
@@ -77,6 +87,16 @@ enum PCButtonSupport {
         case "clearGlass": return clearGlass()
         case "prominentClearGlass": return prominentClearGlass()
         default: return .filled()
+        }
+    }
+
+    /// Whether the variant draws Liquid Glass here (iOS 26, built with its
+    /// SDK); toggles and selected buttons stay in the glass styles.
+    static func isGlass(_ variant: String) -> Bool {
+        guard PCGlassVisibility.glassAvailable else { return false }
+        switch variant {
+        case "glass", "prominentGlass", "clearGlass", "prominentClearGlass": return true
+        default: return false
         }
     }
 

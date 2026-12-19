@@ -106,7 +106,11 @@ export interface LiquidGlassProps extends ViewProps {
     tintColor?: string;
 
     /**
-     * Appearance adaptation mode.
+     * Appearance adaptation mode (`overrideUserInterfaceStyle`), for glass
+     * over artwork that looks the same in both modes. It reaches the
+     * children: system colors (`PlatformColor`) and `DynamicColorIOS`
+     * resolve in this appearance, colors picked in JavaScript (from
+     * `useColorScheme()`) don't. Changes in place. Ignored on Android and web.
      * - 'light': Force light appearance
      * - 'dark': Force dark appearance
      * - 'system': Follow system appearance (default)
@@ -143,6 +147,16 @@ export interface LiquidGlassProps extends ViewProps {
   testID?: string;
 }
 
+/**
+ * A Liquid Glass surface (`UIVisualEffectView` with a `UIGlassEffect`) on
+ * iOS 26; a plain view elsewhere.
+ *
+ * Don't fade it with an ancestor's `opacity`: Apple's guidance is to leave a
+ * visual effect view and its superviews at alpha 1, and to show glass by
+ * materializing it (mount it, or animate `ios.effect` from `'none'`). Glass
+ * added while an ancestor is at opacity 0 materializes once that opacity
+ * passes 0.01.
+ */
 export function LiquidGlass(props: LiquidGlassProps): React.ReactElement {
   const {
     style,

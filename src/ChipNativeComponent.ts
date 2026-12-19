@@ -25,6 +25,14 @@ export type ChipLabelStyleProps = Readonly<{
   fontStyle?: string; // 'normal' | 'italic'
 }>;
 
+/**
+ * iOS-specific configuration.
+ */
+export type ChipIOSProps = Readonly<{
+  /** 'light' | 'dark' | 'system' (overrideUserInterfaceStyle; system inherits) */
+  colorScheme?: string;
+}>;
+
 export interface ChipNativeProps extends ViewProps {
   /** Chip text. */
   label?: string;
@@ -83,6 +91,9 @@ export interface ChipNativeProps extends ViewProps {
    * 'success' | 'warning' | 'error'
    */
   haptics?: string;
+
+  /** iOS-specific configuration (colorScheme). */
+  ios?: ChipIOSProps;
 
   /** Fired when the chip is pressed. */
   onChipPress?: BubblingEventHandler<Readonly<{}>>;

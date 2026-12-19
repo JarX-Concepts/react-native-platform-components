@@ -86,6 +86,22 @@ export interface SplitButtonProps extends ViewProps {
   onMenuClose?: () => void;
 
   /**
+   * iOS-specific configuration
+   */
+  ios?: {
+    /**
+     * Draws the buttons in light or dark appearance regardless of the app's
+     * (`overrideUserInterfaceStyle`), for glass buttons over artwork that
+     * stays light (or dark) in both modes. Live: changing it
+     * restyles the buttons in place. Ignored on Android and web.
+     * - `'light'` / `'dark'`: force that appearance
+     * - `'system'`: follow the app (default)
+     * @default 'system'
+     */
+    colorScheme?: 'light' | 'dark' | 'system';
+  };
+
+  /**
    * Android-specific configuration
    */
   android?: {
@@ -136,6 +152,7 @@ export function SplitButton(props: SplitButtonProps): React.ReactElement {
     onMenuSelect,
     onMenuOpen,
     onMenuClose,
+    ios,
     android,
     testID,
     ...viewProps
@@ -160,6 +177,11 @@ export function SplitButton(props: SplitButtonProps): React.ReactElement {
   const nativeLabelStyle = useMemo(
     () => normalizeLabelStyle(labelStyle),
     [labelStyle]
+  );
+
+  const nativeIOS = useMemo(
+    () => ({ colorScheme: ios?.colorScheme ?? 'system' }),
+    [ios?.colorScheme]
   );
 
   const nativeAndroid = useMemo(
@@ -207,6 +229,7 @@ export function SplitButton(props: SplitButtonProps): React.ReactElement {
       onMenuSelect={onMenuSelect ? handleMenuSelect : undefined}
       onMenuOpen={onMenuOpen ? handleMenuOpen : undefined}
       onMenuClose={onMenuClose ? handleMenuClose : undefined}
+      ios={nativeIOS}
       android={nativeAndroid}
       {...viewProps}
     />

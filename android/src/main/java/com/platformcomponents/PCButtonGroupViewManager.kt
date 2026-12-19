@@ -199,6 +199,9 @@ class PCButtonGroupViewManager :
     view.haptics = PCHaptics.configure(view, value)
   }
 
+  // ios: {colorScheme}, iOS only
+  override fun setIos(view: PCButtonGroupView, value: ReadableMap?) {}
+
   // android: {material}
   override fun setAndroid(view: PCButtonGroupView, value: ReadableMap?) {
     view.applyMaterial(value?.stringOr("material", "expressive"))

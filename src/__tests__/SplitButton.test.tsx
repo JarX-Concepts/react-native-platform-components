@@ -173,4 +173,16 @@ describe('SplitButton', () => {
     expect(props.onMenuClose).toBeUndefined();
     act(() => tree.unmount());
   });
+
+  it('passes the iOS color scheme, system by default', () => {
+    const tree = render(<SplitButton label="Reply" menu={MENU} />);
+    expect(lastNativeProps().ios).toEqual({ colorScheme: 'system' });
+    act(() =>
+      tree.update(
+        <SplitButton label="Reply" menu={MENU} ios={{ colorScheme: 'light' }} />
+      )
+    );
+    expect(lastNativeProps().ios).toEqual({ colorScheme: 'light' });
+    act(() => tree.unmount());
+  });
 });

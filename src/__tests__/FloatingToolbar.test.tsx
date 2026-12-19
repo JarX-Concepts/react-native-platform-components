@@ -84,6 +84,7 @@ describe('FloatingToolbar', () => {
       effect: 'clear',
       interactive: false,
       scrollEdgeEffect: '',
+      colorScheme: 'system',
     });
     expect(props.android).toBeUndefined();
     act(() => tree.unmount());
@@ -95,6 +96,7 @@ describe('FloatingToolbar', () => {
       effect: 'regular',
       interactive: false,
       scrollEdgeEffect: '',
+      colorScheme: 'system',
     });
     act(() => tree.unmount());
   });
@@ -121,6 +123,14 @@ describe('FloatingToolbar', () => {
       hideOnScroll: true,
       ios: { effect: 'regular', interactive: true, scrollEdgeEffect: 'hard' },
     });
+    act(() => tree.unmount());
+  });
+
+  it('passes the iOS color scheme and updates it in place', () => {
+    const tree = render(<FloatingToolbar ios={{ colorScheme: 'light' }} />);
+    expect(lastNativeProps().ios.colorScheme).toBe('light');
+    act(() => tree.update(<FloatingToolbar ios={{ colorScheme: 'dark' }} />));
+    expect(lastNativeProps().ios.colorScheme).toBe('dark');
     act(() => tree.unmount());
   });
 });

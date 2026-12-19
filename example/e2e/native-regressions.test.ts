@@ -3,15 +3,22 @@ import { expect as jestExpect } from '@jest/globals';
 import {
   expectDisabled,
   expectResourceIds,
+  iosMajorVersion,
   isAndroid,
   pause,
+  resetAppearance,
   selectDemo,
   selectMenuOption,
+  setAppearance,
   shardIt,
   waitForPopoverElement,
 } from './testHelpers';
 import { startImageServer } from './imageServer';
-import { expectImageColors } from './imageAssertions';
+import {
+  colorShare,
+  expectImageColors,
+  readScreenshot,
+} from './imageAssertions';
 
 const expectText = async (testID: string, text: string) => {
   await waitFor(element(by.id(testID)))
@@ -19,14 +26,21 @@ const expectText = async (testID: string, text: string) => {
     .withTimeout(5000);
 };
 
-// Pick a case from the row of tabs; the last ones show once it is scrolled
-// to its end (and has stopped, or the tap only stops the scroll)
+// Pick a case from the row of tabs, which scrolls: a tab out of view is
+// brought in from the start (and the row has stopped, or the tap only stops
+// the scroll)
 const selectCase = async (value: string) => {
   const tab = element(by.id(`regression-case-${value}`));
   try {
-    await expect(tab).toBeVisible();
+    await expect(tab).toBeVisible(100);
   } catch {
-    await element(by.id('regression-cases')).scrollTo('right');
+    // From the row's start, step right until the whole tab shows
+    await element(by.id('regression-cases')).scrollTo('left');
+    await pause(300);
+    await waitFor(tab)
+      .toBeVisible(100)
+      .whileElement(by.id('regression-cases'))
+      .scroll(120, 'right');
     await pause(500);
   }
   await tab.tap();
@@ -477,5 +491,135 @@ describe('Native regression cases', () => {
       'regression-id-field-send': { label: 'Send' },
       'regression-id-menu': { label: 'First option' },
     });
+  });
+
+  it('draws glass added under a transparent ancestor', async () => {
+    // #232: glass added while an ancestor's opacity was 0 stayed a hole,
+    // title and all, once the ancestor was back at 1. The panel is yellow,
+    // so glass that draws nothing leaves its frame panel yellow. Before iOS
+    // 26 LiquidGlass draws nothing anyway.
+    if (iosMajorVersion() < 26) return;
+    await selectCase('fade');
+    const panelYellow = [242, 201, 76] as const;
+    const parts = [
+      'button',
+      'glass',
+      'liquid',
+      'group',
+      'chip',
+      'fab',
+      'container',
+      'toolbar',
+    ];
+    type Frame = { x: number; y: number; width: number; height: number };
+    const frameOf = async (id: string) =>
+      ((await element(by.id(id)).getAttributes()) as { frame: Frame }).frame;
+    const pointsWide = (await frameOf('demo-scroll')).width;
+    // The glass materializes over a few frames
+    const expectDrawn = async (step: string) => {
+      // One Detox call at a time
+      const frames: Frame[] = [];
+      for (const part of parts) {
+        frames.push(await frameOf(`regression-fade-${part}`));
+      }
+      let holes: string[] = [];
+      const deadline = Date.now() + 4000;
+      do {
+        const image = await readScreenshot(
+          await device.takeScreenshot(`fade-${step}`)
+        );
+        holes = parts.flatMap((part, index) => {
+          const { share } = colorShare(
+            image,
+            panelYellow,
+            6,
+            frames[index],
+            pointsWide
+          );
+          return share > 0.5 ? [`${part} ${Math.round(share * 100)}%`] : [];
+        });
+        if (holes.length === 0) return;
+        await pause(250);
+      } while (Date.now() < deadline);
+      throw new Error(
+        `${step}: panel yellow fills the frame of ${holes.join(', ')}`
+      );
+    };
+    await expectDrawn('initial');
+
+    // Hidden with display: 'none', then shown again and faded in from 0
+    await element(by.id('regression-fade-hide')).tap();
+    await waitFor(element(by.id('regression-fade-button')))
+      .not.toExist()
+      .withTimeout(3000);
+    await element(by.id('regression-fade-show')).tap();
+    await waitFor(element(by.text('Continue')))
+      .toBeVisible()
+      .withTimeout(3000);
+    await expectDrawn('shown');
+    await element(by.id('regression-fade-button')).tap();
+    await expectText('regression-fade-presses', 'Presses: 1');
+
+    // New views under opacity 0, then opacity 1 without a fade
+    await element(by.id('regression-fade-remount')).tap();
+    await pause(500);
+    await expectDrawn('remounted');
+  });
+
+  it('draws the loading spinner in the foreground color', async () => {
+    // #244: a loading button drew its spinner in UIKit's own disabled gray,
+    // ignoring disabledTintColor, so on a custom disabled container (a gray
+    // capsule in dark mode) it vanished. The demo's tint and custom disabled
+    // foreground are magenta; each loading button must show magenta spokes,
+    // in every glass variant and two regular ones, loading from the start
+    // or from a press of Submit, in light and dark mode.
+    if (isAndroid()) return;
+    await selectCase('loading');
+    await element(by.id('regression-loading-submit')).tap();
+    await pause(800);
+    const variants = [
+      'prominentGlass',
+      'glass',
+      'prominentClearGlass',
+      'clearGlass',
+      'filled',
+      'tonal',
+    ];
+    const ids = ['tint', 'custom', 'submit-custom'].flatMap((state) =>
+      variants.map((variant) => `regression-loading-${variant}-${state}`)
+    );
+    type Frame = { x: number; y: number; width: number; height: number };
+    const frameOf = async (id: string) =>
+      ((await element(by.id(id)).getAttributes()) as { frame: Frame }).frame;
+    const pointsWide = (await frameOf('demo-scroll')).width;
+    // One Detox call at a time
+    const frames: Frame[] = [];
+    for (const id of ids) frames.push(await frameOf(id));
+    try {
+      for (const mode of ['light', 'dark'] as const) {
+        setAppearance(mode);
+        await pause(1500);
+        const image = await readScreenshot(
+          await device.takeScreenshot(`loading-${mode}`)
+        );
+        const missing = ids.flatMap((id, index) => {
+          const { count } = colorShare(
+            image,
+            [255, 0, 255],
+            60,
+            frames[index],
+            pointsWide
+          );
+          return count < 20 ? [`${id} (${count} px)`] : [];
+        });
+        if (missing.length > 0) {
+          throw new Error(
+            `${mode}: no magenta spinner in ${missing.join(', ')}`
+          );
+        }
+      }
+    } finally {
+      resetAppearance();
+    }
   });
 });

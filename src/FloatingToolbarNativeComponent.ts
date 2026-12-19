@@ -18,6 +18,9 @@ export type FloatingToolbarIOSProps = Readonly<{
    * '' (the scroll view's own) | 'automatic' | 'soft' | 'hard' | 'hidden'
    */
   scrollEdgeEffect?: string;
+
+  /** 'light' | 'dark' | 'system' (overrideUserInterfaceStyle; system inherits) */
+  colorScheme?: string;
 }>;
 
 /**
