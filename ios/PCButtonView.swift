@@ -442,6 +442,9 @@ public final class PCButtonView: UIView {
                 return outgoing
             }
             config.imageColorTransformer = UIConfigurationColorTransformer { _ in color }
+            // The loading spinner too: UIKit draws it in its own disabled
+            // gray, which can vanish into a custom disabled container (#244)
+            config.activityIndicatorColorTransformer = UIConfigurationColorTransformer { _ in color }
         }
     }
 

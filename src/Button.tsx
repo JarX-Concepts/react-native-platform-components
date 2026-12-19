@@ -129,9 +129,10 @@ export interface ButtonProps extends ViewProps {
   disabledColor?: ColorValue;
 
   /**
-   * Label and icon color while disabled. Unset keeps the platform's disabled
-   * look. iOS: a `configurationUpdateHandler` on `isEnabled`. Android: the
-   * disabled state of the text color and `iconTint` color state lists.
+   * Label and icon color while disabled, and on iOS the `loading` spinner's.
+   * Unset keeps the platform's disabled look. iOS: a
+   * `configurationUpdateHandler` on `isEnabled`. Android: the disabled state
+   * of the text color and `iconTint` color state lists.
    */
   disabledTintColor?: ColorValue;
 
