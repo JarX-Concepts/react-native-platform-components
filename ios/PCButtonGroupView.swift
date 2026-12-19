@@ -165,6 +165,18 @@ public final class PCButtonGroupView: UIView {
     /// Bumped on every rebuild so late image loads can't touch stale buttons.
     private var rebuildGeneration = 0
 
+    /// Brings the glass back when the group was added under a transparent
+    /// ancestor (see PCGlassVisibility).
+    private lazy var glassVisibility = PCGlassVisibility(
+        view: self,
+        mayHaveGlass: { [weak self] in self.map { PCButtonSupport.isGlass($0.variant) } ?? false }
+    )
+
+    public override func didMoveToWindow() {
+        super.didMoveToWindow()
+        glassVisibility.viewDidMoveToWindow()
+    }
+
     // MARK: - Init
 
     public override init(frame: CGRect) {

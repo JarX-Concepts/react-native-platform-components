@@ -61,6 +61,18 @@ final class PCChipCell: UIView {
     /// owner can lay out and remeasure
     var onTextSizeChange: (() -> Void)?
 
+    /// Brings the glass back when the chip was added under a transparent
+    /// ancestor (see PCGlassVisibility).
+    private lazy var glassVisibility = PCGlassVisibility(
+        view: self,
+        mayHaveGlass: { true }
+    )
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        glassVisibility.viewDidMoveToWindow()
+    }
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         clipsToBounds = false

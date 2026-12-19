@@ -103,6 +103,12 @@ Corner configurations are iOS 26 API. Elsewhere, `'capsule'` rounds to half the 
 3. **Interactive mode**: Only applies on mount; cannot be toggled after initial render
 4. **Android fallback**: Set `android.fallbackBackgroundColor` for a semi-transparent background
 
+### Glass and opacity
+
+Don't put glass under a view whose `opacity` is animated. Apple's guidance for visual effect views is to leave their alpha, and their superviews', at 1: below 1, effects look wrong or don't show at all. Glass animates its own appearance instead: mount it (inside a container on screen it materializes), or animate `ios.effect` from `'none'` to an effect, and fade the content around it rather than the glass.
+
+When glass does sit under a fading view, such as a tab faded in with `Animated` or Reanimated, the library makes sure it appears. UIKit doesn't build glass for a view that counts as hidden, and works that out when the view is added: glass added while an ancestor's opacity is below 0.01 counts as hidden until an ancestor's `alpha` or `isHidden` changes through UIKit. React Native sets the layer's opacity instead, which UIKit doesn't see, so the glass used to stay a hole, title and all, after the fade. `LiquidGlass`, `Button`, `ButtonGroup`, `SplitButton`, `Chip`, `ChipGroup`, `FloatingActionButton` and `FloatingToolbar` now watch for that case: when the opacity above them passes 0.01, they have UIKit work out their visibility again (they set the faded view's `alpha` to 0 and back in one update, which changes nothing on screen), and the glass materializes during the rest of the fade. UIKit glass in your app's own native views needs the same: fade it with `UIView.alpha`, or keep it out of faded views.
+
 ## LiquidGlassContainer
 
 On iOS 26, glass that sits close together merges into one shape inside a glass container, which is how grouped toolbar buttons and expanding controls are drawn. `LiquidGlassContainer` is that container: a `UIVisualEffectView` with a **UIGlassContainerEffect**. The `LiquidGlass` views inside it render together, and neighbours within `spacing` blend into each other.

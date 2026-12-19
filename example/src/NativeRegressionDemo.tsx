@@ -1,5 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import {
   Button,
   ButtonGroup,
@@ -7,6 +14,9 @@ import {
   Chip,
   DatePicker,
   FloatingActionButton,
+  FloatingToolbar,
+  LiquidGlass,
+  LiquidGlassContainer,
   NavigationRail,
   RadioGroup,
   SegmentedControl,
@@ -28,6 +38,7 @@ const CASES = [
   { label: 'Images', value: 'images' },
   { label: 'Disabled', value: 'disabled' },
   { label: 'Test IDs', value: 'ids' },
+  { label: 'Glass fade', value: 'fade' },
 ] as const;
 
 const SEGMENTS = [
@@ -593,6 +604,113 @@ function TestIDsCase() {
   );
 }
 
+// Glass added under a transparent ancestor (#232): a tab-like panel toggled
+// with display: 'none' and faded in with the native driver, which sets the
+// ancestor's layer opacity, as Reanimated does. UIKit gave the glass views
+// added while it was at 0 no glass once it was back at 1.
+function GlassFadeCase() {
+  const [shown, setShown] = useState(true);
+  const [mountKey, setMountKey] = useState(0);
+  const [presses, setPresses] = useState(0);
+  const opacity = useRef(new Animated.Value(1)).current;
+  const fadeFrom = (from: number) => {
+    opacity.setValue(from);
+    Animated.timing(opacity, {
+      toValue: 1,
+      duration: 180,
+      useNativeDriver: true,
+    }).start();
+  };
+  return (
+    <Section title="Glass under a fading ancestor">
+      <View style={styles.content}>
+        <View style={styles.actions}>
+          <PillButton
+            testID="regression-fade-hide"
+            label="Hide"
+            onPress={() => setShown(false)}
+          />
+          <PillButton
+            testID="regression-fade-show"
+            label="Show"
+            onPress={() => {
+              setShown(true);
+              fadeFrom(0);
+            }}
+          />
+          <PillButton
+            testID="regression-fade-remount"
+            label="Remount"
+            onPress={() => {
+              // New views under opacity 0, then opacity 1 without a fade
+              setMountKey((key) => key + 1);
+              opacity.setValue(0);
+              setTimeout(() => opacity.setValue(1), 300);
+            }}
+          />
+        </View>
+        <Status id="regression-fade-presses">Presses: {presses}</Status>
+        <Animated.View
+          key={mountKey}
+          testID="regression-fade-panel"
+          style={[styles.fadePanel, { opacity }, !shown && styles.hidden]}
+        >
+          <Button
+            testID="regression-fade-button"
+            label="Continue"
+            variant="prominentGlass"
+            onPress={() => setPresses((count) => count + 1)}
+          />
+          <Button
+            testID="regression-fade-glass"
+            label="Later"
+            variant="glass"
+          />
+          <LiquidGlass
+            testID="regression-fade-liquid"
+            cornerStyle="capsule"
+            style={styles.fadeGlass}
+          >
+            <Text style={styles.fadeGlassText}>Glass</Text>
+          </LiquidGlass>
+          <ButtonGroup
+            testID="regression-fade-group"
+            variant="glass"
+            buttons={[
+              { label: 'Day', value: 'day' },
+              { label: 'Week', value: 'week' },
+            ]}
+          />
+          <Chip testID="regression-fade-chip" label="Chip" />
+          <FloatingActionButton
+            testID="regression-fade-fab"
+            icon={{ ios: 'plus', android: 'add' }}
+            size="small"
+            accessibilityLabel="Add"
+          />
+          <LiquidGlassContainer
+            testID="regression-fade-container"
+            style={styles.fadeContainer}
+          >
+            <LiquidGlass cornerStyle="capsule" style={styles.fadeGlass}>
+              <Text style={styles.fadeGlassText}>One</Text>
+            </LiquidGlass>
+            <LiquidGlass cornerStyle="capsule" style={styles.fadeGlass}>
+              <Text style={styles.fadeGlassText}>Two</Text>
+            </LiquidGlass>
+          </LiquidGlassContainer>
+          <FloatingToolbar
+            testID="regression-fade-toolbar"
+            style={styles.fadeToolbar}
+          >
+            <Button label="Edit" variant="text" />
+          </FloatingToolbar>
+        </Animated.View>
+      </View>
+    </Section>
+  );
+}
+
 /** Isolated edge cases for native regression tests and manual inspection. */
 export function NativeRegressionDemo() {
   const [activeCase, setActiveCase] =
@@ -620,6 +738,7 @@ export function NativeRegressionDemo() {
       {activeCase === 'images' && <ImageCases />}
       {activeCase === 'disabled' && <DisabledStatesCase />}
       {activeCase === 'ids' && <TestIDsCase />}
+      {activeCase === 'fade' && <GlassFadeCase />}
     </>
   );
 }
@@ -630,4 +749,18 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 8 },
   rail: { height: 220, flexDirection: 'row' },
   cases: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 12 },
+  fadePanel: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: '#F2C94C',
+  },
+  fadeGlass: { paddingHorizontal: 16, paddingVertical: 10 },
+  fadeContainer: { flexDirection: 'row', gap: 4 },
+  fadeToolbar: { alignSelf: 'auto' },
+  hidden: { display: 'none' },
+  fadeGlassText: { fontSize: 15, color: '#000' },
 });

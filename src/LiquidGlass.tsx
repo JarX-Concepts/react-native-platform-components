@@ -143,6 +143,16 @@ export interface LiquidGlassProps extends ViewProps {
   testID?: string;
 }
 
+/**
+ * A Liquid Glass surface (`UIVisualEffectView` with a `UIGlassEffect`) on
+ * iOS 26; a plain view elsewhere.
+ *
+ * Don't fade it with an ancestor's `opacity`: Apple's guidance is to leave a
+ * visual effect view and its superviews at alpha 1, and to show glass by
+ * materializing it (mount it, or animate `ios.effect` from `'none'`). Glass
+ * added while an ancestor is at opacity 0 materializes once that opacity
+ * passes 0.01.
+ */
 export function LiquidGlass(props: LiquidGlassProps): React.ReactElement {
   const {
     style,

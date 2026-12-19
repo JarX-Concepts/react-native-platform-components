@@ -106,6 +106,8 @@ Four more variants give the iOS 26 Liquid Glass buttons. Earlier iOS versions an
 | --- |
 | ![Clear glass buttons above regular glass buttons over a photo on iOS 26](/img/components/button/clear-glass-ios.webp) |
 
+**Don't fade glass buttons with `opacity`.** Apple's guidance is to leave a glass view's alpha, and its ancestors', at 1, and let the glass animate its own appearance. A glass button that sits in a faded view (a tab faded in with `Animated` or Reanimated, a "pop" on its wrapper) still appears: UIKit gives no glass to a button added while an ancestor's opacity is below 0.01, and React Native's opacity changes don't tell UIKit when it's visible again, so the button notices the fade passing 0.01 and has UIKit materialize its glass then. See [Glass and opacity](/components/liquidglass#glass-and-opacity).
+
 ### Sizes
 
 Material 3 Expressive defines five button sizes; iOS maps them onto `UIButton.Configuration.Size`.
