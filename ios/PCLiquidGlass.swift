@@ -88,6 +88,13 @@ public final class PCLiquidGlassView: UIVisualEffectView {
     /// inserted again before then, and removes its copy.
     private weak var pendingGhost: UIView?
 
+    /// Brings the glass back when the view was added under a transparent
+    /// ancestor (see PCGlassVisibility).
+    private lazy var glassVisibility = PCGlassVisibility(
+        view: self,
+        mayHaveGlass: { [weak self] in self.map { $0.effectStyle != "none" } ?? false }
+    )
+
     // MARK: - Init
 
     public override init(effect: UIVisualEffect?) {
@@ -333,6 +340,7 @@ public final class PCLiquidGlassView: UIVisualEffectView {
 
     public override func didMoveToWindow() {
         super.didMoveToWindow()
+        glassVisibility.viewDidMoveToWindow()
         guard window != nil else { return }
 
         if let ghost = pendingGhost {

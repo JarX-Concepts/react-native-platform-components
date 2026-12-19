@@ -80,6 +80,16 @@ enum PCButtonSupport {
         }
     }
 
+    /// Whether the variant draws Liquid Glass here (iOS 26, built with its
+    /// SDK); toggles and selected buttons stay in the glass styles.
+    static func isGlass(_ variant: String) -> Bool {
+        guard PCGlassVisibility.glassAvailable else { return false }
+        switch variant {
+        case "glass", "prominentGlass", "clearGlass", "prominentClearGlass": return true
+        default: return false
+        }
+    }
+
     /// The variant a toggle button shows. UIKit gives most configurations a
     /// selected look of their own (tinted becomes filled; bordered, plain,
     /// gray and glass become tinted), but none for the prominent styles and

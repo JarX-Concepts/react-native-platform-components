@@ -120,8 +120,16 @@ public final class PCFloatingToolbarView: UIView {
         }
     }
 
+    /// Brings the glass back when the toolbar was added under a transparent
+    /// ancestor (see PCGlassVisibility).
+    private lazy var glassVisibility = PCGlassVisibility(
+        view: self,
+        mayHaveGlass: { true }
+    )
+
     public override func didMoveToWindow() {
         super.didMoveToWindow()
+        glassVisibility.viewDidMoveToWindow()
         // Off screen, the scroll view gets its edge effect back
         if window == nil {
             unlinkScrollView()

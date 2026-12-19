@@ -3,6 +3,7 @@ import { expect as jestExpect } from '@jest/globals';
 import {
   expectDisabled,
   expectResourceIds,
+  iosMajorVersion,
   isAndroid,
   pause,
   selectDemo,
@@ -11,7 +12,11 @@ import {
   waitForPopoverElement,
 } from './testHelpers';
 import { startImageServer } from './imageServer';
-import { expectImageColors } from './imageAssertions';
+import {
+  colorShare,
+  expectImageColors,
+  readScreenshot,
+} from './imageAssertions';
 
 const expectText = async (testID: string, text: string) => {
   await waitFor(element(by.id(testID)))
@@ -477,5 +482,78 @@ describe('Native regression cases', () => {
       'regression-id-field-send': { label: 'Send' },
       'regression-id-menu': { label: 'First option' },
     });
+  });
+
+  it('draws glass added under a transparent ancestor', async () => {
+    // #232: glass added while an ancestor's opacity was 0 stayed a hole,
+    // title and all, once the ancestor was back at 1. The panel is yellow,
+    // so glass that draws nothing leaves its frame panel yellow. Before iOS
+    // 26 LiquidGlass draws nothing anyway.
+    if (iosMajorVersion() < 26) return;
+    await selectCase('fade');
+    const panelYellow = [242, 201, 76] as const;
+    const parts = [
+      'button',
+      'glass',
+      'liquid',
+      'group',
+      'chip',
+      'fab',
+      'container',
+      'toolbar',
+    ];
+    type Frame = { x: number; y: number; width: number; height: number };
+    const frameOf = async (id: string) =>
+      ((await element(by.id(id)).getAttributes()) as { frame: Frame }).frame;
+    const pointsWide = (await frameOf('demo-scroll')).width;
+    // The glass materializes over a few frames
+    const expectDrawn = async (step: string) => {
+      // One Detox call at a time
+      const frames: Frame[] = [];
+      for (const part of parts) {
+        frames.push(await frameOf(`regression-fade-${part}`));
+      }
+      let holes: string[] = [];
+      const deadline = Date.now() + 4000;
+      do {
+        const image = await readScreenshot(
+          await device.takeScreenshot(`fade-${step}`)
+        );
+        holes = parts.flatMap((part, index) => {
+          const { share } = colorShare(
+            image,
+            panelYellow,
+            6,
+            frames[index],
+            pointsWide
+          );
+          return share > 0.5 ? [`${part} ${Math.round(share * 100)}%`] : [];
+        });
+        if (holes.length === 0) return;
+        await pause(250);
+      } while (Date.now() < deadline);
+      throw new Error(
+        `${step}: panel yellow fills the frame of ${holes.join(', ')}`
+      );
+    };
+    await expectDrawn('initial');
+
+    // Hidden with display: 'none', then shown again and faded in from 0
+    await element(by.id('regression-fade-hide')).tap();
+    await waitFor(element(by.id('regression-fade-button')))
+      .not.toExist()
+      .withTimeout(3000);
+    await element(by.id('regression-fade-show')).tap();
+    await waitFor(element(by.text('Continue')))
+      .toBeVisible()
+      .withTimeout(3000);
+    await expectDrawn('shown');
+    await element(by.id('regression-fade-button')).tap();
+    await expectText('regression-fade-presses', 'Presses: 1');
+
+    // New views under opacity 0, then opacity 1 without a fade
+    await element(by.id('regression-fade-remount')).tap();
+    await pause(500);
+    await expectDrawn('remounted');
   });
 });

@@ -385,8 +385,16 @@ public final class PCFloatingActionButtonView: UIView {
         return scroll
     }
 
+    /// Brings the glass back when the button was added under a transparent
+    /// ancestor (see PCGlassVisibility).
+    private lazy var glassVisibility = PCGlassVisibility(
+        view: self,
+        mayHaveGlass: { true }
+    )
+
     public override func didMoveToWindow() {
         super.didMoveToWindow()
+        glassVisibility.viewDidMoveToWindow()
         if window == nil {
             detachScrollView()
         } else {
