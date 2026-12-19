@@ -114,6 +114,7 @@ On Android each segment is a `LinearProgressIndicator` with Material 3's stop in
 
 - **Android**: `setIndicatorColor` and `setTrackColor` (the stop indicator takes the indicator color). For `loading`, `color` is the shape's color and `trackColor` its container: set it for Material's contained loading indicator. Without them, the indicators use the theme's colors, including a brand color from [`useNativeTheme`](/guides/theming).
 - **iOS**: a bar's `progressTintColor` and `trackTintColor`, the spinner's `color` (it has no track), and the ring's arc and track. Without them, bars and rings use the tint color over the system fill, and the spinner its gray.
+- **Web**: the fill's and the track's background colors. Without `trackColor`, the track is the theme's primary color faded into the page, also when `color` is set, as Android keeps the theme's track; pass `trackColor` for a track that matches `color`. The `loading` spinner has no track unless `trackColor` is set.
 
 | iOS 26                                                                        | Android                                                                            |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
