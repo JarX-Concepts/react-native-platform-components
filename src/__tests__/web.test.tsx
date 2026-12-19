@@ -754,6 +754,19 @@ describe('ProgressIndicator (web)', () => {
     expect(segment.props.style.backgroundColor).toBe('#eeeeee');
   });
 
+  it("keeps the theme's track when only the bar color is set", () => {
+    // As on Android, where Material keeps the theme's track color: an app
+    // that wants a matching track passes trackColor
+    const tree = render(<ProgressIndicator progress={0.5} color="#ff5500" />);
+    const segment = tree.root.find(
+      (node) =>
+        node.type === 'div' && node.props['data-progress-segment'] !== undefined
+    );
+    expect(segment.props.style.backgroundColor).toBe(
+      'color-mix(in srgb, #6750A4 24%, Canvas)'
+    );
+  });
+
   it('draws a ring for the circular and loading variants', () => {
     const tree = render(
       <ProgressIndicator variant="circular" progress={0.5} color="#ff0000" />
