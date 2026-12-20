@@ -8,6 +8,7 @@ import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.util.Base64
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -19,6 +20,7 @@ import android.widget.DatePicker
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ListAdapter
+import android.widget.ListView
 import android.widget.Filterable
 import android.widget.NumberPicker
 import android.widget.Spinner
@@ -36,6 +38,9 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
+import androidx.test.espresso.matcher.ViewMatchers.isCompletelyDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.espresso.matcher.ViewMatchers.withHint
@@ -84,6 +89,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.equalTo
 
 /** Native regressions that JS host-component mocks cannot exercise. */
@@ -948,6 +954,52 @@ class NativeRegressionTest {
     }
   }
 
+  // A long Material list opens below its field, or above the field and its
+  // floating label when there's no room below: never over the field, and at
+  // the selected option (#257). The modal list used to be sized to the
+  // bottom of the display and moved over the field to fit.
+  @Test
+  fun materialSelectionMenuLongListStaysBesideItsField() {
+    for (gravity in listOf(Gravity.TOP, Gravity.BOTTOM)) {
+      lateinit var field: PCSelectionMenuView
+      onMain {
+        host.removeAllViews()
+        field = PCSelectionMenuView(activity)
+        field.applyAnchorMode("inline")
+        field.applyAndroidMaterial("m3")
+        field.applyLabel("Long list")
+        field.applyOptions((1..50).map { PCSelectionMenuView.Option("Option $it", "o$it") })
+        field.applySelectedData("o46")
+        host.addView(field, FrameLayout.LayoutParams(
+          ViewGroup.LayoutParams.MATCH_PARENT,
+          ViewGroup.LayoutParams.WRAP_CONTENT,
+          gravity
+        ))
+      }
+      settle()
+      onMain { descendant<MaterialAutoCompleteTextView>(field).showDropDown() }
+      settle()
+      val fieldRect = Rect()
+      val popupRect = Rect()
+      onMain { onScreen(descendant<TextInputLayout>(field), fieldRect) }
+      onView(isAssignableFrom(ListView::class.java)).check { view, _ -> onScreen(view.rootView, popupRect) }
+      val where = if (gravity == Gravity.TOP) "top" else "bottom"
+      assertFalse(
+        "The list of the $where field ($popupRect) covers the field ($fieldRect)",
+        Rect.intersects(popupRect, fieldRect)
+      )
+      if (gravity == Gravity.TOP) {
+        assertTrue("The list ($popupRect) is below the field ($fieldRect)", popupRect.top >= fieldRect.bottom)
+      } else {
+        assertTrue("The list ($popupRect) is above the field ($fieldRect)", popupRect.bottom <= fieldRect.top)
+      }
+      onView(allOf(withText("Option 46"), isDescendantOfA(isAssignableFrom(ListView::class.java))))
+        .check(matches(isCompletelyDisplayed()))
+      onMain { descendant<MaterialAutoCompleteTextView>(field).dismissDropDown() }
+      settle()
+    }
+  }
+
   @Test
   fun disabledSystemOptionsRemainVisibleAndCannotChangeSelection() {
     lateinit var field: PCSelectionMenuView
@@ -1322,6 +1374,12 @@ class NativeRegressionTest {
   private fun segment(value: String) = PCSegmentedControlView.Segment(
     value, value, false, "", "", "", 1f, true, "", ""
   )
+
+  private fun onScreen(view: View, rect: Rect) {
+    val location = IntArray(2)
+    view.getLocationOnScreen(location)
+    rect.set(location[0], location[1], location[0] + view.width, location[1] + view.height)
+  }
 
   private fun onMain(action: () -> Unit) = instrumentation.runOnMainSync(action)
 

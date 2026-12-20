@@ -249,6 +249,63 @@ describe('Native regression cases', () => {
     await expectText('regression-m3-calls', '2');
   });
 
+  // A long Material list opens below its field, or above it when there's no
+  // room below, never over the field or its label, and at the selected
+  // option (#257)
+  it('opens a long Material dropdown beside its field, at the selected option', async () => {
+    if (!isAndroid()) {
+      return;
+    }
+    await selectCase('dropdown');
+    const cases = [
+      { id: 'regression-long-top', selected: 'Option 46', pick: 'Option 47' },
+      {
+        id: 'regression-long-bottom',
+        selected: 'Option 48',
+        pick: 'Option 49',
+      },
+    ];
+    for (const { id, selected, pick } of cases) {
+      const field = element(by.id(id));
+      await waitFor(field)
+        .toBeVisible()
+        .whileElement(by.id('demo-scroll'))
+        .scroll(200, 'down');
+      await waitFor(field).toHaveText(selected).withTimeout(5000);
+      // The whole field: the text field and its floating label
+      const { frame: fieldFrame } = (await element(
+        by
+          .type('com.google.android.material.textfield.TextInputLayout')
+          .withDescendant(by.id(id))
+      ).getAttributes()) as Detox.AndroidElementAttributes;
+      await field.tap();
+      const inList = (label: string) =>
+        element(
+          by
+            .text(label)
+            .withAncestor(by.type('android.widget.DropDownListView'))
+        );
+      const list = element(by.type('android.widget.DropDownListView'));
+      await waitFor(list).toBeVisible().withTimeout(5000);
+      await pause(500);
+      // The list's surface: the popup's background, around the list
+      const { frame: listFrame } = (await element(
+        by.type('android.widget.PopupWindow$PopupBackgroundView')
+      ).getAttributes()) as Detox.AndroidElementAttributes;
+      const below = listFrame.y >= fieldFrame.y + fieldFrame.height;
+      const above = listFrame.y + listFrame.height <= fieldFrame.y;
+      jestExpect({ id, coversField: !below && !above }).toEqual({
+        id,
+        coversField: false,
+      });
+      // scrolled to the selected option
+      await expect(inList(selected)).toBeVisible(100);
+      await inList(pick).tap();
+      await expectText(`${id}-value`, pick.replace('Option ', 'option-'));
+      await waitFor(field).toHaveText(pick).withTimeout(5000);
+    }
+  });
+
   it('forwards image credentials and bodies and isolates cached accounts', async () => {
     const server = await startImageServer();
     try {
