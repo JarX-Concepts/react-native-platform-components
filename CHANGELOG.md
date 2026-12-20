@@ -1,5 +1,29 @@
 # Changelog
 
+# [1.17.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.16.0...v1.17.0) (2026-12-20)
+
+### Bug Fixes
+
+* **button:** draw the loading spinner in the custom disabled color on iOS ([af3faa1](https://github.com/JarX-Concepts/react-native-platform-components/commit/af3faa16a557637cd8ab482b098294301805d945)), closes [#244](https://github.com/JarX-Concepts/react-native-platform-components/issues/244)
+* **ios:** compare a measured size with the last one requested in every view ([03baa83](https://github.com/JarX-Concepts/react-native-platform-components/commit/03baa83e1b5776fac5a74a71ebe22be85279defb)), closes [#243](https://github.com/JarX-Concepts/react-native-platform-components/issues/243)
+* **ios:** keep observing glass until its refresh runs visible ([3c139c8](https://github.com/JarX-Concepts/react-native-platform-components/commit/3c139c8f42d4418336400cb77632a9d3fb839df9)), closes [#241](https://github.com/JarX-Concepts/react-native-platform-components/issues/241) [#232](https://github.com/JarX-Concepts/react-native-platform-components/issues/232) [#241](https://github.com/JarX-Concepts/react-native-platform-components/issues/241)
+* **ios:** show glass added under a transparent ancestor ([a919561](https://github.com/JarX-Concepts/react-native-platform-components/commit/a9195615dfbd2a8ecc279a0445389f275602be93)), closes [#232](https://github.com/JarX-Concepts/react-native-platform-components/issues/232)
+* **progress-indicator:** draw the web bar's fill in its color ([a24a2b7](https://github.com/JarX-Concepts/react-native-platform-components/commit/a24a2b73e718dc67fd5a56fac78ba3bac4ab1adc))
+* **selection-menu:** draw the borderless placeholder in the placeholder color ([dc4c813](https://github.com/JarX-Concepts/react-native-platform-components/commit/dc4c8139bda84568ccbde08c099d10b9d72ba6b2)), closes [#245](https://github.com/JarX-Concepts/react-native-platform-components/issues/245)
+* **selection-menu:** present the m3 dropdown's list in a modal popup ([1cfa5fb](https://github.com/JarX-Concepts/react-native-platform-components/commit/1cfa5fba81eef23df147b1db6f9584b831e581b4)), closes [#233](https://github.com/JarX-Concepts/react-native-platform-components/issues/233)
+
+### Features
+
+* **button:** add ios.colorScheme to force a light or dark appearance ([abd60f4](https://github.com/JarX-Concepts/react-native-platform-components/commit/abd60f4588ee5c23f82c9d3a468271b57ecc1553)), closes [#236](https://github.com/JarX-Concepts/react-native-platform-components/issues/236)
+* **chip:** add ios.colorScheme to Chip, ChipGroup, FAB and FloatingToolbar ([228eebb](https://github.com/JarX-Concepts/react-native-platform-components/commit/228eebb1f9bc5326b7b2eff601e830d16a436fca)), closes [#236](https://github.com/JarX-Concepts/react-native-platform-components/issues/236)
+* **glass-disclosure:** add pillIndicator, a disclosure indicator on the closed pill ([1b22fd5](https://github.com/JarX-Concepts/react-native-platform-components/commit/1b22fd53e1c3a7792e5192ceb246edcecfbc3b70)), closes [#235](https://github.com/JarX-Concepts/react-native-platform-components/issues/235)
+* **selection-menu:** label, supporting text and errors on the embedded field ([b943d7b](https://github.com/JarX-Concepts/react-native-platform-components/commit/b943d7b9e972b8eb18247a7acb86f0758c9d3d29)), closes [#234](https://github.com/JarX-Concepts/react-native-platform-components/issues/234)
+* **selection-menu:** native form picker rows in an iOS FormSection ([1a7004c](https://github.com/JarX-Concepts/react-native-platform-components/commit/1a7004cb719e415d0f6827086c4438832f89ee2c))
+
+### Reverts
+
+* Revert "chore(ios): temporary glass visibility diagnostics for CI iOS 27.2" ([83d6e33](https://github.com/JarX-Concepts/react-native-platform-components/commit/83d6e33f86cf5a8d5129d9d5d573d3cdd52566e2))
+
 # [1.16.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.15.0...v1.16.0) (2026-12-17)
 
 ### Features
