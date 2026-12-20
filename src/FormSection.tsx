@@ -96,6 +96,14 @@ export interface FormSectionProps extends Omit<ViewProps, 'children'> {
   colors?: FormSectionColors;
 
   /**
+   * iOS: the corner radius of the card, in points, for an app whose own
+   * cards have another radius. The corners stay continuous. Default:
+   * `FormSection.defaultCornerRadius`, the inset grouped list's (26 with the
+   * iOS 26 design, 10 before). Android and web have no card and ignore it.
+   */
+  cornerRadius?: number;
+
+  /**
    * Largest scale the header and footer text can reach with the system text
    * size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap.
    */
@@ -194,6 +202,9 @@ const IOS_18: GroupedMetrics = {
 };
 
 const FOOTER_FONT_SIZE = 13;
+
+// Material 3's card: the medium shape, 12dp corners
+const MATERIAL_CARD_CORNER_RADIUS = 12;
 
 // The side margins of an inset grouped list's card, inside the safe area:
 // 20pt on lists 360pt wide and wider (16 on narrower ones, where the row
@@ -655,6 +666,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
     footer,
     labelWidth,
     colors,
+    cornerRadius,
     maxFontSizeMultiplier,
     children,
     style,
@@ -821,6 +833,10 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
   const textColor = colors?.text != null && { color: colors.text };
   const messageColor = colors?.message != null && { color: colors.message };
   const cardColor = colors?.card != null && { backgroundColor: colors.card };
+  const cardRadius =
+    cornerRadius != null && cornerRadius >= 0
+      ? cornerRadius
+      : metrics.cornerRadius;
 
   return (
     <View testID={testID} style={style} {...viewProps}>
@@ -848,7 +864,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
       ) : null}
       <View
         testID={part('card')}
-        style={[styles.card, { borderRadius: metrics.cornerRadius }, cardColor]}
+        style={[styles.card, { borderRadius: cardRadius }, cardColor]}
       >
         <NativeFormSectionGeometry
           style={StyleSheet.absoluteFill}
@@ -916,6 +932,27 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
 }
 
 FormSection.Row = FormSectionRow;
+
+// A getter: importing the library doesn't read isLiquidGlassSupported, so a
+// test that mocks it (in a module factory, after the imports) still can
+Object.defineProperty(FormSection, 'defaultCornerRadius', {
+  enumerable: true,
+  get: (): number =>
+    Platform.OS === 'ios'
+      ? (LiquidGlass.isLiquidGlassSupported ? IOS_26 : IOS_18).cornerRadius
+      : MATERIAL_CARD_CORNER_RADIUS,
+});
+
+export declare namespace FormSection {
+  /**
+   * The corner radius of the platform's cards, in points, for an app's own
+   * cards next to a FormSection. iOS: the inset grouped card's, which an
+   * iOS FormSection has by default: 26 with the iOS 26 design (Liquid
+   * Glass), 10 before. Android and web: Material 3's card (the medium
+   * shape), 12.
+   */
+  const defaultCornerRadius: number;
+}
 
 // Android: Material's list subheader (titleSmall in the primary color) and
 // supporting text (bodySmall in onSurfaceVariant). Read when rendering on

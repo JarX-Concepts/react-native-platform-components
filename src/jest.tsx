@@ -1537,6 +1537,7 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
     footer,
     labelWidth,
     colors,
+    cornerRadius,
     maxFontSizeMultiplier,
     children,
     testID,
@@ -1562,6 +1563,8 @@ export function FormSectionRow(props: FormSectionRowProps): React.ReactElement {
 }
 
 FormSection.Row = FormSectionRow;
+// The iOS 26 card's, or Material 3's on Android
+FormSection.defaultCornerRadius = Platform.OS === 'ios' ? 26 : 12;
 
 /**
  * The pill (a button with the title and subtitle), or, while `expanded`, the

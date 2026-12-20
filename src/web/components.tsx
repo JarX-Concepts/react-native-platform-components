@@ -18,6 +18,7 @@ import { FloatingActionButton as DefaultFloatingActionButton } from './FloatingA
 import {
   FormSection as DefaultFormSection,
   FormSectionRow,
+  WEB_CARD_CORNER_RADIUS,
 } from './FormSection';
 import { GlassDisclosure as DefaultGlassDisclosure } from './GlassDisclosure';
 import { NavigationRail as DefaultNavigationRail } from './NavigationRail';
@@ -130,8 +131,10 @@ export const FloatingToolbar: WebComponents['FloatingToolbar'] =
   withWebComponent('FloatingToolbar', DefaultFloatingToolbar);
 export const FormSection: WebComponents['FormSection'] & {
   Row: typeof FormSectionRow;
+  defaultCornerRadius: number;
 } = Object.assign(withWebComponent('FormSection', DefaultFormSection), {
   Row: FormSectionRow,
+  defaultCornerRadius: WEB_CARD_CORNER_RADIUS,
 });
 export { FormSectionRow };
 export const GlassDisclosure: WebComponents['GlassDisclosure'] =

@@ -7,14 +7,17 @@ import { useWebFontOverride } from './shared';
 
 /**
  * The children as they are, as on Android, with the header above them (a
- * heading) and the footer below in the page's text colors. `labelWidth`
- * only applies to iOS fields.
+ * heading) and the footer below in the page's text colors. `labelWidth`,
+ * `colors` and `cornerRadius` only apply to the iOS card.
  */
 export function FormSection(props: FormSectionProps): React.ReactElement {
   const {
     header,
     footer,
+    // No card on the web, as on Android
     labelWidth: _labelWidth,
+    colors: _colors,
+    cornerRadius: _cornerRadius,
     // Browsers scale text with page zoom, which has no cap
     maxFontSizeMultiplier: _maxFontSizeMultiplier,
     children,
@@ -44,6 +47,9 @@ export function FormSection(props: FormSectionProps): React.ReactElement {
     </View>
   );
 }
+
+// As on Android: Material 3's card corners (the medium shape)
+export const WEB_CARD_CORNER_RADIUS = 12;
 
 /** The children as they are, as on Android. */
 export function FormSectionRow(props: FormSectionRowProps): React.ReactElement {

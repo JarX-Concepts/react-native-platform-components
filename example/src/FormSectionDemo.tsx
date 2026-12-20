@@ -128,7 +128,63 @@ export function FormSectionDemo(): React.JSX.Element {
           : 'Android shows the rows as they are, with the header and footer as text.'}
       </Text>
 
+      <CornerForm />
+
       <PaletteForm />
+    </View>
+  );
+}
+
+// An app card next to a section, both at the app's 8pt radius, or both at
+// the platform's (FormSection.defaultCornerRadius). The radius is iOS
+// only: Android and web have no card.
+const APP_RADIUS = 8;
+
+function CornerForm(): React.JSX.Element {
+  const colors = useDemoColors();
+  const [systemCorners, setSystemCorners] = useState(false);
+  const [saveCard, setSaveCard] = useState(true);
+  const radius = systemCorners ? FormSection.defaultCornerRadius : APP_RADIUS;
+  return (
+    <View style={styles.corners}>
+      <View
+        testID="form-corners-fees"
+        style={[
+          styles.feeCard,
+          { borderRadius: radius },
+          Platform.OS !== 'ios' && { backgroundColor: colors.card },
+        ]}
+      >
+        <Text style={[styles.feeLine, { color: colors.text }]}>
+          Transfer fee: $0.00
+        </Text>
+        <Text
+          testID="form-corners-radius"
+          style={[styles.note, { color: colors.placeholder }]}
+        >
+          {`Corner radius: ${radius}`}
+        </Text>
+      </View>
+      <FormSection
+        testID="form-corners"
+        header="Payment method"
+        footer="The card and the section share one corner radius."
+        cornerRadius={systemCorners ? undefined : APP_RADIUS}
+        style={styles.section}
+      >
+        <Switch
+          testID="form-corners-system"
+          label="System corners"
+          value={systemCorners}
+          onValueChange={setSystemCorners}
+        />
+        <Switch
+          testID="form-corners-save"
+          label="Save this card"
+          value={saveCard}
+          onValueChange={setSaveCard}
+        />
+      </FormSection>
     </View>
   );
 }
@@ -517,6 +573,20 @@ const styles = StyleSheet.create({
     default: { flexDirection: 'row', gap: 12 },
   }),
   suggestion: { fontSize: 15 },
+  corners: { gap: 24 },
+  // iOS: the card color of a FormSection, as an app's own card would be
+  feeCard: {
+    gap: 4,
+    padding: 16,
+    borderCurve: 'continuous',
+    ...Platform.select({
+      ios: {
+        backgroundColor: PlatformColor('secondarySystemGroupedBackground'),
+      },
+      default: {},
+    }),
+  },
+  feeLine: { fontSize: 17 },
   taxID: { gap: 4 },
   // Android and web: the message in the row, in Material's error color
   inlineError: {
