@@ -22,6 +22,7 @@
 #import "PCTextFieldComponentDescriptors-custom.h"
 #import "PCTextFieldShadowNode-custom.h"
 #import "PCTextFieldState-custom.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -95,6 +96,7 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
 @implementation PCTextField {
   PCTextFieldView *_view;
   MeasuringPCTextFieldShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCTextFieldStateFrameSize> _sizeRequest;
   // While updateProps applies the props: the view's own remeasure requests
   // wait for the one at the end. A size measured between two props (a
   // message shown, then hidden) would otherwise be sent, and the final one
@@ -537,6 +539,7 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
 
   if (oldState == nullptr) {
     // First time: compute initial size.
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -562,9 +565,7 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
 
   PCTextFieldStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

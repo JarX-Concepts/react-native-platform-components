@@ -21,6 +21,7 @@
 #import "PCTabBarComponentDescriptors-custom.h"
 #import "PCTabBarShadowNode-custom.h"
 #import "PCTabBarState-custom.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -85,6 +86,7 @@ static UIFont *FontFromLabelStyle(const PCTabBarLabelStyleStruct &style) {
 @implementation PCTabBar {
   PCTabBarView *_view;
   MeasuringPCTabBarShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCTabBarStateFrameSize> _sizeRequest;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -250,6 +252,7 @@ static UIFont *FontFromLabelStyle(const PCTabBarLabelStyleStruct &style) {
   _state = std::static_pointer_cast<const MeasuringPCTabBarShadowNode::ConcreteState>(state);
 
   if (oldState == nullptr) {
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -273,9 +276,7 @@ static UIFont *FontFromLabelStyle(const PCTabBarLabelStyleStruct &style) {
 
   PCTabBarStateFrameSize next;
   next.frameSize = {0, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

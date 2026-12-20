@@ -21,6 +21,7 @@
 #import "PCChipGroupShadowNode-custom.h"
 #import "PCChipGroupState-custom.h"
 #import "PCLabelStyleFont.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -69,6 +70,7 @@ static inline NSArray<NSString *> *NSArrayFromStd(const std::vector<std::string>
 @implementation PCChipGroup {
   PCChipGroupView *_view;
   MeasuringPCChipGroupShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCChipGroupStateFrameSize> _sizeRequest;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -236,6 +238,7 @@ static inline NSArray<NSString *> *NSArrayFromStd(const std::vector<std::string>
 
   if (oldState == nullptr) {
     // First time: compute initial size.
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -260,9 +263,7 @@ static inline NSArray<NSString *> *NSArrayFromStd(const std::vector<std::string>
 
   PCChipGroupStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

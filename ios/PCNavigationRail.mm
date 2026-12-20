@@ -21,6 +21,7 @@
 #import "PCNavigationRailComponentDescriptors-custom.h"
 #import "PCNavigationRailShadowNode-custom.h"
 #import "PCNavigationRailState-custom.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -89,6 +90,7 @@ static UIFont *FontFromLabelStyle(const PCNavigationRailLabelStyleStruct &style)
 @implementation PCNavigationRail {
   PCNavigationRailView *_view;
   MeasuringPCNavigationRailShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCNavigationRailStateFrameSize> _sizeRequest;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -244,6 +246,7 @@ static UIFont *FontFromLabelStyle(const PCNavigationRailLabelStyleStruct &style)
   _state = std::static_pointer_cast<const MeasuringPCNavigationRailShadowNode::ConcreteState>(state);
 
   if (oldState == nullptr) {
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -256,9 +259,7 @@ static UIFont *FontFromLabelStyle(const PCNavigationRailLabelStyleStruct &style)
   // The rail's natural width; the height is the app's
   PCNavigationRailStateFrameSize next;
   next.frameSize = {(Float)[_view naturalWidth], 0};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

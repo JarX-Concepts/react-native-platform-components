@@ -21,6 +21,7 @@
 #import "PCSwitchShadowNode-custom.h"
 #import "PCSwitchState-custom.h"
 #import "PCLabelStyleFont.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -40,6 +41,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 @implementation PCSwitch {
   PCSwitchView *_view;
   MeasuringPCSwitchShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCSwitchStateFrameSize> _sizeRequest;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -189,6 +191,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 
   if (oldState == nullptr) {
     // First time: compute initial size.
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -205,9 +208,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 
   PCSwitchStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

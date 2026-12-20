@@ -21,6 +21,7 @@
 #import "PCChipShadowNode-custom.h"
 #import "PCChipState-custom.h"
 #import "PCLabelStyleFont.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -44,6 +45,7 @@ static inline bool IconEqual(const PCChipIconStruct &a, const PCChipIconStruct &
 @implementation PCChip {
   PCChipView *_view;
   MeasuringPCChipShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCChipStateFrameSize> _sizeRequest;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -198,6 +200,7 @@ static inline bool IconEqual(const PCChipIconStruct &a, const PCChipIconStruct &
 
   if (oldState == nullptr) {
     // First time: compute initial size.
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -213,9 +216,7 @@ static inline bool IconEqual(const PCChipIconStruct &a, const PCChipIconStruct &
 
   PCChipStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

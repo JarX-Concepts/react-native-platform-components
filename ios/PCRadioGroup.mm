@@ -21,6 +21,7 @@
 #import "PCRadioGroupShadowNode-custom.h"
 #import "PCRadioGroupState-custom.h"
 #import "PCLabelStyleFont.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -54,6 +55,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 @implementation PCRadioGroup {
   PCRadioGroupView *_view;
   MeasuringPCRadioGroupShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCRadioGroupStateFrameSize> _sizeRequest;
   // While updateProps applies the props: the view's own remeasure requests
   // wait for the one at the end. A size measured between two props (a
   // message shown, then hidden) would otherwise be sent, and the final one
@@ -184,6 +186,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 
   if (oldState == nullptr) {
     // First time: compute initial size.
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -208,9 +211,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 
   PCRadioGroupStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

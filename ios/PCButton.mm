@@ -22,6 +22,7 @@
 #import "PCButtonShadowNode-custom.h"
 #import "PCButtonState-custom.h"
 #import "PCMenuItems.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 using namespace platformcomponents;
@@ -76,6 +77,7 @@ static UIFont *FontFromLabelStyle(const PCButtonLabelStyleStruct &style) {
 @implementation PCButton {
   PCButtonView *_view;
   MeasuringPCButtonShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCButtonStateFrameSize> _sizeRequest;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -302,6 +304,7 @@ static UIFont *FontFromLabelStyle(const PCButtonLabelStyleStruct &style) {
 
   if (oldState == nullptr) {
     // First time: compute initial size.
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -318,9 +321,7 @@ static UIFont *FontFromLabelStyle(const PCButtonLabelStyleStruct &style) {
 
   PCButtonStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

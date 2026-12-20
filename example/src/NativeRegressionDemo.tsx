@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Animated,
   Platform,
@@ -40,6 +40,7 @@ const CASES = [
   { label: 'Test IDs', value: 'ids' },
   { label: 'Glass fade', value: 'fade' },
   { label: 'Loading', value: 'loading' },
+  { label: 'Size', value: 'size' },
 ] as const;
 
 // #244: loading buttons, in every glass variant and two regular ones, as is,
@@ -805,6 +806,60 @@ function GlassFadeCase() {
   );
 }
 
+// A size that changes and changes back before the first change lands. The
+// helper text shows for one commit, whose layout effect holds the JS thread
+// until the native field has drawn it and asked for its taller height, then
+// takes the text away again. The field must end at its first height (the
+// reference field's), not the one in between.
+function SizeRoundTripCase() {
+  const [helper, setHelper] = useState(false);
+  const [rounds, setRounds] = useState(0);
+  useLayoutEffect(() => {
+    if (!helper) return;
+    const until = Date.now() + 300;
+    while (Date.now() < until) {
+      // Hold the JS thread, so the size request waits behind this task
+    }
+    setHelper(false);
+  }, [helper]);
+  return (
+    <Section title="Size round trip">
+      <View style={styles.content}>
+        <View style={styles.actions}>
+          <PillButton
+            testID="regression-size-flip"
+            label="Show helper for one commit"
+            onPress={() => {
+              setHelper(true);
+              setRounds((count) => count + 1);
+            }}
+          />
+        </View>
+        <Status id="regression-size-rounds">Rounds: {rounds}</Status>
+        <View style={styles.sizeRow}>
+          <View
+            testID="regression-size-reference"
+            collapsable={false}
+            style={styles.sizeField}
+          >
+            <TextField label="Reference" />
+          </View>
+          <View
+            testID="regression-size-field"
+            collapsable={false}
+            style={styles.sizeField}
+          >
+            <TextField
+              label="Round trip"
+              supportingText={helper ? 'Shown for one commit' : undefined}
+            />
+          </View>
+        </View>
+      </View>
+    </Section>
+  );
+}
+
 /** Isolated edge cases for native regression tests and manual inspection. */
 export function NativeRegressionDemo() {
   const [activeCase, setActiveCase] =
@@ -839,6 +894,7 @@ export function NativeRegressionDemo() {
       {activeCase === 'ids' && <TestIDsCase />}
       {activeCase === 'fade' && <GlassFadeCase />}
       {activeCase === 'loading' && <LoadingCase />}
+      {activeCase === 'size' && <SizeRoundTripCase />}
     </>
   );
 }
@@ -865,4 +921,6 @@ const styles = StyleSheet.create({
   loadingPanel: { backgroundColor: '#7F8C99' },
   loadingRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   fadeGlassText: { fontSize: 15, color: '#000' },
+  sizeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  sizeField: { flex: 1 },
 });

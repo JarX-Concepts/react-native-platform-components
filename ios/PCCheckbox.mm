@@ -21,6 +21,7 @@
 #import "PCCheckboxShadowNode-custom.h"
 #import "PCCheckboxState-custom.h"
 #import "PCLabelStyleFont.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -39,6 +40,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 @implementation PCCheckbox {
   PCCheckboxView *_view;
   MeasuringPCCheckboxShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCCheckboxStateFrameSize> _sizeRequest;
   // While updateProps applies the props: the view's own remeasure requests
   // wait for the one at the end. A size measured between two props (a
   // message shown, then hidden) would otherwise be sent, and the final one
@@ -163,6 +165,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 
   if (oldState == nullptr) {
     // First time: compute initial size.
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -188,9 +191,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 
   PCCheckboxStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

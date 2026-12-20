@@ -20,6 +20,7 @@
 #import "PCFloatingActionButtonComponentDescriptors-custom.h"
 #import "PCFloatingActionButtonShadowNode-custom.h"
 #import "PCFloatingActionButtonState-custom.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -45,6 +46,7 @@ static inline bool IconEqual(
 @implementation PCFloatingActionButton {
   PCFloatingActionButtonView *_view;
   MeasuringPCFloatingActionButtonShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCFloatingActionButtonStateFrameSize> _sizeRequest;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -166,6 +168,7 @@ static inline bool IconEqual(
   _state = std::static_pointer_cast<const MeasuringPCFloatingActionButtonShadowNode::ConcreteState>(state);
 
   if (oldState == nullptr) {
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -179,9 +182,7 @@ static inline bool IconEqual(
 
   PCFloatingActionButtonStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end
