@@ -36,8 +36,9 @@ const scrollToId = async (
 
 // A drag that starts on some controls moves the control instead of the
 // page: on iOS 26 a UISegmentedControl's selection, and on every version a
-// wheel picker's wheels. Those demos are scrolled from the page's right
-// margin, outside the cards
+// wheel picker's wheels. And a slow drag that starts on a context menu's
+// view can open its menu (a long press). Those demos are scrolled from the
+// page's right margin, outside the cards
 const PAGE_MARGIN_START_X = isAndroid() ? NaN : 0.97;
 
 // The Tab Bar demo's section titles, top to bottom. Its feeds are
@@ -814,7 +815,15 @@ describe('Platform Components Example', () => {
       waitFor(element(by.text('BASICS')))
         .toBeVisible()
         .withTimeout(5000);
+    // A failed flow can leave a UIKit context menu or sheet over the app,
+    // which a reload keeps (see e2e/environment.js): start a new process
+    const lastFlowFailed = (global as { __e2eFlowFailed?: boolean })
+      .__e2eFlowFailed;
+    (global as { __e2eFlowFailed?: boolean }).__e2eFlowFailed = false;
     try {
+      if (lastFlowFailed) {
+        throw new Error('the last flow failed');
+      }
       await device.reloadReactNative();
       await appReady();
     } catch (error) {
@@ -1581,7 +1590,7 @@ describe('Platform Components Example', () => {
     }
 
     // Inline sections, an image-asset icon (Remind Me) and a submenu inside a
-    await scrollToId('context-menu-sections');
+    await scrollToId('context-menu-sections', 'down', PAGE_MARGIN_START_X);
     // section; the submenu and its action are tapped by test ID
     await openMenuByLongPress('context-menu-sections', 'Remind Me');
     await element(by.id('menu-send')).tap();
@@ -1592,7 +1601,7 @@ describe('Platform Components Example', () => {
     await expectFieldText('last-action-field', 'Mail (send-mail)');
 
     // A stepper that keeps the menu open on iOS; Android closes it per press
-    await scrollToId('context-menu-stepper');
+    await scrollToId('context-menu-stepper', 'down', PAGE_MARGIN_START_X);
     await element(by.id('context-menu-stepper')).tap();
     await waitFor(element(by.text('Increase')))
       .toBeVisible()
@@ -1613,7 +1622,7 @@ describe('Platform Components Example', () => {
     await selectDemo('Context Menu');
 
     // Long-press mode: a tap on the inner button goes to the button alone
-    await scrollToId('context-menu-inner');
+    await scrollToId('context-menu-inner', 'down', PAGE_MARGIN_START_X);
     await element(by.id('inner-like')).tap();
     await expectText('inner-likes', 'Likes 1');
     await pause(500);
@@ -1631,7 +1640,7 @@ describe('Platform Components Example', () => {
 
     // Tap mode: a tap on an inner button goes to the button, not the menu,
     // for a JS Pressable (Save) and a native Button (Pin) alike
-    await scrollToId('context-menu-tap-inner');
+    await scrollToId('context-menu-tap-inner', 'down', PAGE_MARGIN_START_X);
     await element(by.id('tap-inner-save')).tap();
     await expectText('tap-inner-count', 'Saved 1 · Pinned 0');
     await element(by.id('tap-inner-pin')).tap();
@@ -1656,7 +1665,7 @@ describe('Platform Components Example', () => {
   // lists the same actions one per row.
   it('should test Context Menu quick actions row', async () => {
     await selectDemo('Context Menu');
-    await scrollToId('context-menu-channel');
+    await scrollToId('context-menu-channel', 'down', PAGE_MARGIN_START_X);
     await element(by.id('context-menu-channel')).tap();
     await waitFor(element(by.id('menu-channel-add')))
       .toBeVisible()
