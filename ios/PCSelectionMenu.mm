@@ -20,6 +20,7 @@
 #import "PCSelectionMenuComponentDescriptors-custom.h"
 #import "PCSelectionMenuShadowNode-custom.h"
 #import "PCSelectionMenuState-custom.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -56,9 +57,7 @@ static inline NSString *ToNSString(const std::string &value) {
 @implementation PCSelectionMenu {
   PCSelectionMenuView *_view;
   MeasuringPCSelectionMenuShadowNode::ConcreteState::Shared _state;
-  // The size last sent to the state (see updateMeasurements)
-  PCSelectionMenuStateFrameSize _requestedSize;
-  BOOL _hasRequestedSize;
+  platformcomponents::PCStateSizeRequest<PCSelectionMenuStateFrameSize> _sizeRequest;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -315,7 +314,7 @@ static inline NSString *ToNSString(const std::string &value) {
 
   if (oldState == nullptr) {
     // First time: compute initial size.
-    _hasRequestedSize = NO;
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -333,17 +332,7 @@ static inline NSString *ToNSString(const std::string &value) {
 
   PCSelectionMenuStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  // Compared with the size last asked for, not the state this view holds:
-  // that is the committed one until a request on its way lands, so a size
-  // that changes and changes back before then (an error listed under a
-  // FormSection's card, shown in the row for one render) would be skipped
-  // and the field would keep the size in between.
-  const auto &current = _hasRequestedSize ? _requestedSize : _state->getData();
-  if (current != next) {
-    _requestedSize = next;
-    _hasRequestedSize = YES;
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

@@ -627,4 +627,33 @@ describe('Native regression cases', () => {
       resetAppearance();
     }
   });
+
+  it('settles at its first size when a size changes and changes back', async () => {
+    // A measuring iOS view compared a new size with its committed state,
+    // which keeps the old size until a request on its way lands. A size that
+    // changed and changed back before then (helper text shown for one
+    // commit) was skipped on the way back, so the field kept the taller
+    // height. The fix, first in SelectionMenu (#243), is shared by every
+    // measuring view. Android views compare with the size they last reported.
+    if (isAndroid()) return;
+    await selectCase('size');
+    type Frame = { height: number };
+    const heightOf = async (id: string) =>
+      ((await element(by.id(id)).getAttributes()) as { frame: Frame }).frame
+        .height;
+    const reference = await heightOf('regression-size-reference');
+    jestExpect(await heightOf('regression-size-field')).toBeCloseTo(
+      reference,
+      0
+    );
+    for (let round = 1; round <= 3; round++) {
+      await element(by.id('regression-size-flip')).tap();
+      await expectText('regression-size-rounds', `Rounds: ${round}`);
+      await pause(1000);
+      jestExpect(await heightOf('regression-size-field')).toBeCloseTo(
+        reference,
+        0
+      );
+    }
+  });
 });

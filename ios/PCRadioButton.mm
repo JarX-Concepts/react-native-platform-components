@@ -21,6 +21,7 @@
 #import "PCRadioButtonComponentDescriptors-custom.h"
 #import "PCRadioButtonShadowNode-custom.h"
 #import "PCRadioButtonState-custom.h"
+#import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
 
@@ -67,6 +68,7 @@ static UIFont *FontFromLabelStyle(const PCRadioButtonLabelStyleStruct &style) {
 @implementation PCRadioButton {
   PCRadioButtonView *_view;
   MeasuringPCRadioButtonShadowNode::ConcreteState::Shared _state;
+  platformcomponents::PCStateSizeRequest<PCRadioButtonStateFrameSize> _sizeRequest;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider {
@@ -180,6 +182,7 @@ static UIFont *FontFromLabelStyle(const PCRadioButtonLabelStyleStruct &style) {
 
   if (oldState == nullptr) {
     // First time: compute initial size.
+    _sizeRequest.reset();
     [self updateMeasurements];
   }
 
@@ -205,9 +208,7 @@ static UIFont *FontFromLabelStyle(const PCRadioButtonLabelStyleStruct &style) {
 
   PCRadioButtonStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
-  if (_state->getData() != next) {
-    _state->updateState(std::move(next));
-  }
+  _sizeRequest.send(_state, std::move(next));
 }
 
 @end

@@ -102,6 +102,13 @@ Native views measure their content and update the shadow node's state:
 }
 ```
 
+To send a size only when it changes, keep a
+`platformcomponents::PCStateSizeRequest<…StateFrameSize>` (`ios/PCStateSizeRequest.h`),
+call its `reset()` when `updateState:oldState:` gets no `oldState`, and send with
+`_sizeRequest.send(_state, std::move(next))`. Don't compare with `_state->getData()`:
+it holds the old size until a request on its way lands, so a size that changes and
+changes back before then would be skipped.
+
 **Android (Kotlin + JNI):**
 ```kotlin
 private fun updateMeasurements(width: Float, height: Float) {
