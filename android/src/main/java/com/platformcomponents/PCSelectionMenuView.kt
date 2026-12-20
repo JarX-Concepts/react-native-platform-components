@@ -1313,19 +1313,103 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     }
 
     /**
-     * Shows the list as the field's own popup would: anchored and sized the
-     * same, with its style and background. Being focusable, the popup takes
-     * the touches outside it (which dismiss it) and the Back key.
+     * Shows the list as the field's own popup would, with its style and
+     * background, beside the field (see placeModalDropDown) and at the
+     * selected option. Being focusable, the popup takes the touches outside
+     * it (which dismiss it) and the Back key.
      */
     private fun showModalDropDown() {
       val popup = modalPopup ?: createModalPopup().also { modalPopup = it }
-      popup.anchorView = dropDownAnchor.takeIf { it != View.NO_ID }
+      val wasShowing = popup.isShowing
+      val field = dropDownAnchor.takeIf { it != View.NO_ID }
         ?.let { rootView.findViewById<View>(it) } ?: this
-      popup.width = dropDownWidth
-      popup.height = dropDownHeight
       popup.setBackgroundDrawable(dropDownBackground)
+      placeModalDropDown(popup, field)
       popup.show()
       popup.listView?.overScrollMode = View.OVER_SCROLL_ALWAYS
+      if (!wasShowing) {
+        // Open at the selected option, as the Spinner's list does
+        val selected = options.indexOfFirst { it.data == selectedData }
+        if (selected >= 0 && selected < (adapter?.count ?: 0)) popup.setSelection(selected)
+      }
+    }
+
+    /**
+     * Places the list where Material's exposed dropdown has it: below the
+     * field, or above the field and its floating label when the list doesn't
+     * fit below and there's more room above, no taller than the room on that
+     * side (#257). Left to itself, ListPopupWindow measures the room of a
+     * popup that doesn't take the keyboard (INPUT_METHOD_NOT_NEEDED) to the
+     * bottom of the display, past the navigation bar and the keyboard, then
+     * moves a list too tall for the screen over the field to fit it. The
+     * field's own popup measures the visible part of the window, as here.
+     */
+    private fun placeModalDropDown(popup: android.widget.ListPopupWindow, field: View) {
+      // The style's gap between the field and the list
+      val gap = dropDownVerticalOffset
+      // The field with its floating label
+      val box = inlineLayout?.takeIf { field === this } ?: field
+      val frame = android.graphics.Rect()
+      field.getWindowVisibleDisplayFrame(frame)
+      val fieldOnScreen = IntArray(2).also { field.getLocationOnScreen(it) }
+      val boxOnScreen = IntArray(2).also { box.getLocationOnScreen(it) }
+      val width = if (dropDownWidth == ViewGroup.LayoutParams.WRAP_CONTENT) field.width else dropDownWidth
+      val below = frame.bottom - (fieldOnScreen[1] + field.height) - gap
+      val above = boxOnScreen[1] - gap - frame.top
+      val needed = listHeight(width, maxOf(below, above))
+      popup.width = width
+      if (needed <= below || below >= above) {
+        popup.anchorView = field
+        popup.horizontalOffset = 0
+        popup.verticalOffset = gap
+        // A list that fits is measured by the popup itself, as before
+        popup.height = if (needed <= below) ViewGroup.LayoutParams.WRAP_CONTENT else below.coerceAtLeast(1)
+      } else {
+        // Its bottom edge is placed at the anchor's top plus the offset
+        popup.anchorView = box
+        popup.horizontalOffset = fieldOnScreen[0] - boxOnScreen[0]
+        popup.verticalOffset = -gap
+        popup.height = minOf(needed, above).coerceAtLeast(1)
+      }
+    }
+
+    /**
+     * The height of the popup window showing every option (or more than
+     * [limit]), as ListPopupWindow measures it: the rows and dividers of a
+     * dropdown list, with its padding and the background's.
+     */
+    private fun listHeight(width: Int, limit: Int): Int {
+      val adapter = adapter ?: return 0
+      val list = android.widget.ListView(context, null, android.R.attr.dropDownListViewStyle)
+      val background = android.graphics.Rect()
+      dropDownBackground?.getPadding(background)
+      val rowWidth = width - background.left - background.right - list.paddingLeft - list.paddingRight
+      val widthSpec = MeasureSpec.makeMeasureSpec(rowWidth.coerceAtLeast(0), MeasureSpec.EXACTLY)
+      var height = background.top + background.bottom + list.paddingTop + list.paddingBottom
+      var row: View? = null
+      var rowType = -1
+      for (position in 0 until adapter.count) {
+        val type = adapter.getItemViewType(position)
+        if (type != rowType) {
+          row = null
+          rowType = type
+        }
+        val view = adapter.getView(position, row, list)
+        row = view
+        val rowHeight = view.layoutParams?.height ?: 0
+        view.measure(
+          widthSpec,
+          if (rowHeight > 0) {
+            MeasureSpec.makeMeasureSpec(rowHeight, MeasureSpec.EXACTLY)
+          } else {
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+          }
+        )
+        if (position > 0 && list.divider != null) height += list.dividerHeight
+        height += view.measuredHeight
+        if (height > limit) break
+      }
+      return height
     }
 
     private fun createModalPopup(): android.widget.ListPopupWindow {

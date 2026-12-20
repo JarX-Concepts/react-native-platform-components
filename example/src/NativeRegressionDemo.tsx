@@ -35,6 +35,7 @@ const CASES = [
   { label: 'Date', value: 'date' },
   { label: 'Text', value: 'text' },
   { label: 'Options', value: 'options' },
+  { label: 'Dropdown', value: 'dropdown' },
   { label: 'Images', value: 'images' },
   { label: 'Disabled', value: 'disabled' },
   { label: 'Test IDs', value: 'ids' },
@@ -222,6 +223,47 @@ function MaterialDropdownCase() {
         />
         <Status id="regression-m3-request">{reported}</Status>
         <Status id="regression-m3-calls">{String(calls)}</Status>
+      </View>
+    </Section>
+  );
+}
+
+// #257: long Material dropdowns, one near the top of the screen and one in
+// its lower half, each with an option near the end selected. The list opens
+// below the field, or above it when there's no room below, never over it,
+// scrolled to the selected option.
+const LONG_OPTIONS = Array.from({ length: 50 }, (_, index) => ({
+  label: `Option ${index + 1}`,
+  data: `option-${index + 1}`,
+}));
+
+function LongDropdownCase() {
+  const [top, setTop] = useState('option-46');
+  const [bottom, setBottom] = useState('option-48');
+  return (
+    <Section title="Long Material dropdowns">
+      <View style={styles.content}>
+        <SelectionMenu
+          testID="regression-long-top"
+          options={LONG_OPTIONS}
+          selected={top}
+          presentation="embedded"
+          label="Top"
+          android={{ material: 'm3' }}
+          onSelect={(data) => setTop(data)}
+        />
+        <Status id="regression-long-top-value">{top}</Status>
+        <View style={styles.longSpacer} />
+        <SelectionMenu
+          testID="regression-long-bottom"
+          options={LONG_OPTIONS}
+          selected={bottom}
+          presentation="embedded"
+          label="Bottom"
+          android={{ material: 'm3' }}
+          onSelect={(data) => setBottom(data)}
+        />
+        <Status id="regression-long-bottom-value">{bottom}</Status>
       </View>
     </Section>
   );
@@ -889,6 +931,7 @@ export function NativeRegressionDemo() {
           <MaterialDropdownCase />
         </>
       )}
+      {activeCase === 'dropdown' && <LongDropdownCase />}
       {activeCase === 'images' && <ImageCases />}
       {activeCase === 'disabled' && <DisabledStatesCase />}
       {activeCase === 'ids' && <TestIDsCase />}
@@ -923,4 +966,5 @@ const styles = StyleSheet.create({
   fadeGlassText: { fontSize: 15, color: '#000' },
   sizeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   sizeField: { flex: 1 },
+  longSpacer: { height: 340 },
 });

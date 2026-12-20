@@ -101,7 +101,7 @@ The option matching `selected` is marked natively when the menu is open:
 
 - **iOS** (both modes): a single-selection `UIMenu` with the system checkmark on the selected action. Before iOS 17.4, modal mode's popover draws the checkmark in the leading position like a system menu.
 - **Android modal**: a single-choice `PopupMenu` group with the selected item checked (radio indicator).
-- **Android embedded, `m3`**: the exposed dropdown highlights the selected item.
+- **Android embedded, `m3`**: the exposed dropdown highlights the selected item and opens scrolled to it. Its list opens below the field, or above the field and its floating label when it doesn't fit below and there's more room above, and is no taller than the room on that side: a long list scrolls instead of covering the field. Up to 1.17.0, a long list or a field low on the screen could open over the field.
 - **Android embedded, `system`**: the Spinner shows the selected label, or `placeholder` when `selected` is `null`. The placeholder is not a selectable option.
 
 Selection stays controlled: the mark follows the `selected` prop, not the last tap.
