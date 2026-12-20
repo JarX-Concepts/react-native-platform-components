@@ -5087,6 +5087,63 @@ describe('Platform Components Example', () => {
     },
   };
 
+  // An app card and a section at the app's 8pt radius, then both at the
+  // platform's (FormSection.defaultCornerRadius): a few points in from the
+  // top corners, the card color at 8pt, the screen behind it at 26pt
+  itOnIOS('should test Form Section corner radius', async () => {
+    const CARD = [255, 255, 255] as const;
+    const SCREEN = [242, 242, 247] as const;
+    await selectDemo('Form Section');
+    await scrollToId('form-corners-footer');
+    const fees = await frameOf(by.id('form-corners-fees'));
+    const card = await frameOf(by.id('form-corners-card'));
+    const { width: pointsWide } = await frameOf(by.id('demo-scroll'));
+    // 4–7pt in from both top corners
+    const corners = (frame: { x: number; y: number; width: number }) => [
+      { x: frame.x + 4, y: frame.y + 4, width: 3, height: 3 },
+      { x: frame.x + frame.width - 7, y: frame.y + 4, width: 3, height: 3 },
+    ];
+    const expectCorners = async (
+      name: string,
+      color: readonly [number, number, number],
+      what: string
+    ) => {
+      const image = await readScreenshot(await device.takeScreenshot(name));
+      for (const [part, frame] of [
+        ['app card', fees],
+        ['section card', card],
+      ] as const) {
+        for (const region of corners(frame)) {
+          const { share } = colorShare(image, color, 4, region, pointsWide);
+          if (share < 0.8) {
+            throw new Error(
+              `${name}: the ${part}'s corner is ${Math.round(share * 100)}% ${what}`
+            );
+          }
+        }
+      }
+    };
+
+    await expectText('form-corners-radius', 'Corner radius: 8');
+    await expectCorners('form-corners-8', CARD, 'the card color');
+
+    await element(by.id('form-corners-system')).tap();
+    await expectToggle('form-corners-system', true);
+    const system = iosMajorVersion() >= 26 ? 26 : 10;
+    await expectText('form-corners-radius', `Corner radius: ${system}`);
+    await pause(500);
+    if (system === 26) {
+      await expectCorners('form-corners-system', SCREEN, 'the screen color');
+    }
+    // The rows didn't move with the corners
+    const after = await frameOf(by.id('form-corners-card'));
+    if (Math.abs(after.height - card.height) > 0.5) {
+      throw new Error(`The card is ${after.height}pt tall, was ${card.height}`);
+    }
+    await element(by.id('form-corners-system')).tap();
+    await expectToggle('form-corners-system', false);
+  });
+
   // The layout with the app's colors, in light mode: four rows down the
   // card with a separator under each but the last, the message between the
   // card and the footer; then the message goes when the field is fixed

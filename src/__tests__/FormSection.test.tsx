@@ -809,6 +809,55 @@ describe('FormSection on iOS', () => {
     expect(placement('leading')).toBe('formRow');
   });
 
+  describe('cornerRadius', () => {
+    const element = (cornerRadius?: number) => (
+      <FormSection testID="section" header="Fees" cornerRadius={cornerRadius}>
+        <Text>One</Text>
+        <Text>Two</Text>
+      </FormSection>
+    );
+
+    it("gives the card the app's radius, with continuous corners", () => {
+      const tree = render(element(8));
+      expect(style(tree, 'section-card')).toMatchObject({
+        borderRadius: 8,
+        borderCurve: 'continuous',
+        overflow: 'hidden',
+      });
+      // The rows, separators and header keep their places
+      expect(style(tree, 'section-row-0')).toMatchObject({
+        paddingHorizontal: 20,
+        minHeight: 52,
+      });
+      expect(style(tree, 'section-separator-0')).toMatchObject({
+        start: 20,
+        end: 20,
+      });
+      expect(style(tree, 'section-header').paddingHorizontal).toBe(20);
+    });
+
+    it('takes square corners and changes without a remount', () => {
+      const tree = render(element(12));
+      const card = host(tree, 'section-card');
+      act(() => tree.update(element(0)));
+      expect(host(tree, 'section-card')).toBe(card);
+      expect(style(tree, 'section-card').borderRadius).toBe(0);
+    });
+
+    it('keeps the platform radius when unset or negative', () => {
+      expect(style(render(element()), 'section-card').borderRadius).toBe(26);
+      expect(style(render(element(-4)), 'section-card').borderRadius).toBe(26);
+      mockLiquidGlass = false;
+      expect(style(render(element()), 'section-card').borderRadius).toBe(10);
+    });
+
+    it('exports the platform radius', () => {
+      expect(FormSection.defaultCornerRadius).toBe(26);
+      mockLiquidGlass = false;
+      expect(FormSection.defaultCornerRadius).toBe(10);
+    });
+  });
+
   describe('colors', () => {
     const Custom = () => {
       useFormSectionMessage('Pick a ZIP code');
@@ -998,6 +1047,20 @@ describe('FormSection on Android', () => {
     expect(props.ios.labelPlacement).toBe('');
     expect(props.minFieldHeight).toBe(0);
   });
+  it('ignores the iOS corner radius', () => {
+    const tree = render(
+      <FormSection testID="section" header="Fees" cornerRadius={8}>
+        <Text>One</Text>
+      </FormSection>
+    );
+    expect(hostOrNull(tree, 'section-card')).toBeNull();
+    expect(host(tree, 'section').props.cornerRadius).toBeUndefined();
+  });
+
+  it("exports Material 3's card radius", () => {
+    expect(FormSection.defaultCornerRadius).toBe(12);
+  });
+
   it('ignores the iOS colors', () => {
     const tree = render(
       <FormSection

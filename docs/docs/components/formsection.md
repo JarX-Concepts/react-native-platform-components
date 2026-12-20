@@ -39,6 +39,7 @@ Put the section on the grouped background, `PlatformColor('systemGroupedBackgrou
 | `footer`                | `string`    | Text below the group, such as an explanation of its settings. iOS: footnote in the secondary label color, inset to match            |
 | `labelWidth`            | `number`    | iOS: width of the leading label column of the TextField rows, in points, so their fields line up. A field's own `ios.labelWidth` wins. Default: the TextField's, 100 |
 | `colors`                | `FormSectionColors` | iOS: the app's colors in place of the system ones: `card`, `separator`, `text` (header and footer), `message` (the [messages](#validation-messages) under the card). See [Matching your app's palette](#matching-your-apps-palette). Android and web ignore it |
+| `cornerRadius`          | `number`    | iOS: the corner radius of the card, in points, for an app whose own cards have another radius. The corners stay continuous. Default: [`FormSection.defaultCornerRadius`](#corner-radius) (26 with the iOS 26 design, 10 before). Android and web ignore it |
 | `maxFontSizeMultiplier` | `number`    | Largest scale the header and footer text can reach with the system text size, as on `Text`. Unset or `0`: no cap                      |
 | `children`              | `ReactNode` | The rows, one per child, or the [`FormSection.Row`s](#rows-from-your-own-components) a child renders. See [Rows](#rows)               |
 | `style`                 | `ViewStyle` | Style of the section: the header, card and footer together                                                                            |
@@ -180,6 +181,27 @@ The rows stay transparent over the card, so it shows behind them. The components
 
 Android and web render the children unchanged, so space them as the platform does there (for example `style={{ gap: 12 }}` on Android, between outlined fields).
 
+### Corner radius
+
+The card has the corners of an inset grouped list: 26 points with the iOS 26 design, 10 before. When the screen also has the app's own cards with another radius, such as a fee summary above a payment section, give the section the same radius with `cornerRadius`, so the screen has one corner style. The corners stay continuous, and the rows, separators, header and footer stay where they are.
+
+```tsx
+<View style={{ borderRadius: 8, borderCurve: 'continuous', padding: 16, backgroundColor: theme.colors.card }}>
+  <Text>Transfer fee: $0.00</Text>
+</View>
+<FormSection header="Payment method" cornerRadius={8} colors={{ card: theme.colors.card }}>
+  <Switch label="Save this card" value={saveCard} onValueChange={setSaveCard} />
+</FormSection>
+```
+
+The other way round, `FormSection.defaultCornerRadius` is the system radius the section uses by default (26 or 10, from the design the app runs with), for the app's own cards to match the sections without copying the numbers:
+
+```tsx
+<View style={{ borderRadius: FormSection.defaultCornerRadius, borderCurve: 'continuous' }} />
+```
+
+On Android and web, which have no card, `cornerRadius` is ignored and `FormSection.defaultCornerRadius` is 12, the corners of a Material 3 card (the medium shape).
+
 ### Platform behavior
 
 The iOS values were measured on `UITableView(style: .insetGrouped)` and SwiftUI's `Form` on iPhone simulators (iPhone SE, 16, 17 Pro, Air and 17 Pro Max on iOS 26.5; iPhone SE, 16 and 16 Pro on iOS 18.5). The row inset was also measured on iPad (iPad Pro 11-inch and iPad mini on iOS 26.5, iPad Pro 11-inch on iOS 18.5), in landscape, and on tables from 300pt to 1400pt wide, with regular and compact size classes and text sizes from XS to AX5.
@@ -188,7 +210,7 @@ The row inset is where the rows' content, the separators and the header and foot
 
 | | iOS 26 | iOS 15 – 18 | Android, web |
 | --- | --- | --- | --- |
-| Card | `secondarySystemGroupedBackground` (or `colors.card`), 26pt continuous corners | The same color, 10pt corners | None |
+| Card | `secondarySystemGroupedBackground` (or `colors.card`), 26pt continuous corners (or `cornerRadius`) | The same color, 10pt corners (or `cornerRadius`) | None |
 | Row height | 52pt at the default text size, growing with the content | 44pt | The children's own |
 | Row inset | 16pt in a section 362pt wide or narrower (a list up to 402pt wide, with its 20pt margins), and on an iPhone in landscape when the section spans the safe area as a full-width list does; 20pt otherwise | 16pt on iPad, on 375pt phones (iPhone SE, mini) and in a section 320pt wide or narrower; 20pt otherwise | None |
 | Separators | `separator` color (or `colors.separator`), 1pt, inset from both ends by the row inset | Hairline, from the row inset to the trailing edge | None |

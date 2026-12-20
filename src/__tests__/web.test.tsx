@@ -1813,6 +1813,8 @@ describe('FormSection (web)', () => {
         header="Payee"
         footer="We'll mail it."
         labelWidth={120}
+        colors={{ card: 'navy' }}
+        cornerRadius={8}
         maxFontSizeMultiplier={2}
       >
         <TextField testID="name" label="Name" />
@@ -1832,7 +1834,14 @@ describe('FormSection (web)', () => {
       (node) => node.props.testID === 'section' && typeof node.type === 'string'
     );
     expect(section.props.labelWidth).toBeUndefined();
+    expect(section.props.colors).toBeUndefined();
+    expect(section.props.cornerRadius).toBeUndefined();
     expect(section.props.maxFontSizeMultiplier).toBeUndefined();
+  });
+
+  it("exports Material 3's card radius, as on Android", () => {
+    expect(FormSection.defaultCornerRadius).toBe(12);
+    expect(FormSection.Row).toBeDefined();
   });
 });
 
