@@ -433,6 +433,11 @@ public final class PCButtonView: UIView {
     private func applyDisabledColors(to config: inout UIButton.Configuration) {
         if let color = disabledContainerColor {
             config.background.backgroundColorTransformer = UIConfigurationColorTransformer { _ in color }
+            if PCButtonSupport.isGlass(variant) {
+                // A glass button ignores the transformer and grays its tint
+                // while disabled; it keeps a background color (iOS 26.5, 27)
+                config.background.backgroundColor = color
+            }
         }
         if let color = disabledForegroundColor {
             let font = config.titleTextAttributesTransformer

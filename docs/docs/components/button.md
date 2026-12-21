@@ -93,7 +93,7 @@ Four more variants give the iOS 26 Liquid Glass buttons. Earlier iOS versions an
 | `clearGlass`          | `.clearGlass()`          | `.gray()`     | Tonal   |
 | `prominentClearGlass` | `.prominentClearGlass()` | `.filled()`   | Filled  |
 
-`color` tints the prominent glass (`baseBackgroundColor`) and `tintColor` colors the label and icon, as for `filled`. Pressed and disabled states follow the system glass behavior. In a [ButtonGroup](/components/buttongroup), selected glass buttons (clear or not) use the prominent glass style.
+`color` tints the prominent glass (`baseBackgroundColor`) and `tintColor` colors the label and icon, as for `filled`. Pressed and disabled states follow the system glass behavior; a `disabledColor` fills a disabled glass button, as it does a filled one. In a [ButtonGroup](/components/buttongroup), selected glass buttons (clear or not) use the prominent glass style.
 
 **Clear glass** is the more transparent Liquid Glass, for buttons over photos, maps and video, where the regular glass would hide too much of the content. UIKit draws `prominentClearGlass` untinted unless you give it a `color`.
 
@@ -328,7 +328,7 @@ Colors take any React Native `ColorValue`. Fonts follow the `Text` style convent
 | --------------------- | ------------------------------ | --------------------- |
 | `color`               | `backgroundTint`               | `baseBackgroundColor` |
 | `tintColor`           | Text color and `iconTint`      | `baseForegroundColor` |
-| `disabledColor`       | Disabled state of `backgroundTint` | Background color while `!isEnabled` (`configurationUpdateHandler`) |
+| `disabledColor`       | Disabled state of `backgroundTint` | Background color while `!isEnabled` (`configurationUpdateHandler`); on glass the background color the glass takes |
 | `disabledTintColor`   | Disabled state of the text color and `iconTint` | Title, image and loading spinner color while `!isEnabled` |
 | `labelStyle`          | Typeface and size              | Title font            |
 | `maxFontSizeMultiplier` | Scaled sp size capped at the multiplier | Dynamic Type size of the title and SF Symbol capped at the multiplier |
