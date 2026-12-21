@@ -1342,8 +1342,10 @@ describe('Platform Components Example', () => {
         );
       }
 
-      // The placeholder in the placeholder color, a chosen value in the
-      // tint; the chevron keeps the tint on both
+      // A form picker row, as SwiftUI's in a Form: the placeholder in the
+      // placeholder color, a chosen value in the secondary label color
+      // (138 on white), as other rows' values; the chevron in the secondary
+      // label color on both, nothing in the tint
       const tintedAndGray = async (
         id: string,
         image: PNG,
@@ -1352,6 +1354,7 @@ describe('Platform Components Example', () => {
         const { x, y, width, height } = await frameOf(by.id(id));
         const scale = image.width / pointsWide;
         let tinted = 0;
+        let secondary = 0;
         let gray = 0;
         for (let py = Math.round(y * scale); py < (y + height) * scale; py++) {
           for (let px = Math.round(x * scale); px < (x + width) * scale; px++) {
@@ -1361,17 +1364,13 @@ describe('Platform Components Example', () => {
               image.data[i + 1]!,
               image.data[i + 2]!,
             ];
+            const neutral = Math.abs(r - g) < 8 && Math.abs(g - b) < 10;
             if (b > 200 && r < 120 && g > 80 && g < 190) tinted++;
-            else if (
-              Math.abs(r - g) < 8 &&
-              Math.abs(g - b) < 10 &&
-              r > 140 &&
-              r < 225
-            )
-              gray++;
+            else if (neutral && r >= 128 && r <= 150) secondary++;
+            else if (neutral && r > 180 && r < 225) gray++;
           }
         }
-        return { tinted, gray };
+        return { tinted, secondary, gray };
       };
       {
         const image = await readScreenshot(
@@ -1382,10 +1381,12 @@ describe('Platform Components Example', () => {
         const empty = await tintedAndGray('field-carrier', image, pointsWide);
         const chosen = await tintedAndGray('field-speed', image, pointsWide);
         if (
+          empty.tinted > 5 ||
+          chosen.tinted > 5 ||
           empty.gray < 100 ||
-          empty.tinted < 20 ||
-          empty.tinted > chosen.tinted / 3 ||
-          chosen.tinted < 150
+          empty.secondary < 10 ||
+          chosen.secondary < 150 ||
+          empty.secondary > chosen.secondary / 2
         ) {
           throw new Error(
             `Placeholder vs value colors: ${JSON.stringify({ empty, chosen })}`
