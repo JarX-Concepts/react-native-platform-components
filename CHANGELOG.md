@@ -1,5 +1,16 @@
 # Changelog
 
+# [1.18.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.17.0...v1.18.0) (2026-12-21)
+
+### Bug Fixes
+
+* **button:** fill a disabled glass button with disabledColor on iOS ([eb3b4d4](https://github.com/JarX-Concepts/react-native-platform-components/commit/eb3b4d4a559d9ee7a0ea033215baa31222202651)), closes [#260](https://github.com/JarX-Concepts/react-native-platform-components/issues/260)
+* **selection-menu:** keep the m3 dropdown's long list beside its field ([6ffc624](https://github.com/JarX-Concepts/react-native-platform-components/commit/6ffc6244f7eec71bfb21a78914aec4ac6238dd1d)), closes [#233](https://github.com/JarX-Concepts/react-native-platform-components/issues/233) [#257](https://github.com/JarX-Concepts/react-native-platform-components/issues/257)
+
+### Features
+
+* **form-section:** cornerRadius for the iOS card and the platform default ([281b68a](https://github.com/JarX-Concepts/react-native-platform-components/commit/281b68aa5e7d2e18d37a10032a658312d39bd889)), closes [#254](https://github.com/JarX-Concepts/react-native-platform-components/issues/254)
+
 # [1.17.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.16.0...v1.17.0) (2026-12-20)
 
 ### Bug Fixes
