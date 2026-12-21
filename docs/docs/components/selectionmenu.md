@@ -224,14 +224,14 @@ The embedded field takes TextField's field text, with the same props, types and 
 
 | iOS 26 | Android |
 | --- | --- |
-| ![Ship from and Size menus on iOS 26 with captions above them, the Select a size placeholder in gray, the Ship from box tinted with a red outline, and a FormSection Delivery card with Carrier and Speed rows, their labels at the leading edge and the placeholder Choose in gray and the value Standard in blue at the trailing edge, in the error state: red captions, Pick a state to ship from under the box, the Size supporting text in red, and Choose a carrier under the card](/img/components/selectionmenu/field-text-ios.webp) | ![The same menus on Android: Material exposed dropdowns labeled Ship from, Size and Carrier in the error state, with red outlines, Pick a state to ship from under Ship from, the Size supporting text in red, and Choose a carrier under the Carrier dropdown](/img/components/selectionmenu/field-text-android.webp) |
+| ![Ship from and Size menus on iOS 26 with captions above them, the Select a size placeholder in gray, the Ship from box tinted with a red outline, and a FormSection Delivery card with Carrier and Speed rows, their labels at the leading edge and the placeholder Choose in light gray and the value Standard in the darker gray of a row's value at the trailing edge, in the error state: red captions, Pick a state to ship from under the box, the Size supporting text in red, and Choose a carrier under the card](/img/components/selectionmenu/field-text-ios.webp) | ![The same menus on Android: Material exposed dropdowns labeled Ship from, Size and Carrier in the error state, with red outlines, Pick a state to ship from under Ship from, the Size supporting text in red, and Choose a carrier under the Carrier dropdown](/img/components/selectionmenu/field-text-android.webp) |
 
 #### In a FormSection
 
-On iOS an embedded menu with a `label` in a [FormSection](/components/formsection) is a native form picker row, as SwiftUI draws a menu `Picker` in a `Form` on iOS 26:
+On iOS an embedded menu with a `label` in a [FormSection](/components/formsection) is a native form picker row, as SwiftUI draws a `Picker` in a `Form` (iOS 26 and earlier):
 
 - The label sits at the row's leading edge in the label color, at its own width: the section's `labelWidth` and `ios.leadingFallback` don't apply to it.
-- The value and its chevron sit at the trailing edge in the tint color (a placeholder in the placeholder color, with the chevron still tinted). The menu opens from them.
+- The value and its chevron sit at the trailing edge in the secondary label color, like the values of the rows around them, as in Settings; a placeholder is in the placeholder color. The menu opens from them. Outside a FormSection the borderless pop-up stays in the tint color.
 - When the label and the value don't fit on one line, and at every accessibility text size, the value moves under the label, indented, and wraps if it has to.
 - `ios={{ labelPlacement: 'above' }}` keeps the caption above the pop-up instead. A `roundedRect` menu keeps TextField's leading label column, with the section's `labelWidth`.
 - Without a `label`, the menu is placed in the row as any other view.

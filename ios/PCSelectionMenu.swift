@@ -175,6 +175,8 @@ public final class PCSelectionMenuView: UIControl {
     private var menuButton: UIButton?
     /// The boxed field's chevron, at its trailing edge
     private var chevronView: UIImageView?
+    /// Whether applyInlineStyle last drew the button as a form row's value
+    private var styledAsFormRow = false
     /// The label (above the field, or in a leading column) and the
     /// supporting / error line below it, as on TextField
     private let captionLabel = UILabel()
@@ -334,7 +336,8 @@ public final class PCSelectionMenuView: UIControl {
     }
 
     /// The embedded button's look: a borderless pop-up button (the tint
-    /// colored title and chevron), or a field box (the value in the label
+    /// colored title and chevron; in the secondary label color in a form
+    /// row), or a field box (the value in the label
     /// color, the placeholder in the placeholder color, a gray chevron at the
     /// trailing edge).
     private func applyInlineStyle() {
@@ -355,7 +358,8 @@ public final class PCSelectionMenuView: UIControl {
             : nil
         // Borderless, the placeholder is in the placeholder color, as a
         // TextField's beside it, so an empty picker doesn't read as answered;
-        // the chevron keeps the tint, which says the field opens a menu
+        // the chevron keeps the tint (a form row's gray), which says the
+        // field opens a menu
         let placeholderTitle = !boxed && !hasValue
         if cappedFont != nil || placeholderTitle {
             config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
@@ -397,7 +401,10 @@ public final class PCSelectionMenuView: UIControl {
         } else {
             chevronView?.removeFromSuperview()
             chevronView = nil
-            config.baseForegroundColor = .tintColor
+            // A form row's value and chevron are in the secondary label
+            // color, as the other rows' values: SwiftUI's Picker in a Form
+            // (iOS 18.5, 26.5; only an explicit .menu style is tinted)
+            config.baseForegroundColor = formRow ? .secondaryLabel : .tintColor
             if let containerColor {
                 config.background.backgroundColor = containerColor
             }
@@ -411,6 +418,7 @@ public final class PCSelectionMenuView: UIControl {
             button.contentHorizontalAlignment = .leading
         }
         button.configuration = config
+        styledAsFormRow = formRow
         applyFieldAccessibility()
         invalidateIntrinsicContentSize()
         setNeedsLayout()
@@ -502,10 +510,8 @@ public final class PCSelectionMenuView: UIControl {
         footerLabel.textColor = showsError ? errorTint : .secondaryLabel
 
         // A label or placement change can make (or unmake) a form row
-        if !boxed, let button = menuButton, var config = button.configuration,
-           config.imagePadding != borderlessImagePadding {
-            config.imagePadding = borderlessImagePadding
-            button.configuration = config
+        if !boxed, styledAsFormRow != formRow {
+            applyInlineStyle()
         }
 
         applyFieldAccessibility()
