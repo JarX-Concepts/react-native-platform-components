@@ -732,7 +732,7 @@ function LoadingCase() {
                     : state === 'disabled' || state === 'custom'
                 }
                 tintColor={state === 'tint' ? '#FF00FF' : undefined}
-                disabledColor={state.endsWith('custom') ? '#5B6B7A' : undefined}
+                disabledColor={state.endsWith('custom') ? '#2E7D32' : undefined}
                 disabledTintColor={
                   state.endsWith('custom') ? '#FF00FF' : undefined
                 }

@@ -14,6 +14,7 @@ import {
   waitForPopoverElement,
 } from './testHelpers';
 import { startImageServer } from './imageServer';
+import type { PNG } from 'pngjs';
 import {
   colorShare,
   expectImageColors,
@@ -678,6 +679,74 @@ describe('Native regression cases', () => {
           throw new Error(
             `${mode}: no magenta spinner in ${missing.join(', ')}`
           );
+        }
+      }
+    } finally {
+      resetAppearance();
+    }
+  });
+
+  it('fills a disabled button with disabledColor', async () => {
+    // A disabled glass button ignored disabledColor: UIKit grays the glass
+    // tint and skips the background color transformer that filled buttons
+    // follow. The demo's custom disabled container is green; each disabled
+    // button in the custom rows must be green-dominated, in light and dark.
+    if (isAndroid()) return;
+    await selectCase('loading');
+    await element(by.id('regression-loading-submit')).tap();
+    await pause(800);
+    const variants = [
+      'prominentGlass',
+      'glass',
+      'prominentClearGlass',
+      'clearGlass',
+      'filled',
+      'tonal',
+    ];
+    const ids = ['custom', 'submit-custom'].flatMap((state) =>
+      variants.map((variant) => `regression-loading-${variant}-${state}`)
+    );
+    type Frame = { x: number; y: number; width: number; height: number };
+    const frameOf = async (id: string) =>
+      ((await element(by.id(id)).getAttributes()) as { frame: Frame }).frame;
+    const pointsWide = (await frameOf('demo-scroll')).width;
+    const frames: Frame[] = [];
+    for (const id of ids) frames.push(await frameOf(id));
+    // The share of a frame's pixels that are clearly green (glass blends
+    // the color with what's behind it, so no exact match)
+    const greenShare = (image: PNG, frame: Frame) => {
+      const scale = image.width / pointsWide;
+      const x0 = Math.round(frame.x * scale);
+      const x1 = Math.round((frame.x + frame.width) * scale);
+      const y0 = Math.round(frame.y * scale);
+      const y1 = Math.round((frame.y + frame.height) * scale);
+      let green = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = (y * image.width + x) * 4;
+          const [r, g, b] = [
+            image.data[i]!,
+            image.data[i + 1]!,
+            image.data[i + 2]!,
+          ];
+          if (g > r + 30 && g > b + 30) green += 1;
+        }
+      }
+      return green / Math.max(1, (x1 - x0) * (y1 - y0));
+    };
+    try {
+      for (const mode of ['light', 'dark'] as const) {
+        setAppearance(mode);
+        await pause(1500);
+        const image = await readScreenshot(
+          await device.takeScreenshot(`disabled-color-${mode}`)
+        );
+        const gray = ids.flatMap((id, index) => {
+          const share = greenShare(image, frames[index]!);
+          return share < 0.4 ? [`${id} (${Math.round(share * 100)}%)`] : [];
+        });
+        if (gray.length > 0) {
+          throw new Error(`${mode}: not in disabledColor: ${gray.join(', ')}`);
         }
       }
     } finally {
