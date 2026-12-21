@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.18.1](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.18.0...v1.18.1) (2026-12-21)
+
+### Bug Fixes
+
+* **selection-menu:** draw an iOS form row's value in the secondary label color ([1998dbb](https://github.com/JarX-Concepts/react-native-platform-components/commit/1998dbbd8f8063f91b23985a3e5279245fa52c20)), closes [#262](https://github.com/JarX-Concepts/react-native-platform-components/issues/262)
+
 # [1.18.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.17.0...v1.18.0) (2026-12-21)
 
 ### Bug Fixes
