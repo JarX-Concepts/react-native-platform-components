@@ -34,6 +34,8 @@ const JOIN_SIZE = Platform.select({ ios: 'large', default: 'medium' } as const);
 const FIELD_HEIGHT = Platform.select({ ios: 50, default: 56 });
 const DUE_DATES = ['Today', 'Tomorrow', 'Next week'];
 const BIG_AMOUNT_STYLE = { fontSize: 36, fontWeight: '600' } as const;
+const LONG_EMAIL = 'j.appleseed@example-company.com';
+
 const LONG_PLACEHOLDER =
   'What happened, what you expected instead, and the steps that lead to it';
 // Rules for the strong password iOS offers, unlike its default
@@ -68,6 +70,8 @@ export function TextFieldDemo(): React.JSX.Element {
   const [filled, setFilled] = useState(false);
   const [dense, setDense] = useState(false);
   const [material, setMaterial] = useState(true);
+  const [workEmail, setWorkEmail] = useState(LONG_EMAIL);
+  const [shrink, setShrink] = useState(true);
   const [writingTools, setWritingTools] = useState(true);
   const [quantity, setQuantity] = useState('1');
   const [newPassword, setNewPassword] = useState('');
@@ -626,6 +630,36 @@ export function TextFieldDemo(): React.JSX.Element {
             multiline
             {...common}
           />
+        </View>
+      </Section>
+
+      {/* iOS: a value wider than its field shrinks to fit, down to
+          minimumFontScale, as in some of Apple's grouped forms */}
+      <Section title="Long values">
+        <View style={styles.form}>
+          <TextField
+            testID="field-long-value"
+            label="Email"
+            value={workEmail}
+            onChangeText={setWorkEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            textAlign="right"
+            {...common}
+            ios={{
+              ...formRow.ios,
+              minimumFontScale: shrink ? 0.6 : undefined,
+            }}
+          />
+          <Divider />
+          <Row label="Shrink to fit">
+            <Switch
+              style={ui.alignEnd}
+              testID="field-long-value-shrink"
+              value={shrink}
+              onValueChange={setShrink}
+            />
+          </Row>
         </View>
       </Section>
     </>

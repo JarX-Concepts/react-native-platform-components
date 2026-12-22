@@ -140,6 +140,7 @@ describe('TextField', () => {
       labelPlacement: '',
       labelWidth: 0,
       leadingFallback: '',
+      minimumFontScale: 0,
       passwordRules: '',
     });
     expect(props.submitBehavior).toBe('blurAndSubmit');
@@ -192,7 +193,12 @@ describe('TextField', () => {
         keyboardAppearance="dark"
         textStyle={{ fontWeight: '600', fontSize: 15 }}
         accessibilityLabel="Email address"
-        ios={{ writingTools: 'none', smartQuotes: 'no', borderStyle: 'line' }}
+        ios={{
+          writingTools: 'none',
+          smartQuotes: 'no',
+          borderStyle: 'line',
+          minimumFontScale: 0.75,
+        }}
         android={{ variant: 'filled', dense: true }}
       />
     );
@@ -240,6 +246,7 @@ describe('TextField', () => {
       smartQuotes: 'no',
       smartDashes: '',
       borderStyle: 'line',
+      minimumFontScale: 0.75,
     });
     expect(props.android).toEqual({
       material: 'm3',

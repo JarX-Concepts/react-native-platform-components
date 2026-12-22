@@ -101,6 +101,9 @@ export type TextFieldIOSProps = Readonly<{
   labelWidth?: Double;
   /** 'above' | 'none': a leading label that doesn't fit moves above */
   leadingFallback?: string;
+  /** Shrink a single-line value to fit, down to this fraction of the
+   *  font size (0 < scale < 1); 0 = off */
+  minimumFontScale?: Double;
   /** UITextInputPasswordRules descriptor; '' = none */
   passwordRules?: string;
 }>;

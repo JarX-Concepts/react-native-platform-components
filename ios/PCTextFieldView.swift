@@ -194,6 +194,13 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
         didSet { if oldValue != leadingFallback { applyFonts() } }
     }
 
+    /// Shrink a single-line value wider than the field to fit, down to this
+    /// fraction of the font size (UITextField.adjustsFontSizeToFitWidth);
+    /// 0, or anything outside (0, 1), keeps the size
+    public var minimumFontScale: CGFloat = 0 {
+        didSet { if oldValue != minimumFontScale { applyFonts() } }
+    }
+
     /// Test id of the inner input, where E2E drivers type (see PCTextField.mm)
     public var inputTestID: String = "" {
         didSet { if oldValue != inputTestID { applyAccessibility() } }
@@ -863,6 +870,11 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
         counterLabel.font = scaledFont(.footnote)
         let inputFont = self.inputFont
         textField.font = inputFont
+        // The minimum is a size, so it follows the current font: Dynamic
+        // Type and maxFontSizeMultiplier
+        let shrinks = minimumFontScale > 0 && minimumFontScale < 1
+        textField.adjustsFontSizeToFitWidth = shrinks
+        textField.minimumFontSize = shrinks ? inputFont.pointSize * minimumFontScale : 0
         textView.font = inputFont
         textView.placeholderLabel.font = inputFont
         applyInputInsets()

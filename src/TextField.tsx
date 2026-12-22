@@ -541,6 +541,18 @@ export interface TextFieldProps extends Omit<
     leadingFallback?: 'above' | 'none';
 
     /**
+     * Shrinks a single-line value that is wider than the field to fit its
+     * width, down to this fraction of the font size, as some of Apple's
+     * grouped forms do (`UITextField.adjustsFontSizeToFitWidth` with
+     * `minimumFontSize`). Past the minimum size the text scrolls as usual.
+     * The minimum follows the field's font, so Dynamic Type and
+     * `maxFontSizeMultiplier`. Between 0 and 1, e.g. `0.75`; unset, the
+     * text keeps its size. Ignored on a `multiline` field (`UITextView` has
+     * no equivalent).
+     */
+    minimumFontScale?: number;
+
+    /**
      * A toolbar above the keyboard (`inputAccessoryView`) with a Done
      * button and your own buttons. Number and phone pads have no return
      * key, so this is how they are dismissed.
@@ -893,6 +905,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
         labelPlacement: ios?.labelPlacement ?? (section ? 'leading' : ''),
         labelWidth: ios?.labelWidth ?? section?.labelWidth ?? 0,
         leadingFallback: ios?.leadingFallback ?? '',
+        minimumFontScale: ios?.minimumFontScale ?? 0,
         passwordRules: ios?.passwordRules ?? '',
       }),
       [ios, section]

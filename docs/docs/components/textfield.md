@@ -118,6 +118,7 @@ The text traits, each `'default'` unless set. They apply on the iOS version that
 | `labelPlacement`           | `'above' \| 'leading'`                          | The label above the field (default) or in a leading column (the default in a [FormSection](/components/formsection)). See [Grouped forms on iOS](#grouped-forms-on-ios) |
 | `labelWidth`               | `number`                                        | Width of the leading label column, in points. Default: the FormSection's `labelWidth`, else `100` |
 | `leadingFallback`          | `'above' \| 'none'`                             | A leading label that doesn't fit its column, or is at an accessibility text size, moves above the field (`'above'`, default) or wraps in its column (`'none'`). See [Grouped forms on iOS](#grouped-forms-on-ios) |
+| `minimumFontScale`         | `number`                                        | Shrinks a single-line value wider than the field to fit, down to this fraction of the font size (`adjustsFontSizeToFitWidth` + `minimumFontSize`), e.g. `0.75`; past it the text scrolls. Follows Dynamic Type and `maxFontSizeMultiplier`. Ignored on `multiline`. Default: off. See [Long values (iOS)](#long-values-ios) |
 | `keyboardToolbar`          | `{ done?, items?, onItemPress?, doneTestID? }`  | A `UIToolbar` above the keyboard. See [Keyboard toolbar (iOS)](#keyboard-toolbar-ios)          |
 | `passwordRules`            | `string`                                        | Rules for suggested strong passwords. See [Password rules (iOS)](#password-rules-ios)         |
 
@@ -353,6 +354,24 @@ A field's own `ios` props win over the section's defaults. Outside a FormSection
 ```
 
 At the accessibility text sizes, and whenever a label is wider than `labelWidth`, the label moves above the field, as it does in Apple's own lists, and moves back when it fits again. The text size setting decides it, not the font: a `maxFontSizeMultiplier` that keeps the text small still stacks the label at an accessibility size. A borderless row with a `minFieldHeight` keeps its margins when the label moves: the space above and below the text in the leading row goes above the label and below the field, and the field is as tall as its text, so a stacked row keeps the form's spacing without restyling. Set `ios.leadingFallback: 'none'` to keep the column; the label then wraps inside it. Labels wrap in either placement rather than being cut off, and the field grows to fit them.
+
+### Long values (iOS)
+
+A single-line value wider than its field scrolls while editing and is cut off with an ellipsis otherwise. Set `ios.minimumFontScale` to shrink it to fit instead, as some of Apple's grouped forms do (`UITextField.adjustsFontSizeToFitWidth` with a `minimumFontSize`): the text gets smaller, down to that fraction of its font size, while it is shown and while it is typed, and only scrolls or is cut off once it is at the minimum. The minimum follows the field's font, so it grows with Dynamic Type and stops where `maxFontSizeMultiplier` does.
+
+```tsx
+<FormSection>
+  <TextField
+    label="Email"
+    value={email}
+    onChangeText={setEmail}
+    textAlign="right"
+    ios={{ minimumFontScale: 0.75 }}
+  />
+</FormSection>
+```
+
+A `multiline` field ignores it, since `UITextView` has no equivalent. Android and web ignore it too: Material's `EditText` doesn't autosize its text.
 
 ### Variants
 
