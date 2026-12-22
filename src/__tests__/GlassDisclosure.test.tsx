@@ -512,6 +512,42 @@ describe('GlassDisclosure', () => {
     });
   });
 
+  it('shrinks the views between a capped panel and its content', async () => {
+    // A ScrollView in the content scrolls only if every view down to it can
+    // shrink to the panel's maxHeight
+    const panelStyle = { maxHeight: 300 };
+    const unshrinkable = (tree: renderer.ReactTestRenderer) => {
+      const found: unknown[] = [];
+      let node = byTestID(tree, 'disclosure-panel')[0]!;
+      while (StyleSheet.flatten(node.props.style)?.maxHeight !== 300) {
+        if (
+          typeof node.type === 'string' &&
+          StyleSheet.flatten(node.props.style)?.flexShrink !== 1
+        ) {
+          found.push(node.props.testID ?? node.type);
+        }
+        node = node.parent!;
+      }
+      return found;
+    };
+
+    // Liquid Glass morph
+    const morph = render({ panelStyle, expanded: true });
+    expect(unshrinkable(morph)).toEqual([]);
+    // Card without Liquid Glass
+    const card = render({ panelStyle, glass: false, expanded: true });
+    expect(unshrinkable(card)).toEqual([]);
+    // Glass card with Reduce Motion
+    jest
+      .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+      .mockResolvedValue(true);
+    const glassCard = render({ panelStyle });
+    await act(async () => {});
+    rerender(glassCard, { panelStyle, expanded: true });
+    expect(containers(glassCard)).toHaveLength(0);
+    expect(unshrinkable(glassCard)).toEqual([]);
+  });
+
   it('crossfades a card instead of morphing with Reduce Motion', async () => {
     jest
       .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')

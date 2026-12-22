@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import {
   Pressable,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -66,6 +67,12 @@ const ROWS = [
   { id: 'files', label: 'Files', value: '12' },
 ];
 
+// More channels than the capped panel shows: its list scrolls (#267)
+const CHANNELS = Array.from({ length: 19 }, (_, index) => ({
+  id: `channel-${index + 1}`,
+  label: `#channel-${index + 1}`,
+}));
+
 // The header's text, the pill's included, grows to 1.5x at most
 const HEADER_TEXT_CAP = 1.5;
 
@@ -75,6 +82,7 @@ const ACCOUNT_TITLE = 'Traditional IRA Rollover (*6789)';
 export function GlassDisclosureDemo(): React.ReactElement {
   const colors = useDemoColors();
   const [expanded, setExpanded] = useState(false);
+  const [cappedExpanded, setCappedExpanded] = useState(false);
   const [notifications, setNotifications] = useState(true);
   const [lastEvent, setLastEvent] = useState('—');
   // The pill as a navigation title that switches accounts: an account's
@@ -271,6 +279,59 @@ export function GlassDisclosureDemo(): React.ReactElement {
           </Text>
         </Row>
       </Section>
+
+      <Section title="Capped panel">
+        {/* panelStyle caps the panel's height: the ScrollView in it is cut
+            to the panel and scrolls (#267) */}
+        <View
+          testID="capped-disclosure-stage"
+          style={[styles.cappedStage, { backgroundColor: colors.background }]}
+        >
+          <GlassDisclosure
+            testID="capped-disclosure"
+            style={styles.overlay}
+            panelStyle={styles.cappedPanel}
+            expanded={cappedExpanded}
+            onExpandedChange={setCappedExpanded}
+            title="Channels"
+            subtitle={`${CHANNELS.length} channels`}
+          >
+            <ScrollView testID="capped-disclosure-list" nestedScrollEnabled>
+              {CHANNELS.map((channel) => (
+                <Pressable
+                  key={channel.id}
+                  accessibilityRole="button"
+                  onPress={() => setLastEvent(channel.label)}
+                  style={({ pressed }) => [
+                    styles.row,
+                    pressed && styles.rowPressed,
+                  ]}
+                >
+                  <Text style={[styles.rowLabel, { color: colors.text }]}>
+                    {channel.label}
+                  </Text>
+                </Pressable>
+              ))}
+              <Pressable
+                testID="capped-disclosure-row-add"
+                accessibilityRole="button"
+                onPress={() => setLastEvent('Add channel')}
+                style={({ pressed }) => [
+                  styles.row,
+                  pressed && styles.rowPressed,
+                ]}
+              >
+                <Text style={[styles.rowLabel, { color: colors.text }]}>
+                  Add channel
+                </Text>
+                <Text style={[styles.chevron, { color: colors.placeholder }]}>
+                  +
+                </Text>
+              </Pressable>
+            </ScrollView>
+          </GlassDisclosure>
+        </View>
+      </Section>
     </View>
   );
 }
@@ -278,6 +339,9 @@ export function GlassDisclosureDemo(): React.ReactElement {
 const styles = StyleSheet.create({
   // Stands in for a screen: the disclosure fills it
   stage: { height: 520 },
+  cappedStage: { height: 420 },
+  // The panel stops short of the stage's bottom edge
+  cappedPanel: { maxHeight: 320 },
   alignStart: { alignSelf: 'flex-start' },
   messages: { paddingTop: 72, paddingHorizontal: 14, gap: 14 },
   message: { flexDirection: 'row', gap: 10 },

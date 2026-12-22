@@ -477,7 +477,10 @@ export function GlassDisclosureCore(
       body: React.ReactNode
     ) =>
       parts.glass ? (
-        <Animated.View collapsable={false} style={{ opacity }}>
+        <Animated.View
+          collapsable={false}
+          style={[styles.shrinks, { opacity }]}
+        >
           {body}
         </Animated.View>
       ) : (
@@ -577,7 +580,12 @@ const styles = StyleSheet.create({
     right: 0,
     transformOrigin: 'top',
   },
-  morphContent: { transformOrigin: 'top' },
+  // The views between a capped panel (`panelStyle` maxHeight) and its
+  // content shrink with it: a ScrollView in the content is cut to the panel
+  // and scrolls, instead of running past the panel's clipped edge with its
+  // last rows out of reach. Without a cap they're as tall as their content.
+  morphContent: { transformOrigin: 'top', flexShrink: 1 },
+  shrinks: { flexShrink: 1 },
   pillSurface: {
     borderRadius: 999,
     shadowColor: '#000',
@@ -612,7 +620,7 @@ const styles = StyleSheet.create({
   },
   indicator: { position: 'absolute' },
   pillSubtitle: { fontSize: 12 },
-  panelContent: { padding: 12 },
+  panelContent: { padding: 12, flexShrink: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
