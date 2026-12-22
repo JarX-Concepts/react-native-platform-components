@@ -4453,6 +4453,48 @@ describe('Platform Components Example', () => {
   // the one-line label's (two lines against one, then three against two),
   // where they were the same height while labels were cut at one line. A
   // font scale change restarts the activity, so the demo is opened again.
+  // iOS: ios.minimumFontScale shrinks a long single-line value to fit its
+  // field (UITextField.adjustsFontSizeToFitWidth), so the whole address
+  // shows; off, it keeps its size and is cut off with an ellipsis
+  itOnIOS('should test Text Field long values shrink to fit', async () => {
+    await selectDemo('Text Field');
+    await expect(element(by.id('field-name'))).toBeVisible();
+    await scrollToId('field-long-value-shrink');
+    // The height of the value's ink in the field
+    const ink = async (label: string) => {
+      await pause(800);
+      const image = await readScreenshot(await device.takeScreenshot(label));
+      const page = await frameOf(by.id('demo-scroll'));
+      const scale = image.width / (page.x * 2 + page.width);
+      const { x, y, width, height } = await frameOf(by.id('field-long-value'));
+      let top = Infinity;
+      let bottom = -Infinity;
+      for (let py = Math.round(y * scale); py < (y + height) * scale; py++) {
+        for (let px = Math.round(x * scale); px < (x + width) * scale; px++) {
+          const i = (py * image.width + px) * 4;
+          // The label color's text on the light background
+          if (image.data[i]! + image.data[i + 1]! + image.data[i + 2]! < 240) {
+            top = Math.min(top, py);
+            bottom = Math.max(bottom, py);
+          }
+        }
+      }
+      return bottom - top + 1;
+    };
+    const shrunk = await ink('long-value-shrunk');
+    await element(by.id('field-long-value-shrink')).tap();
+    const full = await ink('long-value-full');
+    await element(by.id('field-long-value-shrink')).tap();
+    const again = await ink('long-value-shrunk-again');
+    // Shrunk, the glyphs are smaller (the demo's value fits at about 0.8);
+    // the switch turns it off and on again
+    if (!(shrunk < full * 0.92) || Math.abs(again - shrunk) > 1) {
+      throw new Error(
+        `Long value ink: ${JSON.stringify({ shrunk, full, again })}`
+      );
+    }
+  });
+
   it('should test Text Field long labels on Android', async () => {
     if (!isAndroid()) {
       return;

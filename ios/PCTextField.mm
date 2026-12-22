@@ -473,6 +473,9 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
   if (!prevProps || newIOS.leadingFallback != oldIOS.leadingFallback) {
     _view.leadingFallback = NSStringFromStd(newIOS.leadingFallback, @"");
   }
+  if (!prevProps || newIOS.minimumFontScale != oldIOS.minimumFontScale) {
+    _view.minimumFontScale = newIOS.minimumFontScale;
+  }
   if (!prevProps || newIOS.passwordRules != oldIOS.passwordRules) {
     _view.passwordRules = NSStringFromStd(newIOS.passwordRules, @"");
   }
