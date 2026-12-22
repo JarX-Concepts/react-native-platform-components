@@ -1019,7 +1019,9 @@ class PCTextFieldView(context: Context) :
     }
     activeColor?.let {
       til.hintTextColor = ColorStateList.valueOf(it)
-      til.cursorColor = ColorStateList.valueOf(it)
+      // Material's setCursorColor needs EditText.getTextCursorDrawable (API 29);
+      // below that the cursor keeps the theme's color.
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) til.cursorColor = ColorStateList.valueOf(it)
     }
     PCTextInputSupport.applyErrorColor(til, errorColor)
     PCTextInputSupport.applyContainerColor(til, containerColor)

@@ -448,12 +448,14 @@ By default the colors come from the theme: the app's Material 3 theme or the bra
 
 | Prop | Android (`TextInputLayout`) | iOS |
 | --- | --- | --- |
-| `activeColor` | Focused stroke or underline, floating label, cursor | Focused border, focused label, cursor |
+| `activeColor` | Focused stroke or underline, floating label, cursor (Android 10 and later) | Focused border, focused label, cursor |
 | `outlineColor` | Unfocused stroke or underline | Unfocused border |
-| `errorColor` | Error stroke, label, message and icon | Error label and message, error border |
+| `errorColor` | Error stroke, label, message and icon, cursor (Android 10 and later) | Error label and message, error border |
 | `containerColor` | Box background | Field background |
 | `textColor` | Input text | Input text |
 | `placeholderTextColor` | Placeholder | Placeholder |
+
+Material can only recolor the cursor from Android 10 (API 29); before that the cursor keeps the theme's color.
 
 `UITextField`'s rounded rectangle can't be recolored, so on iOS the field draws the same rounded rectangle itself when `activeColor`, `outlineColor` or `containerColor` is set. The host view's `style.backgroundColor` paints the whole component, label and supporting text included; `containerColor` is only the box.
 

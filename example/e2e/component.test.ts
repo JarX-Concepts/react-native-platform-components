@@ -4435,6 +4435,16 @@ describe('Platform Components Example', () => {
     await element(by.id('field-due-icon')).tap();
     await expectText('field-last-event', 'icon: due');
 
+    // Brand colors with an error showing: errorColor reaches the message,
+    // the outline and, on Android 10 and later, the cursor (#266)
+    await scrollToId('field-brand');
+    await typeInto('field-brand', 'Thirteen char');
+    await expect(element(by.text('Twelve characters at most'))).toBeVisible();
+    if (!isAndroid()) {
+      await pressReturn('field-brand');
+    }
+    await expectText('field-last-event', 'icon: due');
+
     // A non-editable field ignores taps
     await element(by.id('editable-switch')).tap();
     await pause(700);
