@@ -178,6 +178,8 @@ The panel sizes to its content. It has 12 points of padding and the header; chan
 </GlassDisclosure>
 ```
 
+The ScrollView shrinks to the capped panel, under the header, and scrolls to its last row.
+
 On iOS 26 the content is clipped to the glass while it grows, so it shows only as far as the glass has reached.
 
 ### Dismissal

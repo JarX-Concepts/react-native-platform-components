@@ -4068,6 +4068,38 @@ describe('Platform Components Example', () => {
     }
   });
 
+  // #267: a ScrollView in a panel capped by panelStyle's maxHeight is cut to
+  // the panel and scrolls to its last row. Before, the views between the
+  // panel and the list didn't shrink, so the list ran past the panel's
+  // clipped edge and its last rows couldn't be reached.
+  it('should test Glass Disclosure capped panel scrolling', async () => {
+    await selectDemo('Glass Disclosure');
+    const list = element(by.id('capped-disclosure-list'));
+    const lastRow = element(by.id('capped-disclosure-row-add'));
+    // The whole stage on screen: the panel opens down across it
+    await scrollToId('capped-disclosure-pill');
+    await element(by.id('demo-scroll')).scrollTo('bottom');
+    await element(by.id('capped-disclosure-pill')).tap();
+    // All of the list shows: it ends at the panel's cap, under the header.
+    // Before, it ran past the panel's bottom edge by the header's height,
+    // which clipped its last rows out of reach
+    await waitFor(list).toBeVisible(100).withTimeout(5000);
+    await expect(lastRow).not.toBeVisible();
+
+    await waitFor(lastRow)
+      .toBeVisible()
+      .whileElement(by.id('capped-disclosure-list'))
+      .scroll(150, 'down');
+    await lastRow.tap();
+    await expectText('disclosure-last-event', 'Add channel');
+
+    await element(by.id('capped-disclosure-close')).tap();
+    await waitFor(lastRow).not.toExist().withTimeout(5000);
+    await waitFor(element(by.id('capped-disclosure-pill')))
+      .toBeVisible()
+      .withTimeout(5000);
+  });
+
   it('should test Progress Indicator functionality', async () => {
     await selectDemo('Progress Indicator');
 
