@@ -339,6 +339,8 @@ Android keyboards have no toolbar. Their action key is already there on number p
 
 Apple's own forms (Contacts, Settings) put the label in a column at the left and a borderless field beside it, one row per field inside a rounded group. That is the same `UITextField` in a list cell layout: `ios.labelPlacement: 'leading'` with `ios.borderStyle: 'none'` gives the row. A [FormSection](/components/formsection) gives the card, with the separators, header and footer, and makes those the defaults of the TextFields in it, with one `labelWidth` for its rows so the fields line up and a `minFieldHeight` of the native row height. Android keeps its Material fields, so the same code is a stack of outlined fields there.
 
+On iOS a tap on the label or the space around the input focuses an editable field, as a tap anywhere on a text field cell does in Apple's forms, whether the label is leading or above.
+
 ```tsx
 <FormSection header="Name" labelWidth={90}>
   <TextField label="First" value={first} onChangeText={setFirst} />

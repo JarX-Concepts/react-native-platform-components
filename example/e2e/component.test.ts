@@ -4413,6 +4413,50 @@ describe('Platform Components Example', () => {
     await expectText('field-last-event', 'icon: due');
   });
 
+  // A tap on a field's label focuses it, as a tap anywhere on a text field
+  // cell does in Settings and Contacts; a disabled field ignores it
+  itOnIOS('should test Text Field label taps focus the field', async () => {
+    await selectDemo('Text Field');
+    const first = inputOf('field-first-name');
+    const middle = inputOf('field-middle-name');
+    const last = inputOf('field-last-name');
+    await expect(middle).toBeVisible();
+
+    // FormSection rows: the leading label of an empty row, then of the
+    // other rows while a field is focused
+    await element(by.text('Middle')).tap();
+    await expect(middle).toBeFocused();
+    await element(by.text('First')).tap();
+    await expect(first).toBeFocused();
+    await expect(middle).not.toBeFocused();
+    await element(by.text('Last')).tap();
+    await expect(last).toBeFocused();
+    await pressReturn('field-last-name');
+    await expect(last).not.toBeFocused();
+
+    // A label above the field, outside a FormSection. The section header
+    // "Name" is React Native text, not a UILabel.
+    const nameLabel = element(by.text('Name').and(by.type('UILabel')));
+    await nameLabel.tap();
+    await expect(inputOf('field-name')).toBeFocused();
+    await expectText('field-last-event', 'focus: name');
+    await pressReturn('field-name');
+    await expectText('field-last-event', 'blur: name');
+
+    // Not editable: the label taps do nothing
+    await scrollToId('editable-switch');
+    await element(by.id('editable-switch')).tap();
+    await pause(700);
+    await scrollToId('field-middle-name', 'up');
+    await element(by.text('Middle')).tap();
+    await pause(500);
+    await expect(middle).not.toBeFocused();
+    await nameLabel.tap();
+    await pause(500);
+    await expect(inputOf('field-name')).not.toBeFocused();
+    await expectText('field-last-event', 'blur: name');
+  });
+
   // The Keyboard section: its own flow, since the Text Field flow is already
   // long on CI's slower emulator and simulator
   it('should test Text Field keyboard features', async () => {
