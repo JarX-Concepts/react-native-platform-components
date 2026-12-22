@@ -593,6 +593,9 @@ class PCSegmentedControlView(context: Context) :
       if (child.visibility == View.GONE) continue
       child.measure(unspecified, unspecified)
       widest = maxOf(widest, child.measuredWidth)
+      // Skip the cached size on the measure back, or the label keeps this
+      // measure's text layout (see PCManualLayout.restoreLaidOutSize)
+      child.forceLayout()
       (child.layoutParams as? ViewGroup.MarginLayoutParams)?.let { margins += it.marginStart + it.marginEnd }
     }
     val buttons = (0 until group.childCount).count { group.getChildAt(it).visibility != View.GONE }

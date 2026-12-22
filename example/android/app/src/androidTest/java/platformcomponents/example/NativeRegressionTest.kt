@@ -389,6 +389,41 @@ class NativeRegressionTest {
   }
 
   /**
+   * A segmented control measures its buttons at their natural width to report
+   * its own, then measures them back. Like the buttons above, a label must not
+   * keep the text layout of the natural width.
+   */
+  @Test
+  fun segmentedControlKeepsItsLabelsCentred() {
+    lateinit var control: PCSegmentedControlView
+    onMain {
+      val parent = ReactViewGroup(activity)
+      host.addView(parent, FrameLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.MATCH_PARENT
+      ))
+      control = PCSegmentedControlView(activity).apply {
+        applySegments(listOf("Hour by hour", "Prognosis", "Historic").map(::segment))
+        applySelectedValue("Hour by hour")
+      }
+      control.stateWrapper = fabricState {}
+      parent.addView(control)
+      // Stretched to the width of a column, the way Fabric places it
+      control.measure(
+        View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(140, View.MeasureSpec.EXACTLY)
+      )
+      control.layout(0, 0, 1000, 140)
+    }
+    settle()
+    expectCentredLabels(control, "after the first layout") {}
+    expectCentredLabels(control, "after a selection") { control.applySelectedValue("Historic") }
+    expectCentredLabels(control, "after a rebuild") {
+      control.applySegments(listOf("Day", "Month", "Year").map(::segment))
+    }
+  }
+
+  /**
    * A label too long for one line wraps and the field grows, while a label
    * that fits keeps Material's one-line layout (a filled field's padding, an
    * outlined label's notch). When the label fits again, the field is
