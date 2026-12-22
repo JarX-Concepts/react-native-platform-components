@@ -1,5 +1,18 @@
 # Changelog
 
+# [1.20.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.19.0...v1.20.0) (2026-12-22)
+
+### Bug Fixes
+
+* **android:** don't recolor the text cursor below Android 10 ([9bbec7c](https://github.com/JarX-Concepts/react-native-platform-components/commit/9bbec7cfaa7caadc13d235182357e24810bf6b4f)), closes [#266](https://github.com/JarX-Concepts/react-native-platform-components/issues/266)
+* **glass-disclosure:** let a ScrollView in a capped panel scroll ([124ca66](https://github.com/JarX-Concepts/react-native-platform-components/commit/124ca6650a139590c654f3adf1c399a8d6e8061d)), closes [#267](https://github.com/JarX-Concepts/react-native-platform-components/issues/267)
+* **segmented-control:** keep the first segment's label centered on Android ([2ab1e6b](https://github.com/JarX-Concepts/react-native-platform-components/commit/2ab1e6b31424aabb5d106c7e1595b57ef437c8c3)), closes [#171](https://github.com/JarX-Concepts/react-native-platform-components/issues/171)
+* **selection-menu:** keep a floated placeholder that fits on one line ([3475925](https://github.com/JarX-Concepts/react-native-platform-components/commit/3475925f19498d9a9e36a65a4ff9be8b95f9609e))
+
+### Features
+
+* **textfield:** a tap on the label or around the input focuses the field on iOS ([c04c41e](https://github.com/JarX-Concepts/react-native-platform-components/commit/c04c41e05f56321c81170fbcaa84a826c1b00021)), closes [#268](https://github.com/JarX-Concepts/react-native-platform-components/issues/268)
+
 # [1.19.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.18.1...v1.19.0) (2026-12-22)
 
 ### Features
