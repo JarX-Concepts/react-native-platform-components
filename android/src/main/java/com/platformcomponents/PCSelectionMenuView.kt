@@ -200,12 +200,13 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
   /**
    * Lets a placeholder too long for one line wrap, as a TextField's label
    * does (see PCTextInputSupport.fitHintLines), after a measure at the
-   * field's real width. Returns how many more measures the field needs.
+   * field's real width. Over a selected option it is always floated.
+   * Returns how many more measures the field needs.
    */
   private fun fitPlaceholderLines(): Int {
     val til = inlineLayout ?: return 0
     val actv = inlineText ?: return 0
-    val changed = PCTextInputSupport.fitHintLines(til, actv)
+    val changed = PCTextInputSupport.fitHintLines(til, actv, staysFloated = selectedLabel().isNotEmpty())
     if (til.hintMaxLines == 1) {
       // Material never undoes the room it made for more lines; fresh
       // widgets lay a placeholder that fits again out as any other
@@ -1087,11 +1088,12 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     }
   }
 
+  private fun selectedLabel(): String = options.firstOrNull { it.data == selectedData }?.label ?: ""
+
   /** The embedded M3 field shows the selected option's label, or empty for the placeholder. */
   private fun showSelectedText() {
     val actv = inlineText ?: return
-    val label = options.firstOrNull { it.data == selectedData }?.label ?: ""
-    actv.setText(label, false)
+    actv.setText(selectedLabel(), false)
     // The next open lists every option until the user types again
     (actv.adapter as? OptionAdapter)?.resetFilter()
   }
