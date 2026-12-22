@@ -434,6 +434,11 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
         pressRecognizer.delegate = self
         pressRecognizer.isEnabled = false
         addGestureRecognizer(pressRecognizer)
+        // Taps beside the input (the label, the gaps around it) focus it, as
+        // a tap anywhere on a text field cell does in Contacts and Settings
+        focusRecognizer.addTarget(self, action: #selector(handleFocusTap))
+        focusRecognizer.delegate = self
+        addGestureRecognizer(focusRecognizer)
         textField.onActivate = { [weak self] in self?.activateAsButton() ?? false }
         textView.onActivate = { [weak self] in self?.activateAsButton() ?? false }
 
@@ -671,6 +676,14 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
 
     private let pressRecognizer = UITapGestureRecognizer()
 
+    /// A tap on the view outside the input; the input takes its own taps
+    private let focusRecognizer = UITapGestureRecognizer()
+
+    @objc private func handleFocusTap() {
+        guard interactivity == "enabled", !activeInput.isFirstResponder else { return }
+        focus()
+    }
+
     @objc private func handlePress() {
         guard actsAsButton else { return }
         // Brief highlight, as a plain UIButton gives
@@ -689,7 +702,13 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
 
     public func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         // The trailing icon and the password toggle handle their own taps
-        !(touch.view is PCAccessoryButton)
+        if touch.view is PCAccessoryButton { return false }
+        if recognizer === focusRecognizer {
+            // The input places the cursor and selects text itself
+            guard let view = touch.view else { return false }
+            return !view.isDescendant(of: activeInput)
+        }
+        return true
     }
 
     /// UITextField's own tap recognizers would otherwise take the tap (and
@@ -978,6 +997,7 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
         textView.isUserInteractionEnabled = enabled
         textView.alpha = enabled || button ? 1 : 0.5
         pressRecognizer.isEnabled = button
+        focusRecognizer.isEnabled = enabled && !button
         if button, activeInput.isFirstResponder { blur() }
         applyAccessibility()
     }
