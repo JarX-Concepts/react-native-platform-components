@@ -1,5 +1,11 @@
 # Changelog
 
+# [1.19.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.18.1...v1.19.0) (2026-12-22)
+
+### Features
+
+* **textfield:** ios.minimumFontScale shrinks a long single-line value to fit ([7c0ae0b](https://github.com/JarX-Concepts/react-native-platform-components/commit/7c0ae0ba9592d672fdc25b76f690ef711b36b654)), closes [#264](https://github.com/JarX-Concepts/react-native-platform-components/issues/264)
+
 ## [1.18.1](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.18.0...v1.18.1) (2026-12-21)
 
 ### Bug Fixes
