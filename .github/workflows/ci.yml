@@ -17,7 +17,9 @@ on:
 # organization, and running everything takes eleven, so a few open pull
 # requests queued for hours. A pull request runs the iOS e2e flows on one
 # iOS version and the iOS builds that catch the most; main, a manual run and
-# the merge queue run everything (the jobs whose `if` names the event).
+# the merge queue run everything (the jobs whose `if` names the event). A
+# pull request also skips the jobs of a platform it can't affect (the
+# `changes` job), so an Android-only change doesn't wait for a macOS runner.
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -26,6 +28,48 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # Which platforms a pull request can affect, from the files it changes. A
+  # pull request that only changes Android code skips the iOS jobs, one that
+  # only changes iOS code skips the Android jobs, and one that only changes
+  # docs skips both. Anything else (the JS, the example app, the e2e flows,
+  # packages, CI) runs both. Main, a manual run and the merge queue run
+  # everything, so main still checks each platform after every merge.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+      android: ${{ steps.filter.outputs.android }}
+    steps:
+      - name: Classify the changed files
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          both() { echo "ios=true" >> "$GITHUB_OUTPUT"; echo "android=true" >> "$GITHUB_OUTPUT"; exit 0; }
+          [ "$EVENT" = pull_request ] || both
+          # Without the file list, run everything rather than skip a platform
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)') || both
+          [ -n "$files" ] || both
+          ios=false
+          android=false
+          while IFS= read -r f; do
+            case "$f" in
+              docs/* | *.md) ;;
+              android/* | example/android/*) android=true ;;
+              ios/* | example/ios/* | *.podspec) ios=true ;;
+              *) ios=true; android=true ;;
+            esac
+          done <<< "$files"
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+          echo "Changed files:"; echo "$files"
+          echo "Runs iOS jobs: $ios; Android jobs: $android"
+
   lint:
     runs-on: ubuntu-latest
 
@@ -84,6 +128,8 @@ jobs:
         run: yarn docs build
 
   test-android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -247,6 +293,8 @@ jobs:
   # four times the timeouts. iOS 27.2 runs on main; build-expo-ios still
   # builds the library with Xcode 27 on every pull request.
   build-ios-e2e:
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
 
@@ -461,6 +509,8 @@ jobs:
   # app on every pull request, with an older Xcode.
   build-floor-android:
     name: build-floor-android (Expo SDK 52 / RN 0.76, below the declared floor)
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
 
     env:
@@ -557,6 +607,8 @@ jobs:
   # declared floor with an Xcode that has no iOS 26 SDK.
   build-legacy-xcode-ios:
     name: build-legacy-xcode-ios (Xcode 16.4, no iOS 26 SDK)
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: macos-15
 
     env:
@@ -603,6 +655,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
   build-expo-android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -649,6 +703,8 @@ jobs:
   # Xcode 27.1, as on EAS's sdk-58 build image (Expo SDK 58 targets iOS 27).
   # The bare example still builds with Xcode 26 in build-ios-e2e.
   build-expo-ios:
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: xcode-27
 
     env:
