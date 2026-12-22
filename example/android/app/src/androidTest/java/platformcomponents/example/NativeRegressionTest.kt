@@ -389,6 +389,55 @@ class NativeRegressionTest {
   }
 
   /**
+   * The Material field's placeholder wraps only when it is too long for the
+   * line it is drawn on. Above a selected value that is the floated label's
+   * line, which is smaller and runs over the dropdown icon's room.
+   */
+  @Test
+  fun selectionMenuFloatsAPlaceholderThatFitsOnOneLine() {
+    lateinit var field: PCSelectionMenuView
+    val width = (112 * activity.resources.displayMetrics.density).toInt()
+    fun height(): Int {
+      field.measure(
+        View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+      )
+      return field.measuredHeight
+    }
+    fun lines() = descendant<TextInputLayout>(field).hintMaxLines
+    var short = 0
+    onMain {
+      field = PCSelectionMenuView(activity)
+      field.applyAnchorMode("inline")
+      field.applyAndroidMaterial("m3")
+      field.applyOptions(listOf(PCSelectionMenuView.Option("+47", "+47")))
+      field.applyPlaceholder("Code")
+      field.applySelectedData("+47")
+      host.addView(field, FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT))
+      short = height()
+
+      field.applyPlaceholder("Country code")
+      assertEquals("The floated placeholder's field keeps its height", short, height())
+      assertEquals("The floated placeholder fits one line", 1, lines())
+
+      field.applySelectedData("")
+      assertTrue("The resting placeholder wraps", height() > short)
+      assertTrue(lines() > 1)
+
+      field.applySelectedData("+47")
+      height()
+    }
+    settle()
+    onMain {
+      assertEquals("One line again after a selection", short, height())
+      assertEquals(1, lines())
+
+      field.applyPlaceholder("The country code of your phone number")
+      assertTrue("A placeholder too long even when floated wraps", height() > short)
+    }
+  }
+
+  /**
    * A label too long for one line wraps and the field grows, while a label
    * that fits keeps Material's one-line layout (a filled field's padding, an
    * outlined label's notch). When the label fits again, the field is

@@ -168,20 +168,40 @@ internal object PCTextInputSupport {
    * Material draws a right-to-left label on one line whatever the limit
    * (CollapsingTextHelper.shouldDrawMultiline), so it stays at one there:
    * more lines would only make room it doesn't use.
+   *
+   * [staysFloated] when the label never rests, over a dropdown's selected
+   * option: one that fits the floated line keeps to it.
    */
-  fun fitHintLines(layout: TextInputLayout, edit: EditText): Boolean {
+  fun fitHintLines(layout: TextInputLayout, edit: EditText, staysFloated: Boolean = false): Boolean {
     val label = if (layout.isHintEnabled) layout.hint else null
     // The room the resting label is laid out in; the floated label is smaller
     val room = edit.measuredWidth - edit.compoundPaddingLeft - edit.compoundPaddingRight
     if (room <= 0) return false
     val wraps = !label.isNullOrEmpty() &&
       !isRtl(layout, label) &&
-      edit.paint.measureText(label, 0, label.length) > room
+      edit.paint.measureText(label, 0, label.length) > room &&
+      !(staysFloated && fitsFloated(layout, edit, label))
     val lines = if (wraps) Int.MAX_VALUE else 1
     if (wraps && label != null) padRestingLabel(layout, edit, label, room)
     if (layout.hintMaxLines == lines) return false
     layout.hintMaxLines = lines
     return true
+  }
+
+  /**
+   * Whether [label] fits one line floated, in Material's Body Small. On an
+   * outlined box that line runs over the icons' room, on a filled one it
+   * ends before them.
+   */
+  private fun fitsFloated(layout: TextInputLayout, edit: EditText, label: CharSequence): Boolean {
+    val probe = TextView(layout.context)
+    PCSelectionSupport.applyTextAppearance(probe, MaterialR.attr.textAppearanceBodySmall)
+    val padding = if (layout.boxBackgroundMode == TextInputLayout.BOX_BACKGROUND_OUTLINE) {
+      edit.paddingLeft + edit.paddingRight
+    } else {
+      edit.compoundPaddingLeft + edit.compoundPaddingRight
+    }
+    return probe.paint.measureText(label, 0, label.length) <= edit.measuredWidth - padding
   }
 
   /**
