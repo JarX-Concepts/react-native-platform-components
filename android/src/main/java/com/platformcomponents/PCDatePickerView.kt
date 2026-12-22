@@ -336,8 +336,10 @@ class PCDatePickerView(context: Context) : FrameLayout(context), ReactScrollView
       container.addView(dp)
       inlineDatePicker = dp
 
-      dp.setOnDateChangedListener { _, year, month, day ->
-        if (suppressInlineCallbacks) return@setOnDateChangedListener
+      // init (API 1), not setOnDateChangedListener (API 26): the library supports API 24.
+      // syncInlineFromState sets the real date below.
+      dp.init(dp.year, dp.month, dp.dayOfMonth) { _, year, month, day ->
+        if (suppressInlineCallbacks) return@init
         onInlineDateChanged(year, month, day)
       }
     }

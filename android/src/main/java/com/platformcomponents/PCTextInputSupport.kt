@@ -2,6 +2,7 @@ package com.platformcomponents
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.os.Build
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.TypedValue
@@ -139,7 +140,9 @@ internal object PCTextInputSupport {
     til.setErrorTextColor(list)
     til.setBoxStrokeErrorColor(list)
     til.setErrorIconTintList(list)
-    til.cursorErrorColor = list
+    // setCursorErrorColor needs EditText.getTextCursorDrawable (API 29);
+    // below that the cursor keeps the theme's color.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) til.cursorErrorColor = list
   }
 
   /** The containerColor prop: the outlined or filled box's fill (a field without a box has none). */
