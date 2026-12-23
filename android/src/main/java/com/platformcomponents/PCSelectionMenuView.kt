@@ -28,6 +28,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.TextViewCompat
 import com.facebook.react.bridge.WritableNativeMap
 import com.facebook.react.uimanager.PixelUtil
@@ -57,6 +58,8 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     private const val SPINNER_MIN_HEIGHT_DP = 48f
     private const val TAG = "PCSelectionMenu"
     private const val HEADLESS_GROUP_ID = 0
+    /** The longest wait for a keyboard to hide before a list opens anyway. */
+    private const val KEYBOARD_HIDE_TIMEOUT_MS = 600L
   }
 
   // --- State Wrapper for Fabric state updates ---
@@ -141,6 +144,9 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
 
   // --- Headless UI (true picker) ---
   private var headlessMenu: PopupMenu? = null
+
+  /** An open waiting for another field's keyboard to go (hideKeyboardThen). */
+  private var pendingOpen: Any? = null
   private var headlessMenuShowing = false
   private var headlessDismissProgrammatic = false
   private var headlessDismissAfterSelect = false
@@ -879,6 +885,13 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
             }
           }
         }
+
+        // The list gets the whole window, as below for the dropdown (#278)
+        override fun performClick(): Boolean {
+          if (pendingOpen != null) return true
+          hideKeyboardThen(this) { super.performClick() }
+          return true
+        }
       }
 
       // Set listener FIRST, before adapter
@@ -1288,7 +1301,10 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
     override fun showDropDown() {
       if (interactivity != "enabled" || !isEnabled) return
       if (!isSearchable) {
-        showModalDropDown()
+        // Another field's keyboard would leave the list only the room above
+        // it (#278). A searchable field keeps it: typing filters the list.
+        if (pendingOpen != null) return
+        hideKeyboardThen(this) { showModalDropDown() }
         return
       }
       attachInlineDropdownOverlay()
@@ -1434,6 +1450,49 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
         setOnDismissListener { dismissListener?.onDismiss() }
       }
     }
+  }
+
+  /**
+   * Runs [open] with no soft keyboard up. A field that can't be typed in
+   * never shows the keyboard, but taking the focus leaves up the one another
+   * field showed, and the list would get only the room above it (#278). As
+   * the platform's own pickers do, this hides it first and opens the list
+   * once it has gone, since the list is sized from the window's visible part
+   * when it opens (a short wait: the keyboard's exit animation, at most
+   * [KEYBOARD_HIDE_TIMEOUT_MS]).
+   */
+  private fun hideKeyboardThen(view: View, open: () -> Unit) {
+    val ime = WindowInsetsCompat.Type.ime()
+    if (ViewCompat.getRootWindowInsets(view)?.isVisible(ime) != true) {
+      open()
+      return
+    }
+    val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+    imm?.hideSoftInputFromWindow(view.windowToken, 0)
+    val token = Any()
+    pendingOpen = token
+    val deadline = android.os.SystemClock.uptimeMillis() + KEYBOARD_HIDE_TIMEOUT_MS
+    var gone = false
+    lateinit var check: Runnable
+    check = Runnable {
+      if (pendingOpen !== token) return@Runnable
+      if (!view.isAttachedToWindow) {
+        pendingOpen = null
+        return@Runnable
+      }
+      val up = ViewCompat.getRootWindowInsets(view)?.isVisible(ime) == true
+      if (!up && !gone) {
+        // One more frame, for the visible display frame to catch up
+        gone = true
+        view.postOnAnimation(check)
+      } else if (gone || android.os.SystemClock.uptimeMillis() >= deadline) {
+        pendingOpen = null
+        open()
+      } else {
+        view.postOnAnimation(check)
+      }
+    }
+    view.postOnAnimation(check)
   }
 
   private fun attachInlineDropdownOverlay() {

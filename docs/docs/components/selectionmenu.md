@@ -65,6 +65,8 @@ Native selection menu with **modal** and **embedded** modes.
 - **Modal mode** (default): Menu visibility controlled by `visible` prop. Use for custom trigger UI.
 - **Embedded mode** (`presentation="embedded"`): Native picker UI rendered inline. Menu managed internally.
 
+On Android, opening an embedded menu that can't be typed in (the `system` Spinner, or an `m3` dropdown that isn't `searchable`) hides a keyboard another field left up, and the list opens once it has gone, so it gets the whole window as the platform's pickers do. A `searchable` dropdown keeps the keyboard for typing.
+
 ### Modal mode
 
 In modal mode the component is invisible and takes no touches; it only marks where the menu opens. Place it next to your own trigger, set `visible` to open the menu, and close it again from `onSelect` and `onRequestClose`:
