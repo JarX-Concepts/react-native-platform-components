@@ -195,6 +195,31 @@ describe('GlassDisclosure', () => {
     expect(backdropTakesTouches(tree)).toBe(true);
   });
 
+  it("makes the resting pill's glass interactive, and not the panel's", () => {
+    const interactive = (tree: renderer.ReactTestRenderer) =>
+      glass(tree)[0]!.props.ios.interactive;
+    const tree = render({ ios: { effect: 'clear' } });
+    expect(interactive(tree)).toBe(true);
+    expect(glass(tree)[0]!.props.ios.effect).toBe('clear');
+
+    // It changes once the morph has finished, never on the morph's render
+    rerender(tree, { expanded: true, ios: { effect: 'clear' } });
+    expect(glass(tree)[0]!.props.cornerStyle).toBe('concentric');
+    expect(interactive(tree)).toBe(true);
+    settle();
+    expect(interactive(tree)).toBe(false);
+
+    rerender(tree, { expanded: false, ios: { effect: 'clear' } });
+    settle();
+    expect(glass(tree)[0]!.props.cornerStyle).toBe('capsule');
+    expect(interactive(tree)).toBe(true);
+  });
+
+  it('starts open with a still panel', () => {
+    const tree = render({ expanded: true });
+    expect(glass(tree)[0]!.props.ios.interactive).toBe(false);
+  });
+
   it('opens without moving or reparenting the glass container', () => {
     // Fabric moves a view that gets a new sibling ahead of it, and mounts the
     // children of a flattened view into its parent; glass laid out while it
@@ -556,8 +581,13 @@ describe('GlassDisclosure', () => {
     await act(async () => {});
 
     expect(containers(tree)).toHaveLength(0);
-    // Two glass surfaces once open: the pill, and the panel over it
+    // Two glass surfaces once open: the pill, and the panel over it. Only
+    // the pill's reacts to touches
     rerender(tree, { expanded: true });
     expect(glass(tree)).toHaveLength(2);
+    expect(glass(tree).map((view) => view.props.ios.interactive)).toEqual([
+      true,
+      false,
+    ]);
   });
 });

@@ -159,6 +159,12 @@ export function GlassDisclosureCore(
   useEffect(() => setPanelGlass(open && expanded), [open, expanded]);
   const openRef = useRef(open);
   openRef.current = open;
+  // Morph: whether the glass is the resting pill, whose glass reacts to a
+  // touch as a glass button's does (UIGlassEffect.isInteractive; the panel
+  // holds content and stays still). It changes only once a morph has
+  // finished: changing it re-creates the glass effect, which would cut into
+  // the morph (#284).
+  const [pillAtRest, setPillAtRest] = useState(!expanded);
 
   // Morph: the opacity of what the glass holds. Card: how far the panel is in
   const content = useRef(new Animated.Value(1)).current;
@@ -213,7 +219,11 @@ export function GlassDisclosureCore(
         if (!reopening) content.setValue(0);
         setOpen(true);
         timing(content, 1, CONTENT_IN, reopening ? 0 : CONTENT_IN_DELAY).start(
-          ({ finished }) => finished && focus(headerRef)
+          ({ finished }) => {
+            if (!finished) return;
+            setPillAtRest(false);
+            focus(headerRef);
+          }
         );
       } else {
         setOpen(true);
@@ -231,7 +241,11 @@ export function GlassDisclosureCore(
         // The glass shrinks back into the pill, whose title fades in
         setOpen(false);
         timing(content, 1, CONTENT_IN, PILL_CONTENT_IN_DELAY).start(
-          ({ finished: shown }) => shown && focus(pillRef)
+          ({ finished: shown }) => {
+            if (!shown) return;
+            setPillAtRest(true);
+            focus(pillRef);
+          }
         );
       });
     } else {
@@ -408,6 +422,8 @@ export function GlassDisclosureCore(
         ios={{
           ...glassIos,
           effect: materialized ? (ios?.effect ?? 'regular') : 'none',
+          // The pill reacts to a touch as a glass button does
+          interactive: shape === 'pill',
         }}
       >
         {body}
@@ -445,7 +461,7 @@ export function GlassDisclosureCore(
           style={[open ? [styles.panel, panelStyle] : styles.pill, styles.clip]}
           cornerStyle={open ? 'concentric' : 'capsule'}
           cornerRadius={PANEL_RADIUS}
-          ios={glassIos}
+          ios={{ ...glassIos, interactive: pillAtRest }}
         >
           <Animated.View
             collapsable={false}
