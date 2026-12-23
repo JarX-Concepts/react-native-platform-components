@@ -1,8 +1,8 @@
 // web/containers.tsx
 //
 // The components that wrap children: ContextMenu, FloatingToolbar,
-// LiquidGlass and LiquidGlassContainer. They keep their layout on web and
-// render their children.
+// LiquidGlass, LiquidGlassContainer and ScrollEdgeBar. They keep their
+// layout on web and render their children.
 import React from 'react';
 import { View } from 'react-native';
 
@@ -10,6 +10,7 @@ import type { ContextMenuProps } from '../ContextMenu';
 import type { FloatingToolbarProps } from '../FloatingToolbar';
 import type { LiquidGlassProps } from '../LiquidGlass';
 import type { LiquidGlassContainerProps } from '../LiquidGlassContainer';
+import type { ScrollEdgeBarProps } from '../ScrollEdgeBar';
 import { warnOnce } from './shared';
 
 /**
@@ -129,3 +130,21 @@ export function LiquidGlassContainer(
 }
 
 export const isLiquidGlassSupported = false;
+
+/**
+ * A plain view: browsers have no scroll edge effect, so
+ * `scrollEdgeEffectSupported` is `false` on web.
+ */
+export function ScrollEdgeBar(props: ScrollEdgeBarProps): React.ReactElement {
+  const {
+    scrollViewNativeID,
+    edge,
+    effectStyle,
+    hideAtRest,
+    children,
+    ...viewProps
+  } = props;
+  return <View {...viewProps}>{children}</View>;
+}
+
+export const scrollEdgeEffectSupported = false;

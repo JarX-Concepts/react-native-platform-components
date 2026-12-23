@@ -27,6 +27,7 @@ import { LiquidGlassDemo } from './LiquidGlassDemo';
 import { NavigationRailDemo } from './NavigationRailDemo';
 import { NativeRegressionDemo } from './NativeRegressionDemo';
 import { ProgressIndicatorDemo } from './ProgressIndicatorDemo';
+import { ScrollEdgeBarDemo } from './ScrollEdgeBarDemo';
 import { RadioButtonDemo } from './RadioButtonDemo';
 import { SelectionMenuDemo } from './SelectionMenuDemo';
 import { SegmentedControlDemo } from './SegmentedControlDemo';
@@ -62,6 +63,7 @@ type DemoKey =
   | 'progressIndicator'
   | 'textField'
   | 'liquidGlass'
+  | 'scrollEdgeBar'
   | 'nativeRegressions'
   | 'theme';
 
@@ -87,8 +89,12 @@ const COMPONENT_DEMOS = [
   { label: 'Progress Indicator', data: 'progressIndicator' },
 ];
 
-// LiquidGlass is iOS 26+ only, so hide the demo on Android
-const IOS_ONLY_DEMOS = [{ label: 'Liquid Glass', data: 'liquidGlass' }];
+// LiquidGlass and the scroll edge effect are iOS 26+ only, so hide their
+// demos on Android
+const IOS_ONLY_DEMOS = [
+  { label: 'Liquid Glass', data: 'liquidGlass' },
+  { label: 'Scroll Edge Bar', data: 'scrollEdgeBar' },
+];
 
 const THEME_DEMO = { label: 'Theme', data: 'theme' };
 
@@ -174,6 +180,7 @@ export default function App(): React.ReactElement {
       {demo === 'radioButton' && <RadioButtonDemo />}
       {demo === 'floatingActionButton' && <FloatingActionButtonDemo />}
       {demo === 'floatingToolbar' && <FloatingToolbarDemo />}
+      {demo === 'scrollEdgeBar' && <ScrollEdgeBarDemo />}
       {demo === 'formSection' && <FormSectionDemo />}
       {demo === 'glassDisclosure' && <GlassDisclosureDemo />}
       {demo === 'progressIndicator' && <ProgressIndicatorDemo />}

@@ -170,7 +170,7 @@ public final class PCFloatingToolbarView: UIView {
 
     private func linkScrollView() {
         guard linkedScrollView == nil, !scrollViewNativeID.isEmpty, let window,
-              let scrollView = Self.scrollView(nativeID: scrollViewNativeID, in: window)
+              let scrollView = PCScrollViewLookup.scrollView(nativeID: scrollViewNativeID, in: window)
         else { return }
         linkedScrollView = scrollView
         offsetObservation = scrollView.observe(\.contentOffset, options: [.old, .new]) { [weak self] scrollView, change in
@@ -208,31 +208,6 @@ public final class PCFloatingToolbarView: UIView {
         return toolbar.midX < visible.midX ? .left : .right
     }
 
-    /// The UIScrollView of the React Native view with this nativeID.
-    private static func scrollView(nativeID: String, in root: UIView) -> UIScrollView? {
-        var match: UIView?
-        func find(_ view: UIView) {
-            guard match == nil else { return }
-            if view.responds(to: NSSelectorFromString("nativeId")),
-               view.value(forKey: "nativeId") as? String == nativeID {
-                match = view
-                return
-            }
-            view.subviews.forEach(find)
-        }
-        find(root)
-        guard let match else { return nil }
-        if let scroll = match as? UIScrollView { return scroll }
-        var scroll: UIScrollView?
-        func firstScroll(_ view: UIView) {
-            guard scroll == nil else { return }
-            if let s = view as? UIScrollView { scroll = s; return }
-            view.subviews.forEach(firstScroll)
-        }
-        firstScroll(match)
-        return scroll
-    }
-
     // MARK: - Scroll edge effect (iOS 26)
 
     /// Shapes the linked edge's effect around the toolbar and applies the
@@ -254,7 +229,7 @@ public final class PCFloatingToolbarView: UIView {
         interaction.edge = linkedEdge
 
         guard !scrollEdgeEffect.isEmpty else { return }
-        let effect = Self.edgeEffect(of: scrollView, at: linkedEdge)
+        let effect = PCScrollViewLookup.edgeEffect(of: scrollView, at: linkedEdge)
         savedEdgeEffect = (linkedEdge, effect.style, effect.isHidden)
         switch scrollEdgeEffect {
         case "hidden":
@@ -278,25 +253,13 @@ public final class PCFloatingToolbarView: UIView {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *), let saved = savedEdgeEffect, let scrollView = linkedScrollView,
            let style = saved.style as? UIScrollEdgeEffect.Style {
-            let effect = Self.edgeEffect(of: scrollView, at: saved.edge)
+            let effect = PCScrollViewLookup.edgeEffect(of: scrollView, at: saved.edge)
             effect.style = style
             effect.isHidden = saved.hidden
         }
         #endif
         savedEdgeEffect = nil
     }
-
-    #if compiler(>=6.2)
-    @available(iOS 26.0, *)
-    private static func edgeEffect(of scrollView: UIScrollView, at edge: UIRectEdge) -> UIScrollEdgeEffect {
-        switch edge {
-        case .top: return scrollView.topEdgeEffect
-        case .left: return scrollView.leftEdgeEffect
-        case .right: return scrollView.rightEdgeEffect
-        default: return scrollView.bottomEdgeEffect
-        }
-    }
-    #endif
 
     // MARK: - Hide on scroll
 
