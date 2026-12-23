@@ -115,8 +115,9 @@ On iOS 26 the glass also takes a light or dark look from what is behind it, and 
 
 1. **Check support first**: Use `isLiquidGlassSupported` to conditionally render fallback UI
 2. **Background content**: Glass effects work best over images or colorful backgrounds
-3. **Interactive mode**: Only applies on mount; cannot be toggled after initial render
-4. **Android fallback**: Set `android.fallbackBackgroundColor` for a semi-transparent background
+3. **Float it above the content**: Glass belongs on the controls and bars that float over content, not in scrolling content. Each glass view samples what moves behind it, so many glass views inside a ScrollView add render work to every frame of the scroll. See [Button](/components/button#liquid-glass)
+4. **Interactive mode**: Only applies on mount; cannot be toggled after initial render
+5. **Android fallback**: Set `android.fallbackBackgroundColor` for a semi-transparent background
 
 ### Glass and opacity
 

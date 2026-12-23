@@ -30,6 +30,10 @@ import type { AndroidMaterialStyle } from './sharedTypes';
  * The glass variants are the iOS 26 Liquid Glass buttons; `color` tints
  * the prominent glass and `tintColor` colors the label and icon. Clear glass
  * is more transparent, for buttons over photos and other rich content.
+ * Glass is for controls that float above content (toolbars, headers,
+ * footers, overlays). Inside scrolling content use `filled`: each glass view
+ * samples what moves behind it, so many of them in a scroll view add render
+ * work to every frame of the scroll.
  * Don't fade glass with an ancestor's `opacity` (Apple: leave glass and its
  * superviews at alpha 1); a glass button added while an ancestor is at
  * opacity 0 materializes once that opacity passes 0.01.

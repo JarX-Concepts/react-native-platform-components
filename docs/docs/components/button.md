@@ -97,6 +97,8 @@ Four more variants give the iOS 26 Liquid Glass buttons. Earlier iOS versions an
 
 **Clear glass** is the more transparent Liquid Glass, for buttons over photos, maps and video, where the regular glass would hide too much of the content. UIKit draws `prominentClearGlass` untinted unless you give it a `color`.
 
+**Glass is for controls that float above content**: toolbars, headers, footers, overlays, a button over a photo. Inside scrolling content, such as the cards of a list or a feed, use `filled` (or `tonal`, `outlined`) instead. Each glass view samples what moves behind it, so the render server redoes that work on every frame of a scroll for every glass button in it: a screen with a few glass buttons in its scrolling cards can hitch where the same screen with `filled` buttons scrolls smoothly. This is how UIKit's own glass works, and Apple's guidance keeps Liquid Glass to the navigation and control layer above the content. `prominentGlass` is not the iOS 26 default for a primary button; `filled` is.
+
 ```tsx
 <Button label="Done" variant="prominentGlass" color="#0A84FF" tintColor="white" />
 <Button icon="xmark" variant="glass" accessibilityLabel="Close" />
