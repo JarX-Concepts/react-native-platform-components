@@ -23,6 +23,7 @@ export * from './GlassDisclosure';
 export * from './LiquidGlass';
 export * from './LiquidGlassContainer';
 export * from './ProgressIndicator';
+export * from './ScrollEdgeBar';
 export * from './TextField';
 export * from './icons';
 export * from './labelStyle';

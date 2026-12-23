@@ -31,6 +31,7 @@ const sidebars: SidebarsConfig = {
         'components/formsection',
         'components/glassdisclosure',
         'components/progressindicator',
+        'components/scrolledgebar',
         'components/liquidglass',
       ],
     },

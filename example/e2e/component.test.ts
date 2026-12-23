@@ -4308,6 +4308,43 @@ describe('Platform Components Example', () => {
     await expect(element(by.id('corner-concentric'))).toBeVisible();
   });
 
+  // A header and a footer of the app's own over a ScrollView, with the iOS 26
+  // scroll edge effect under them (#280)
+  itOnIOS('should test Scroll Edge Bar', async () => {
+    await selectDemo('Scroll Edge Bar');
+    await expect(element(by.id('scroll-edge-supported'))).toHaveText(
+      iosMajorVersion() >= 26 ? 'supported' : 'not supported'
+    );
+    await device.takeScreenshot('scroll-edge-bar-at-rest');
+
+    // The bars' children lay out and take taps as in a View
+    await element(by.id('scroll-edge-compose')).tap();
+    await expect(element(by.id('scroll-edge-last-action'))).toHaveText(
+      'compose'
+    );
+
+    // Content under both bars, then at the end
+    await element(by.id('scroll-edge-feed')).scroll(200, 'down', 0.5, 0.6);
+    await pause(400);
+    await device.takeScreenshot('scroll-edge-bar-scrolled');
+    await element(by.id('scroll-edge-reply')).tap();
+    await expect(element(by.id('scroll-edge-last-action'))).toHaveText('reply');
+    await element(by.id('scroll-edge-feed')).scroll(1200, 'down', 0.5, 0.6);
+    await pause(400);
+    await device.takeScreenshot('scroll-edge-bar-at-end');
+
+    // Style and hideAtRest change in place
+    await scrollToId('scroll-edge-style-picker');
+    await tapSegment('Hard');
+    await element(by.id('scroll-edge-hide-at-rest')).tap();
+    await pause(400);
+    await device.takeScreenshot('scroll-edge-bar-hard');
+    await element(by.id('scroll-edge-archive')).tap();
+    await expect(element(by.id('scroll-edge-last-action'))).toHaveText(
+      'archive'
+    );
+  });
+
   it('should test Text Field functionality', async () => {
     await selectDemo('Text Field');
     await expect(element(by.id('field-name'))).toBeVisible();

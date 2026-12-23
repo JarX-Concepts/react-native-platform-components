@@ -30,6 +30,7 @@ export type * from './GlassDisclosure';
 export type * from './LiquidGlass';
 export type * from './LiquidGlassContainer';
 export type * from './ProgressIndicator';
+export type * from './ScrollEdgeBar';
 export type * from './TextField';
 export type * from './icons';
 export type * from './sharedTypes';
@@ -77,5 +78,9 @@ export {
 export { isDateRangePickerSupported } from './web/DateRangePicker';
 // Outside an iOS FormSection's card the hook does nothing and returns false
 export { useFormSectionMessage } from './FormSectionContext';
-export { isLiquidGlassSupported } from './web/containers';
+export {
+  isLiquidGlassSupported,
+  ScrollEdgeBar,
+  scrollEdgeEffectSupported,
+} from './web/containers';
 export { setNativeTheme, useNativeTheme } from './web/NativeTheme';

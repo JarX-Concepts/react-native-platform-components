@@ -50,6 +50,7 @@ import type { LiquidGlassContainerProps } from './LiquidGlassContainer';
 import type { NavigationRailProps } from './NavigationRail';
 import type { NativeTheme } from './NativeTheme';
 import type { ProgressIndicatorProps } from './ProgressIndicator';
+import type { ScrollEdgeBarProps } from './ScrollEdgeBar';
 import type { SegmentedControlProps } from './SegmentedControl';
 import type { SelectionMenuProps } from './SelectionMenu';
 import type { SplitButtonProps } from './SplitButton';
@@ -94,6 +95,7 @@ export type * from './TabBar';
 export type * from './FloatingActionButton';
 export type * from './NavigationRail';
 export type * from './ProgressIndicator';
+export type * from './ScrollEdgeBar';
 export type * from './sharedTypes';
 export type * from './haptics';
 export type * from './NativeTheme';
@@ -1684,6 +1686,22 @@ export function LiquidGlassContainer(
 
 /** Always `false` under Jest. */
 export const isLiquidGlassSupported: boolean = false;
+
+/** A view with the bar's children. */
+export function ScrollEdgeBar(props: ScrollEdgeBarProps): React.ReactElement {
+  const {
+    scrollViewNativeID,
+    edge,
+    effectStyle,
+    hideAtRest,
+    children,
+    ...viewProps
+  } = props;
+  return <View {...viewProps}>{children}</View>;
+}
+
+/** Always `false` under Jest. */
+export const scrollEdgeEffectSupported: boolean = false;
 
 // ---------------------------------------------------------------------------
 // ProgressIndicator
