@@ -458,7 +458,10 @@ export function GlassDisclosureCore(
         pointerEvents="box-none"
       >
         <LiquidGlass
-          style={[open ? [styles.panel, panelStyle] : styles.pill, styles.clip]}
+          // The panel clips its content to the growing glass. The pill
+          // doesn't clip: its interactive glass grows past the view's bounds
+          // under a press, and a clip cuts off the highlight (#284)
+          style={open ? [styles.panel, panelStyle, styles.clip] : styles.pill}
           cornerStyle={open ? 'concentric' : 'capsule'}
           cornerRadius={PANEL_RADIUS}
           ios={{ ...glassIos, interactive: pillAtRest }}

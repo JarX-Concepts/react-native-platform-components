@@ -215,6 +215,20 @@ describe('GlassDisclosure', () => {
     expect(interactive(tree)).toBe(true);
   });
 
+  it('clips the open panel to the glass, and not the pressed pill', () => {
+    const overflow = (tree: renderer.ReactTestRenderer) =>
+      StyleSheet.flatten(glass(tree)[0]!.props.style).overflow;
+    const tree = render({});
+    expect(overflow(tree)).toBeUndefined();
+
+    rerender(tree, { expanded: true });
+    expect(overflow(tree)).toBe('hidden');
+
+    rerender(tree, { expanded: false });
+    settle();
+    expect(overflow(tree)).toBeUndefined();
+  });
+
   it('starts open with a still panel', () => {
     const tree = render({ expanded: true });
     expect(glass(tree)[0]!.props.ios.interactive).toBe(false);
