@@ -65,6 +65,8 @@ export function FloatingActionButtonDemo(): React.JSX.Element {
             tintColor={styled ? '#FFFFFF' : undefined}
             haptics="medium"
             onPress={() => setLastPressed('compose')}
+            onLongPress={() => setLastPressed('compose (long press)')}
+            longPressAccessibilityLabel="Quick draft"
           />
         </View>
         <Divider />

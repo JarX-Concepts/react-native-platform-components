@@ -79,6 +79,20 @@ static inline bool IconEqual(
       eventEmitter->onFabPress({});
     };
 
+    _view.onLongPress = ^{
+      __typeof(self) strongSelf = weakSelf;
+      if (!strongSelf) return;
+
+      // The haptic fires with the long press, as a context menu's does
+      [strongSelf->_view.haptics performIn:strongSelf->_view];
+
+      auto eventEmitter = std::static_pointer_cast<const PCFloatingActionButtonEventEmitter>(
+          strongSelf->_eventEmitter);
+      if (!eventEmitter) return;
+
+      eventEmitter->onFabLongPress({});
+    };
+
     _view.onNeedsRemeasure = ^{
       __typeof(self) strongSelf = weakSelf;
       if (!strongSelf) return;
@@ -136,6 +150,14 @@ static inline bool IconEqual(
 
   if (!prevProps || newProps.scrollViewNativeID != prevProps->scrollViewNativeID) {
     _view.scrollViewNativeID = NSStringFromStd(newProps.scrollViewNativeID, @"");
+  }
+
+  if (!prevProps || newProps.longPress != prevProps->longPress) {
+    _view.longPressEnabled = newProps.longPress == "true";
+  }
+
+  if (!prevProps || newProps.longPressSpokenLabel != prevProps->longPressSpokenLabel) {
+    _view.longPressSpokenLabel = NSStringFromStd(newProps.longPressSpokenLabel, @"");
   }
 
   if (!prevProps || newProps.haptics != prevProps->haptics) {

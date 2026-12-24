@@ -19,7 +19,8 @@ const FAB_SIZES: Record<
 
 /**
  * A `<button>` styled after the Material 3 FAB: a rounded square with the
- * icon, or the extended FAB with the label. `scrollViewNativeID` is ignored.
+ * icon, or the extended FAB with the label. A right click calls
+ * `onLongPress`. `scrollViewNativeID` is ignored.
  */
 export function FloatingActionButton(
   props: FloatingActionButtonProps
@@ -34,6 +35,8 @@ export function FloatingActionButton(
     disabled,
     accessibilityLabel,
     onPress,
+    onLongPress,
+    longPressAccessibilityLabel: _longPressAccessibilityLabel,
     scrollViewNativeID: _scrollViewNativeID,
     // iOS only: the web follows the page's colors
     ios: _ios,
@@ -57,6 +60,15 @@ export function FloatingActionButton(
         disabled={disabled}
         aria-label={accessibilityLabel ?? label}
         onClick={onPress}
+        // A right click stands in for the long press
+        onContextMenu={
+          onLongPress && !disabled
+            ? (event) => {
+                event.preventDefault();
+                onLongPress();
+              }
+            : undefined
+        }
         style={{
           ...buttonBase(font),
           gap: 12,

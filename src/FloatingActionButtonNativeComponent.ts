@@ -57,11 +57,20 @@ export interface FloatingActionButtonNativeProps extends ViewProps {
    */
   haptics?: string;
 
+  /** 'true' | 'false': a long press is reported (onFabLongPress) instead of a press. */
+  longPress?: string;
+
+  /** Screen-reader name of the long press; empty = the platform's. */
+  longPressSpokenLabel?: string;
+
   /** iOS-specific configuration (colorScheme). */
   ios?: FloatingActionButtonIOSProps;
 
   /** Fired when the button is pressed. */
   onFabPress?: BubblingEventHandler<Readonly<{}>>;
+
+  /** Fired when a long press is recognized (with longPress 'true'). */
+  onFabLongPress?: BubblingEventHandler<Readonly<{}>>;
 }
 
 export default codegenNativeComponent<FloatingActionButtonNativeProps>(

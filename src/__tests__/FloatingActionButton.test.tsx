@@ -57,6 +57,10 @@ describe('FloatingActionButton', () => {
       iconTinted: 'true',
     });
     expect(props.onFabPress).toBeUndefined();
+    // No long press: it counts as a plain press, as before
+    expect(props.longPress).toBe('false');
+    expect(props.longPressSpokenLabel).toBe('');
+    expect(props.onFabLongPress).toBeUndefined();
     act(() => tree.unmount());
   });
 
@@ -106,6 +110,27 @@ describe('FloatingActionButton', () => {
     );
     act(() => lastNativeProps().onFabPress({ nativeEvent: {} }));
     expect(onPress).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+  });
+
+  it('calls onLongPress, named for screen readers', () => {
+    const onPress = jest.fn();
+    const onLongPress = jest.fn();
+    const tree = render(
+      <FloatingActionButton
+        icon="plus"
+        label="New"
+        onPress={onPress}
+        onLongPress={onLongPress}
+        longPressAccessibilityLabel="Show team card"
+      />
+    );
+    const props = lastNativeProps();
+    expect(props.longPress).toBe('true');
+    expect(props.longPressSpokenLabel).toBe('Show team card');
+    act(() => props.onFabLongPress({ nativeEvent: {} }));
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
     act(() => tree.unmount());
   });
 

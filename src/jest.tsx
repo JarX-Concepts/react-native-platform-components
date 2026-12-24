@@ -462,6 +462,8 @@ export function FloatingActionButton(
     accessibilityLabel,
     haptics,
     onPress,
+    onLongPress,
+    longPressAccessibilityLabel: _longPressAccessibilityLabel,
     scrollViewNativeID,
     accessibilityState,
     ...viewProps
@@ -475,6 +477,7 @@ export function FloatingActionButton(
       accessibilityState={{ ...accessibilityState, disabled: !!disabled }}
       disabled={disabled}
       onPress={() => onPress?.()}
+      onLongPress={onLongPress ? () => onLongPress() : undefined}
     >
       {label && extended !== false ? <Text>{label}</Text> : null}
     </Pressable>
