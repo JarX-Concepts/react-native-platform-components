@@ -50,6 +50,8 @@ The button doesn't position itself on either platform: place it in your layout, 
 | `haptics`            | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the button is pressed. See [Haptics](/guides/haptics). Default: none |
 | `ios`                | `{ colorScheme?: 'light' \| 'dark' \| 'system' }` | iOS: draws the button in the light or dark appearance whatever the app's (`overrideUserInterfaceStyle`), for glass over artwork that looks the same in both modes. Changes in place; ignored on Android and the web. See [Button: Over fixed artwork](/components/button#over-fixed-artwork-ios). Default: `'system'` |
 | `onPress`            | `() => void`                                    | Called when the button is pressed                                                                    |
+| `onLongPress`        | `() => void`                                    | Called on a long press, in place of `onPress`. See [Long press](#long-press)                        |
+| `longPressAccessibilityLabel` | `string`                               | What screen readers call the long press, such as `'Show team card'`. Default: "Long press" (VoiceOver), "long press" (TalkBack) |
 | `scrollViewNativeID` | `string`                                        | The `nativeID` of a ScrollView or FlatList whose scrolling shrinks and extends the button. See [Shrink on scroll](#shrink-on-scroll) |
 | `testID`             | `string`                                        | Test ID of the native button, which also has the label and takes the touches                         |
 
@@ -121,6 +123,28 @@ The button takes the Material colors on Android (the primary container, with the
 ```tsx
 <FloatingActionButton icon="plus" label="New" color="#FF6B35" tintColor="#FFFFFF" onPress={add} />
 ```
+
+### Long press
+
+`onLongPress` gives the button a second action, such as a shortcut to what `onPress` opens in full. It is called while the finger is still down, once the press has lasted the system's long-press duration, and `onPress` isn't called for that touch. Without `onLongPress`, a long press counts as a plain press.
+
+```tsx
+<FloatingActionButton
+  icon="plus"
+  accessibilityLabel="My team"
+  onPress={openTeam}
+  onLongPress={showTeamCard}
+  longPressAccessibilityLabel="Show team card"
+/>
+```
+
+| Platform | Long press                                                                                                                                  | Screen readers                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| iOS      | A `UILongPressGestureRecognizer` on the button. It plays `haptics` when it fires. At the accessibility text sizes the Large Content Viewer takes the long press, as it does for UIKit's fixed-size buttons | A VoiceOver custom action, named by `longPressAccessibilityLabel`                   |
+| Android  | The Material button's long click. It plays the system long-press haptic, which `haptics="none"` turns off                                   | TalkBack's double-tap and hold ("Double-tap and hold to …")                          |
+| Web      | A right click (the `contextmenu` event), which then doesn't open the browser's menu                                                         | —                                                                                    |
+
+A disabled button reports neither.
 
 ### Placement
 

@@ -335,6 +335,22 @@ describe('FloatingActionButton (mock)', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('calls onLongPress on a long press', () => {
+    const onPress = jest.fn();
+    const onLongPress = jest.fn();
+    const tree = render(
+      <FloatingActionButton
+        testID="compose"
+        icon="pencil"
+        onPress={onPress}
+        onLongPress={onLongPress}
+      />
+    );
+    fire(byTestID(tree, 'compose'), 'longPress');
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
   it('hides the label when shrunk and respects disabled', () => {
     const tree = render(
       <FloatingActionButton

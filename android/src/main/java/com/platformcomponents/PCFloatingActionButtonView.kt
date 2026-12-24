@@ -10,6 +10,8 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import com.facebook.react.bridge.WritableNativeMap
 import com.facebook.react.uimanager.PixelUtil
 import com.facebook.react.uimanager.ReactCompoundViewGroup
@@ -59,8 +61,14 @@ class PCFloatingActionButtonView(context: Context) :
   /** The `haptics` prop; the manager plays it with the user's action (see PCHaptics). */
   var haptics: String = ""
 
+  /** Whether a long click is reported (`onLongPress`) instead of a click. */
+  var longPressEnabled: Boolean = false
+  /** TalkBack's name for the long click; empty = the system's ("long press"). */
+  var longPressSpokenLabel: String = ""
+
   // --- Events ---
   var onPress: (() -> Unit)? = null
+  var onLongPress: (() -> Unit)? = null
 
   // --- UI (declared before init: rebuildUI() runs from it) ---
   private var fab: FloatingActionButton? = null
@@ -149,6 +157,45 @@ class PCFloatingActionButtonView(context: Context) :
     interactivity = next
     fab?.isEnabled = next == "enabled"
     extendedFab?.isEnabled = next == "enabled"
+  }
+
+  fun applyLongPress(enabled: Boolean, spokenLabel: String) {
+    if (longPressEnabled == enabled && longPressSpokenLabel == spokenLabel) return
+    longPressEnabled = enabled
+    longPressSpokenLabel = spokenLabel
+    fab?.let(::configureLongPress)
+    extendedFab?.let(::configureLongPress)
+  }
+
+  /** Follows `haptics="none"`, which turns off the long click's haptic too. */
+  fun applyHaptics(value: String) {
+    haptics = PCHaptics.configure(this, value)
+    fab?.let(::configureLongPress)
+    extendedFab?.let(::configureLongPress)
+  }
+
+  /**
+   * The Material button's long click. Handled, it takes the place of the
+   * click, and View.performLongClick plays the system long-press haptic.
+   * TalkBack offers it with double-tap and hold.
+   */
+  private fun configureLongPress(button: View) {
+    PCHaptics.configure(button, haptics)
+    ViewCompat.removeAccessibilityAction(button, AccessibilityActionCompat.ACTION_LONG_CLICK.id)
+    if (!longPressEnabled) {
+      button.setOnLongClickListener(null)
+      button.isLongClickable = false
+      return
+    }
+    button.setOnLongClickListener {
+      onLongPress?.invoke()
+      true
+    }
+    if (longPressSpokenLabel.isNotEmpty()) {
+      ViewCompat.replaceAccessibilityAction(
+        button, AccessibilityActionCompat.ACTION_LONG_CLICK, longPressSpokenLabel, null
+      )
+    }
   }
 
   fun applySpokenLabel(value: String) {
@@ -317,6 +364,7 @@ class PCFloatingActionButtonView(context: Context) :
       isEnabled = interactivity == "enabled"
       setOnClickListener { onPress?.invoke() }
     }
+    configureLongPress(f)
     containerColor?.let { f.backgroundTintList = keepDisabled(it, f.backgroundTintList) }
     if (!icon.tinted) {
       f.setSupportImageTintList(null)
@@ -341,6 +389,7 @@ class PCFloatingActionButtonView(context: Context) :
       isEnabled = interactivity == "enabled"
       setOnClickListener { onPress?.invoke() }
     }
+    configureLongPress(b)
     PCButtonSupport.applyIcon(b, icon, { generation == rebuildGeneration }) {
       // A late icon: measure the label again, and shrink if that was waiting
       if (b.isExtended && !resizing) measureExtended(b)

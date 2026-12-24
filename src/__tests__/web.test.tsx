@@ -672,6 +672,8 @@ describe('FloatingActionButton (web)', () => {
     expect(button.props.children).toContain('Compose');
     click(button);
     expect(onPress).toHaveBeenCalledTimes(1);
+    // Without onLongPress the browser keeps its context menu
+    expect(button.props.onContextMenu).toBeUndefined();
 
     act(() =>
       tree.update(
@@ -681,6 +683,32 @@ describe('FloatingActionButton (web)', () => {
     expect(tree.root.findByType('button').props.children).not.toContain(
       'Compose'
     );
+  });
+});
+
+describe('FloatingActionButton long press (web)', () => {
+  it('calls onLongPress on a right click, unless disabled', () => {
+    const onLongPress = jest.fn();
+    const preventDefault = jest.fn();
+    const tree = render(
+      <FloatingActionButton icon="pencil" onLongPress={onLongPress} />
+    );
+    act(() =>
+      tree.root.findByType('button').props.onContextMenu({ preventDefault })
+    );
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+
+    act(() =>
+      tree.update(
+        <FloatingActionButton
+          icon="pencil"
+          onLongPress={onLongPress}
+          disabled
+        />
+      )
+    );
+    expect(tree.root.findByType('button').props.onContextMenu).toBeUndefined();
   });
 });
 

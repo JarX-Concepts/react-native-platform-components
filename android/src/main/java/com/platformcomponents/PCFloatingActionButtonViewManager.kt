@@ -48,6 +48,12 @@ class PCFloatingActionButtonViewManager :
         PressEvent(UIManagerHelper.getSurfaceId(view), view.id)
       )
     }
+    // The long-press haptic is the system's (View.performLongClick)
+    view.onLongPress = {
+      UIManagerHelper.getEventDispatcherForReactTag(reactContext, view.id)?.dispatchEvent(
+        PressEvent(UIManagerHelper.getSurfaceId(view), view.id, "topFabLongPress")
+      )
+    }
   }
 
   // icon: {iconType, iconName, iconUri, iconScale, iconTinted}
@@ -98,7 +104,15 @@ class PCFloatingActionButtonViewManager :
 
   // "" (none added) | "none" | "selection" | "light" | "medium" | "heavy" | "success" | "warning" | "error"
   override fun setHaptics(view: PCFloatingActionButtonView, value: String?) {
-    view.haptics = PCHaptics.configure(view, value)
+    view.applyHaptics(value ?: "")
+  }
+
+  override fun setLongPress(view: PCFloatingActionButtonView, value: String?) {
+    view.applyLongPress(value == "true", view.longPressSpokenLabel)
+  }
+
+  override fun setLongPressSpokenLabel(view: PCFloatingActionButtonView, value: String?) {
+    view.applyLongPress(view.longPressEnabled, value ?: "")
   }
 
   // ios: {colorScheme}, iOS only
@@ -110,11 +124,15 @@ class PCFloatingActionButtonViewManager :
 
   // --- Events ---
 
-  private class PressEvent(surfaceId: Int, viewTag: Int) : Event<PressEvent>(surfaceId, viewTag) {
+  private class PressEvent(
+    surfaceId: Int,
+    viewTag: Int,
+    private val name: String = "topFabPress"
+  ) : Event<PressEvent>(surfaceId, viewTag) {
     // Every press counts; two quick presses must not merge into one
     override fun canCoalesce(): Boolean = false
 
-    override fun getEventName(): String = "topFabPress"
+    override fun getEventName(): String = name
 
     // Fabric reads the payload from here
     override fun getEventData(): WritableMap = Arguments.createMap()

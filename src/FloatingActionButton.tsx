@@ -85,6 +85,31 @@ export interface FloatingActionButtonProps extends ViewProps {
   onPress?: () => void;
 
   /**
+   * Called when the button is long-pressed. It is called in place of
+   * `onPress`, while the finger is still down, once the press has lasted
+   * the system's long-press duration. Without it, a long press counts as a
+   * plain press.
+   *
+   * iOS: a long-press gesture on the button. It plays `haptics` when it
+   * fires. At the accessibility text sizes a long press shows the button
+   * in the Large Content Viewer instead, as UIKit's fixed-size buttons do.
+   * VoiceOver users get it from the actions rotor.
+   * Android: the Material button's long click. It plays the system
+   * long-press haptic, which `haptics="none"` turns off. TalkBack users get
+   * it with double-tap and hold.
+   * Web: a right click (the `contextmenu` event).
+   */
+  onLongPress?: () => void;
+
+  /**
+   * What screen readers call the long press, such as `'Show team card'`.
+   * VoiceOver lists it as an action; TalkBack says "Double-tap and hold to
+   * …". Default: VoiceOver says "Long press", TalkBack "long press".
+   * Ignored without `onLongPress`.
+   */
+  longPressAccessibilityLabel?: string;
+
+  /**
    * The `nativeID` of the ScrollView (or FlatList) whose scrolling shrinks
    * and extends the button: an extended button shrinks to its icon while
    * the content scrolls down and extends again scrolling up or back at the
@@ -111,6 +136,8 @@ export function FloatingActionButton(
     haptics,
     ios,
     onPress,
+    onLongPress,
+    longPressAccessibilityLabel,
     scrollViewNativeID,
     ...viewProps
   } = props;
@@ -118,6 +145,7 @@ export function FloatingActionButton(
   const nativeIcon = useMemo(() => resolveIcon(icon), [icon]);
 
   const handlePress = useCallback(() => onPress?.(), [onPress]);
+  const handleLongPress = useCallback(() => onLongPress?.(), [onLongPress]);
 
   const nativeIOS = useMemo(
     () => ({ colorScheme: ios?.colorScheme ?? 'system' }),
@@ -137,7 +165,10 @@ export function FloatingActionButton(
       scrollViewNativeID={scrollViewNativeID ?? ''}
       haptics={haptics ?? ''}
       ios={nativeIOS}
+      longPress={onLongPress ? 'true' : 'false'}
+      longPressSpokenLabel={longPressAccessibilityLabel ?? ''}
       onFabPress={onPress ? handlePress : undefined}
+      onFabLongPress={onLongPress ? handleLongPress : undefined}
       {...viewProps}
     />
   );

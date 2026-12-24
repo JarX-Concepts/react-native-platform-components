@@ -3678,6 +3678,10 @@ describe('Platform Components Example', () => {
     await waitForWidth('fab-extended', (w) => w < extendedWidth * 0.7);
     await element(by.id('fab-extended')).tap();
     await expectText('fab-last-pressed', 'compose');
+    // A long press reports the long press, and not a press when it lifts
+    await element(by.id('fab-extended')).longPress(1200);
+    await pause(500);
+    await expectText('fab-last-pressed', 'compose (long press)');
     await element(by.id('fab-extended-switch')).tap();
     await waitForWidth('fab-extended', (w) => w >= extendedWidth - 1);
 
@@ -3690,6 +3694,8 @@ describe('Platform Components Example', () => {
     await element(by.id('fab-disabled-switch')).tap();
     await pause(500);
     await element(by.id('fab-extended')).tap();
+    await pause(500);
+    await element(by.id('fab-extended')).longPress(1200);
     await pause(500);
     await expect(element(by.id('fab-last-pressed'))).toHaveText('regular');
     await element(by.id('fab-disabled-switch')).tap();

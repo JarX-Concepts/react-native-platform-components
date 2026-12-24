@@ -51,7 +51,10 @@ public final class PCFloatingActionButtonView: UIView {
 
     /// "enabled" | "disabled"
     public var interactivity: String = "enabled" {
-        didSet { button.isEnabled = interactivity != "disabled" }
+        didSet {
+            button.isEnabled = interactivity != "disabled"
+            updateLongPress()
+        }
     }
 
     /// Screen-reader label; empty uses the label
@@ -74,6 +77,16 @@ public final class PCFloatingActionButtonView: UIView {
         }
     }
 
+    /// Whether a long press is reported (`onLongPress`) instead of a press
+    public var longPressEnabled: Bool = false {
+        didSet { updateLongPress() }
+    }
+
+    /// VoiceOver's name for the long press action; empty = "Long press"
+    public var longPressSpokenLabel: String = "" {
+        didSet { updateLongPress() }
+    }
+
     /// The `haptics` prop; PCFloatingActionButton.mm plays it on a press
     public let haptics = PCHaptics()
 
@@ -87,6 +100,8 @@ public final class PCFloatingActionButtonView: UIView {
 
     public var onPress: (() -> Void)?
 
+    public var onLongPress: (() -> Void)?
+
     /// Called when the size the view should take changed, so the Fabric
     /// measurement can be refreshed.
     public var onNeedsRemeasure: (() -> Void)?
@@ -94,6 +109,11 @@ public final class PCFloatingActionButtonView: UIView {
     // MARK: - Internal
 
     private let button = UIButton(type: .system)
+
+    private let largeContentViewer = UILargeContentViewerInteraction()
+
+    /// On the button while `longPressEnabled`
+    private var longPressRecognizer: UILongPressGestureRecognizer?
 
     /// Hidden twin in the extended configuration, measured for the extended size.
     private let sizingButton = UIButton(type: .system)
@@ -144,7 +164,7 @@ public final class PCFloatingActionButtonView: UIView {
         // Viewer, as UIKit's fixed-size bar buttons do
         button.showsLargeContentViewer = true
         button.scalesLargeContentImage = true
-        addInteraction(UILargeContentViewerInteraction())
+        addInteraction(largeContentViewer)
         button.addTarget(self, action: #selector(pressed), for: .touchUpInside)
         button.addTarget(self, action: #selector(touchedDown), for: .touchDown)
         applyConfiguration()
@@ -152,6 +172,42 @@ public final class PCFloatingActionButtonView: UIView {
 
     @objc private func pressed() {
         onPress?()
+    }
+
+    // MARK: - Long press
+
+    private func updateLongPress() {
+        guard longPressEnabled else {
+            if let recognizer = longPressRecognizer {
+                button.removeGestureRecognizer(recognizer)
+                longPressRecognizer = nil
+            }
+            button.accessibilityCustomActions = nil
+            return
+        }
+        if longPressRecognizer == nil {
+            // The system's long-press duration. Once it fires, the button's
+            // touch is cancelled, so the press isn't reported as well. At
+            // the accessibility text sizes the Large Content Viewer takes
+            // the long press first, as Apple's exclusion relationship has it
+            let recognizer = UILongPressGestureRecognizer(target: self, action: #selector(longPressed(_:)))
+            recognizer.require(toFail: largeContentViewer.gestureRecognizerForExclusionRelationship)
+            button.addGestureRecognizer(recognizer)
+            longPressRecognizer = recognizer
+        }
+        longPressRecognizer?.isEnabled = button.isEnabled
+        let name = longPressSpokenLabel.isEmpty ? "Long press" : longPressSpokenLabel
+        button.accessibilityCustomActions = button.isEnabled
+            ? [UIAccessibilityCustomAction(name: name) { [weak self] _ in
+                self?.onLongPress?()
+                return true
+            }]
+            : nil
+    }
+
+    @objc private func longPressed(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began, button.isEnabled else { return }
+        onLongPress?()
     }
 
     /// Readies the haptic for the press that is likely to follow.
