@@ -14,6 +14,7 @@ import {
   AccessibilityInfo,
   Animated,
   BackHandler,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -256,9 +257,11 @@ export function GlassDisclosureCore(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expanded]);
 
-  // Android back closes the panel
+  // Android back closes the panel. Only there: react-native-web's
+  // BackHandler logs an error when a listener is added (#287); web closes
+  // on Escape instead (web/GlassDisclosure)
   useEffect(() => {
-    if (!expanded) return;
+    if (!expanded || Platform.OS !== 'android') return;
     const subscription = BackHandler.addEventListener(
       'hardwareBackPress',
       () => {

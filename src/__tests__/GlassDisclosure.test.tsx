@@ -2,6 +2,7 @@ import {
   AccessibilityInfo,
   BackHandler,
   Dimensions,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -303,6 +304,7 @@ describe('GlassDisclosure', () => {
   });
 
   it('closes on VoiceOver escape and Android back', () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
     const onExpandedChange = jest.fn();
     const remove = jest.fn();
     type Handler = Parameters<typeof BackHandler.addEventListener>[1];
@@ -324,6 +326,16 @@ describe('GlassDisclosure', () => {
     rerender(tree, { expanded: false, onExpandedChange });
     expect(remove).toHaveBeenCalled();
   });
+
+  it.each(['ios', 'web'] as const)(
+    'listens for back only on Android, not on %s',
+    (os) => {
+      jest.replaceProperty(Platform, 'OS', os);
+      const addEventListener = jest.spyOn(BackHandler, 'addEventListener');
+      render({ expanded: true });
+      expect(addEventListener).not.toHaveBeenCalled();
+    }
+  );
 
   it('puts the panel header first and makes the overlay modal while open', () => {
     const tree = render({ expanded: true, headerRight: <Text>More</Text> });
