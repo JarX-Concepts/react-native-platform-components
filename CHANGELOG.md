@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.21.1](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.21.0...v1.21.1) (2026-12-24)
+
+### Bug Fixes
+
+* **glass-disclosure:** keep the pill's glass interactive after it has been open ([54efbf7](https://github.com/JarX-Concepts/react-native-platform-components/commit/54efbf70b4a1d0b1d5572ea3a17310ff6a842b9a)), closes [#284](https://github.com/JarX-Concepts/react-native-platform-components/issues/284)
+
 # [1.21.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.20.0...v1.21.0) (2026-12-24)
 
 ### Bug Fixes
