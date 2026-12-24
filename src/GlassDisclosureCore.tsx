@@ -159,12 +159,16 @@ export function GlassDisclosureCore(
   useEffect(() => setPanelGlass(open && expanded), [open, expanded]);
   const openRef = useRef(open);
   openRef.current = open;
-  // Morph: whether the glass is the resting pill, whose glass reacts to a
-  // touch as a glass button's does (UIGlassEffect.isInteractive; the panel
-  // holds content and stays still). It changes only once a morph has
-  // finished: changing it re-creates the glass effect, which would cut into
-  // the morph (#284).
-  const [pillAtRest, setPillAtRest] = useState(!expanded);
+  // Counts the transitions: a step of one runs only while no other has
+  // started since. An animation's `finished` isn't enough to go on: one can
+  // end unfinished without another transition having begun
+  const transition = useRef(0);
+  useEffect(
+    () => () => {
+      transition.current++;
+    },
+    []
+  );
 
   // Morph: the opacity of what the glass holds. Card: how far the panel is in
   const content = useRef(new Animated.Value(1)).current;
@@ -207,6 +211,9 @@ export function GlassDisclosureCore(
         useNativeDriver: true,
       });
 
+    // Before the stops: a stopped animation calls back at once
+    const id = ++transition.current;
+    const current = () => id === transition.current;
     content.stopAnimation();
     card.stopAnimation();
     backdrop.stopAnimation();
@@ -219,38 +226,28 @@ export function GlassDisclosureCore(
         if (!reopening) content.setValue(0);
         setOpen(true);
         timing(content, 1, CONTENT_IN, reopening ? 0 : CONTENT_IN_DELAY).start(
-          ({ finished }) => {
-            if (!finished) return;
-            setPillAtRest(false);
-            focus(headerRef);
-          }
+          () => current() && focus(headerRef)
         );
       } else {
         setOpen(true);
-        timing(card, 1, CARD_IN).start(
-          ({ finished }) => finished && focus(headerRef)
-        );
+        timing(card, 1, CARD_IN).start(() => current() && focus(headerRef));
       }
       return;
     }
 
     timing(backdrop, 0, BACKDROP_FADE).start();
     if (morphs) {
-      timing(content, 0, CONTENT_OUT).start(({ finished }) => {
-        if (!finished) return;
+      timing(content, 0, CONTENT_OUT).start(() => {
+        if (!current()) return;
         // The glass shrinks back into the pill, whose title fades in
         setOpen(false);
         timing(content, 1, CONTENT_IN, PILL_CONTENT_IN_DELAY).start(
-          ({ finished: shown }) => {
-            if (!shown) return;
-            setPillAtRest(true);
-            focus(pillRef);
-          }
+          () => current() && focus(pillRef)
         );
       });
     } else {
-      timing(card, 0, CARD_OUT).start(({ finished }) => {
-        if (!finished) return;
+      timing(card, 0, CARD_OUT).start(() => {
+        if (!current()) return;
         setOpen(false);
         focus(pillRef);
       });
@@ -464,7 +461,12 @@ export function GlassDisclosureCore(
           style={open ? [styles.panel, panelStyle, styles.clip] : styles.pill}
           cornerStyle={open ? 'concentric' : 'capsule'}
           cornerRadius={PANEL_RADIUS}
-          ios={{ ...glassIos, interactive: pillAtRest }}
+          // The pill's glass reacts to a touch as a glass button's does
+          // (UIGlassEffect.isInteractive); the panel holds content and stays
+          // still. It switches with the shape, in the morph: switched once
+          // the morph has finished, the pill's glass never reacts again
+          // after it has been open (#284)
+          ios={{ ...glassIos, interactive: !open }}
         >
           <Animated.View
             collapsable={false}
