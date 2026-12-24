@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.21.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.20.0...v1.21.0) (2026-12-24)
+
+### Bug Fixes
+
+* **glass-disclosure:** clip only the open panel, not the pressed pill ([7f2ca7d](https://github.com/JarX-Concepts/react-native-platform-components/commit/7f2ca7db4f8d6708b89c234dda472bd5a4c44d5a)), closes [#284](https://github.com/JarX-Concepts/react-native-platform-components/issues/284)
+* **glass-disclosure:** make the closed pill's glass interactive on iOS 26 ([6dc5492](https://github.com/JarX-Concepts/react-native-platform-components/commit/6dc54923c609750c211576f1cf2024da3d5d6876)), closes [#284](https://github.com/JarX-Concepts/react-native-platform-components/issues/284)
+* **selection-menu:** hide the keyboard before an Android list opens ([b4f283c](https://github.com/JarX-Concepts/react-native-platform-components/commit/b4f283cef913a48dd37cf1600230c5d6173fabb2)), closes [#278](https://github.com/JarX-Concepts/react-native-platform-components/issues/278)
+
+### Features
+
+* **scroll-edge-bar:** the iOS 26 scroll edge effect under an app's own header or footer ([e94bda3](https://github.com/JarX-Concepts/react-native-platform-components/commit/e94bda3772c7fca1d27056dcb54d22cf693b59b6)), closes [#280](https://github.com/JarX-Concepts/react-native-platform-components/issues/280)
+
 # [1.20.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.19.0...v1.20.0) (2026-12-22)
 
 ### Bug Fixes
