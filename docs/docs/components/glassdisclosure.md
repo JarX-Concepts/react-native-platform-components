@@ -160,7 +160,7 @@ The indicator scales with the title (Dynamic Type, the font scale) up to `maxFon
 | Android                  | A capsule and a Material 3 card in `colorSurfaceContainerHigh`, with elevation; the card fades and scales in     |
 | Web                      | As Android, in the page's `Canvas` color; Escape also closes it                                                  |
 
-On iOS 26 the closed pill's glass is interactive (`UIGlassEffect.isInteractive`): it grows and shimmers under a press, as a glass button does. The open panel holds content and stays still. The morph's glass switches between the two once a morph has finished, so the switch never cuts into it.
+On iOS 26 the closed pill's glass is interactive (`UIGlassEffect.isInteractive`): it grows and shimmers under a press, as a glass button does. The open panel holds content and stays still. The morph's glass switches between the two with its shape, as the morph starts.
 
 | iOS 26: the capsule grows into the panel, and the content fades in once the glass has grown |
 | --- |

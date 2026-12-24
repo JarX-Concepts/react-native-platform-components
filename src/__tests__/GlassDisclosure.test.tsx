@@ -202,13 +202,26 @@ describe('GlassDisclosure', () => {
     expect(interactive(tree)).toBe(true);
     expect(glass(tree)[0]!.props.ios.effect).toBe('clear');
 
-    // It changes once the morph has finished, never on the morph's render
+    // It switches with the shape, on the morph's render: switched after the
+    // morph, the pill's glass stopped reacting once it had been open (#284)
     rerender(tree, { expanded: true, ios: { effect: 'clear' } });
     expect(glass(tree)[0]!.props.cornerStyle).toBe('concentric');
-    expect(interactive(tree)).toBe(true);
+    expect(interactive(tree)).toBe(false);
     settle();
     expect(interactive(tree)).toBe(false);
 
+    rerender(tree, { expanded: false, ios: { effect: 'clear' } });
+    expect(interactive(tree)).toBe(false);
+    settle();
+    expect(glass(tree)[0]!.props.cornerStyle).toBe('capsule');
+    expect(interactive(tree)).toBe(true);
+
+    // Again, and with a close cut short by opening again
+    rerender(tree, { expanded: true, ios: { effect: 'clear' } });
+    rerender(tree, { expanded: false, ios: { effect: 'clear' } });
+    rerender(tree, { expanded: true, ios: { effect: 'clear' } });
+    settle();
+    expect(interactive(tree)).toBe(false);
     rerender(tree, { expanded: false, ios: { effect: 'clear' } });
     settle();
     expect(glass(tree)[0]!.props.cornerStyle).toBe('capsule');
