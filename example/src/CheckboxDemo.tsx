@@ -98,6 +98,7 @@ export function CheckboxDemo(): React.JSX.Element {
 
   // A screen's own color instead of the theme's
   const [colored, setColored] = useState(true);
+  const [markColored, setMarkColored] = useState(true);
   const [coloredAccount, setColoredAccount] = useState('business');
 
   return (
@@ -337,6 +338,14 @@ export function CheckboxDemo(): React.JSX.Element {
             label="Custom color, indeterminate"
             checked="indeterminate"
             color="#2E7D32"
+          />
+          <Checkbox
+            testID="checkbox-checkmark-color"
+            label="Custom check mark (Android)"
+            checked={markColored}
+            color="#FFC107"
+            android={{ checkmarkColor: '#3E2723' }}
+            onCheckedChange={setMarkColored}
           />
           <Checkbox
             testID="checkbox-color-error"

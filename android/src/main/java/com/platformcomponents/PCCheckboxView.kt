@@ -30,6 +30,7 @@ class PCCheckboxView(context: Context) : PCSelectionHostView(context) {
   var errorText: String = ""
   var interactivity: String = "enabled" // "enabled" | "disabled"
   var color: Int? = null // the box while checked or indeterminate; null = the theme's
+  var checkmarkColor: Int? = null // the mark while checked or indeterminate; null = black/white against color
   var spokenLabel: String = ""
   var testID: String = ""
   var maxFontSizeMultiplier: Float = 0f // < 1 = no cap
@@ -107,6 +108,12 @@ class PCCheckboxView(context: Context) : PCSelectionHostView(context) {
   fun applyColor(value: Int?) {
     if (color == value) return
     color = value
+    applyButtonTint()
+  }
+
+  fun applyCheckmarkColor(value: Int?) {
+    if (checkmarkColor == value) return
+    checkmarkColor = value
     applyButtonTint()
   }
 
@@ -228,16 +235,18 @@ class PCCheckboxView(context: Context) : PCSelectionHostView(context) {
   }
 
   /**
-   * `color` while checked or indeterminate, with a check mark that contrasts
-   * with it; the theme's in every other state.
+   * `color` while checked or indeterminate, with `checkmarkColor` or else a
+   * check mark that contrasts with `color`; the theme's in every other state.
    */
   private fun applyButtonTint() {
     val box = checkbox ?: return
     box.buttonTintList = PCSelectionSupport.withCheckedColor(themeButtonTint, color)
-    // A theme without a check mark tint keeps Material's own drawing
-    val iconTint = themeIconTint ?: return
-    box.buttonIconTintList =
-      PCSelectionSupport.withCheckedColor(iconTint, PCSelectionSupport.checkMarkColor(color))
+    val mark = checkmarkColor ?: PCSelectionSupport.checkMarkColor(color)
+    // A theme without a check mark tint keeps Material's own drawing,
+    // unless the mark has a color of its own
+    val iconTint = themeIconTint
+    if (iconTint == null && checkmarkColor == null) return
+    box.buttonIconTintList = PCSelectionSupport.withCheckedColor(iconTint, mark)
   }
 
   private fun applyAccessibility() {

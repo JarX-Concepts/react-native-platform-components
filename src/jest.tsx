@@ -755,6 +755,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
     maxFontSizeMultiplier,
     accessibilityLabel,
     testID,
+    android: _android,
     ...viewProps
   } = props;
 

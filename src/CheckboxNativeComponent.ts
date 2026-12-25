@@ -51,6 +51,12 @@ export interface CheckboxNativeProps extends ViewProps {
   /** Color of the box while checked or indeterminate; unset = the theme's. */
   color?: ColorValue;
 
+  /**
+   * Android: color of the check mark while checked or indeterminate; unset =
+   * black or white against `color` (the theme's when `color` is unset too).
+   */
+  checkmarkColor?: ColorValue;
+
   /** Label font. */
   labelStyle?: CheckboxLabelStyleProps;
 

@@ -15,6 +15,22 @@ import { normalizeLabelStyle, type LabelStyle } from './labelStyle';
  */
 export type CheckboxState = boolean | 'indeterminate';
 
+/** Android-only props. */
+export interface CheckboxAndroidProps {
+  /**
+   * Color of the check mark (and the indeterminate dash) inside the box
+   * while checked or indeterminate: the checked and indeterminate states of
+   * the `MaterialCheckBox`'s `buttonIconTintList`, as Compose's
+   * `CheckboxColors.checkmarkColor`. Default: black or white, whichever
+   * contrasts more with `color`; with `color` unset, the theme's
+   * (`colorOnPrimary`). The disabled and error looks keep the theme's.
+   *
+   * Android only: iOS's mark is cut out of the `checkmark.circle.fill`
+   * symbol, and browsers pick a mark that contrasts with `accent-color`.
+   */
+  checkmarkColor?: ColorValue;
+}
+
 export interface CheckboxProps extends ViewProps {
   /**
    * The controlled state. The checkbox shows what the prop says: a tap
@@ -47,7 +63,8 @@ export interface CheckboxProps extends ViewProps {
    *
    * iOS: the color of the `checkmark.circle.fill` / `minus.circle.fill`
    * symbol. Android: `buttonTintList` (checked and indeterminate), with a
-   * black or white check mark, whichever contrasts more with `color`.
+   * black or white check mark, whichever contrasts more with `color`
+   * (`android.checkmarkColor` sets your own).
    */
   color?: ColorValue;
 
@@ -91,6 +108,9 @@ export interface CheckboxProps extends ViewProps {
    * `MaterialCheckBox` on Android).
    */
   testID?: string;
+
+  /** Android-only props. */
+  android?: CheckboxAndroidProps;
 }
 
 export function Checkbox(props: CheckboxProps): React.ReactElement {
@@ -109,6 +129,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
     maxFontSizeMultiplier,
     accessibilityLabel,
     testID,
+    android,
     ...viewProps
   } = props;
 
@@ -151,6 +172,7 @@ export function Checkbox(props: CheckboxProps): React.ReactElement {
       errorTextDisplay={inFooter ? 'accessibility' : 'inline'}
       interactivity={disabled ? 'disabled' : 'enabled'}
       color={color}
+      checkmarkColor={android?.checkmarkColor}
       labelStyle={nativeLabelStyle}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? 0}
       spokenLabel={accessibilityLabel ?? ''}

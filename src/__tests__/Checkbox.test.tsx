@@ -50,6 +50,7 @@ describe('Checkbox', () => {
     expect(props.errorText).toBe('');
     expect(props.interactivity).toBe('enabled');
     expect(props.color).toBeUndefined();
+    expect(props.checkmarkColor).toBeUndefined();
     expect(props.labelStyle).toBeUndefined();
     expect(props.maxFontSizeMultiplier).toBe(0);
     expect(props.spokenLabel).toBe('');
@@ -87,6 +88,20 @@ describe('Checkbox', () => {
       fontStyle: 'italic',
     });
     act(() => tree.unmount());
+  });
+
+  it('maps android.checkmarkColor, and leaves android off the host view', () => {
+    render(
+      <Checkbox
+        checked
+        color="#FFEB3B"
+        android={{ checkmarkColor: '#1A237E' }}
+      />
+    );
+    const props = lastProps(NativeCheckbox);
+    expect(props.color).toBe('#FFEB3B');
+    expect(props.checkmarkColor).toBe('#1A237E');
+    expect(props.android).toBeUndefined();
   });
 
   it('maps the checked, indeterminate, label, disabled and color props', () => {

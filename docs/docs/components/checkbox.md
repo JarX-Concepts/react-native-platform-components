@@ -51,19 +51,20 @@ const [error, setError] = useState<string>();
 
 ### Props
 
-| Prop                    | Type                                                                                           | Description                                                                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `checked`               | `boolean \| 'indeterminate'`                                                                   | The controlled state (required). See [Controlled state](#controlled-state) and [Indeterminate](#indeterminate)                            |
-| `onCheckedChange`       | `(checked: boolean) => void`                                                                   | Called when the user toggles the checkbox, with the state asked for: the opposite of `checked`, and `true` from `'indeterminate'`         |
-| `label`                 | `string`                                                                                       | Text beside the box. It wraps onto as many lines as it needs                                                                              |
-| `disabled`              | `boolean`                                                                                      | Disables the checkbox                                                                                                                     |
-| `color`                 | `ColorValue`                                                                                   | Color of the box while checked or indeterminate. Default: the theme's. See [Colors](#colors)                                              |
-| `error`                 | `boolean \| string`                                                                            | Error state. A string is also the message shown under the label. See [Error](#error)                                                      |
-| `labelStyle`            | `LabelStyle`                                                                                   | The label's font (`fontFamily`, `fontSize`, `fontWeight`, `fontStyle`), as on [Button](/components/button). See [Label font](#label-font) |
-| `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user toggles the checkbox. See [Haptics](/guides/haptics). Default: none                                           |
-| `maxFontSizeMultiplier` | `number`                                                                                       | Largest scale the label may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap               |
-| `accessibilityLabel`    | `string`                                                                                       | Screen-reader label. Defaults to `label`                                                                                                  |
-| `testID`                | `string`                                                                                       | Test identifier, on the element that carries the label, the state and the touches. See [Testing](#testing)                                |
+| Prop                     | Type                                                                                           | Description                                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `checked`                | `boolean \| 'indeterminate'`                                                                   | The controlled state (required). See [Controlled state](#controlled-state) and [Indeterminate](#indeterminate)                            |
+| `onCheckedChange`        | `(checked: boolean) => void`                                                                   | Called when the user toggles the checkbox, with the state asked for: the opposite of `checked`, and `true` from `'indeterminate'`         |
+| `label`                  | `string`                                                                                       | Text beside the box. It wraps onto as many lines as it needs                                                                              |
+| `disabled`               | `boolean`                                                                                      | Disables the checkbox                                                                                                                     |
+| `color`                  | `ColorValue`                                                                                   | Color of the box while checked or indeterminate. Default: the theme's. See [Colors](#colors)                                              |
+| `error`                  | `boolean \| string`                                                                            | Error state. A string is also the message shown under the label. See [Error](#error)                                                      |
+| `labelStyle`             | `LabelStyle`                                                                                   | The label's font (`fontFamily`, `fontSize`, `fontWeight`, `fontStyle`), as on [Button](/components/button). See [Label font](#label-font) |
+| `haptics`                | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user toggles the checkbox. See [Haptics](/guides/haptics). Default: none                                           |
+| `maxFontSizeMultiplier`  | `number`                                                                                       | Largest scale the label may reach with the system text size (Dynamic Type / font scale), as on `Text`. Unset or `0`: no cap               |
+| `accessibilityLabel`     | `string`                                                                                       | Screen-reader label. Defaults to `label`                                                                                                  |
+| `testID`                 | `string`                                                                                       | Test identifier, on the element that carries the label, the state and the touches. See [Testing](#testing)                                |
+| `android.checkmarkColor` | `ColorValue`                                                                                   | Android: color of the check mark while checked or indeterminate. See [Colors](#colors)                                                    |
 
 ### Controlled state
 
@@ -109,8 +110,20 @@ Leave `color` unset to follow the theme: the tint color on iOS, which follows th
 ```
 
 - **iOS**: the color of the `checkmark.circle.fill` / `minus.circle.fill` symbol.
-- **Android**: the checked and indeterminate states of the `MaterialCheckBox`'s `buttonTintList`. The check mark inside the box turns black or white, whichever contrasts more with `color`, so it stays readable in light and dark mode.
+- **Android**: the checked and indeterminate states of the `MaterialCheckBox`'s `buttonTintList`. The check mark inside the box turns black or white, whichever contrasts more with `color`, so it stays readable in light and dark mode. For a branded mark, set `android.checkmarkColor` (Compose's `CheckboxColors.checkmarkColor`): it colors the check mark and the indeterminate dash, with or without `color`. The disabled and error looks keep the theme's.
 - **Web**: the input's `accent-color`.
+
+```tsx
+<Checkbox
+  label="Remember me"
+  checked={remember}
+  onCheckedChange={setRemember}
+  color="#FFC107"
+  android={{ checkmarkColor: '#3E2723' }}
+/>
+```
+
+iOS has no check mark color: the mark is cut out of the symbol, so it shows what is behind the checkbox. Browsers pick a mark that contrasts with `accent-color`.
 
 ### Label font
 
