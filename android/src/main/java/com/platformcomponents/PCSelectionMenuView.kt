@@ -1,5 +1,6 @@
 package com.platformcomponents
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.ColorDrawable
@@ -845,6 +846,9 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
       stylePadding = intArrayOf(actv.paddingStart, actv.paddingTop, actv.paddingEnd, actv.paddingBottom)
     } else {
       // SYSTEM mode: Use custom Spinner with dropdown mode to ensure callbacks fire
+      // The platform Spinner on purpose: we style it ourselves, and
+      // AppCompatSpinner would change its background tint and popup.
+      @SuppressLint("AppCompatCustomView")
       val sp = object : Spinner(context, null, android.R.attr.spinnerStyle, Spinner.MODE_DROPDOWN) {
         override fun setSelection(position: Int, animate: Boolean) {
           val oldPos = selectedItemPosition

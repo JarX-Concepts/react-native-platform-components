@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.annotation.OptIn
 import com.facebook.react.bridge.WritableNativeMap
 import com.facebook.react.uimanager.PixelUtil
 import com.facebook.react.uimanager.ReactCompoundViewGroup
@@ -20,6 +21,7 @@ import com.facebook.react.views.scroll.ReactScrollViewHelper
 import com.facebook.react.views.text.ReactTypefaceUtils
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
+import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import kotlin.math.ceil
@@ -399,6 +401,7 @@ class PCSegmentedControlView(context: Context) :
    * in the button's overlay, so it needs the button's final bounds: attach
    * after the first layout and follow later size changes.
    */
+  @OptIn(markerClass = [ExperimentalBadgeUtils::class])
   private fun attachBadge(button: MaterialButton, segment: Segment) {
     if (segment.badge.isEmpty()) return
 
