@@ -9,8 +9,8 @@ description: "Material navigation rail for React Native: NavigationRailView (Mat
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-navigationrail.gif" height="480" alt="NavigationRail on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-navigationrail.gif" height="480" alt="NavigationRail on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-navigationrail.gif" height="480" alt="NavigationRail on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-navigationrail.gif" height="480" alt="NavigationRail on Android" /></td>
   </tr>
 </table>
 

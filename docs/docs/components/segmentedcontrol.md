@@ -9,8 +9,8 @@ description: 'Native segmented control for React Native: UISegmentedControl on i
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-segmentedcontrol.gif" height="480" alt="SegmentedControl on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-segmentedcontrol.gif" height="480" alt="SegmentedControl on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-segmentedcontrol.gif" height="480" alt="SegmentedControl on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-segmentedcontrol.gif" height="480" alt="SegmentedControl on Android" /></td>
   </tr>
 </table>
 

@@ -9,7 +9,7 @@ description: "Liquid glass for React Native: UIGlassEffect on iOS 26, glass that
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-liquidglass.gif" height="480" alt="LiquidGlass on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-liquidglass.gif" height="480" alt="LiquidGlass on iOS" /></td>
     <td align="center" valign="middle"><em>iOS 26+ only</em><br/><br/>On Android, renders as a<br/>regular View with optional<br/>fallback background color.</td>
   </tr>
 </table>

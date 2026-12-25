@@ -9,8 +9,8 @@ description: 'A native single choice for React Native: Material 3 MaterialRadioB
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-radiogroup.gif" height="480" alt="RadioGroup on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-radiogroup.gif" height="480" alt="RadioGroup on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-radiogroup.gif" height="480" alt="RadioGroup on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-radiogroup.gif" height="480" alt="RadioGroup on Android" /></td>
   </tr>
 </table>
 

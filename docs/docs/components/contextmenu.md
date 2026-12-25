@@ -9,8 +9,8 @@ description: 'Native context menu for React Native: UIContextMenuInteraction on 
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-contextmenu.gif" height="480" alt="ContextMenu on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-contextmenu.gif" height="480" alt="ContextMenu on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-contextmenu.gif" height="480" alt="ContextMenu on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-contextmenu.gif" height="480" alt="ContextMenu on Android" /></td>
   </tr>
 </table>
 

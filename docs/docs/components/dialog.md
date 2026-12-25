@@ -9,8 +9,8 @@ description: 'Native alert dialog for React Native: UIAlertController (.alert) o
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-dialog.gif" height="480" alt="Dialog on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-dialog.gif" height="480" alt="Dialog on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-dialog.gif" height="480" alt="Dialog on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-dialog.gif" height="480" alt="Dialog on Android" /></td>
   </tr>
 </table>
 
