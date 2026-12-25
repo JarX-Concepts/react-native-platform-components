@@ -404,7 +404,6 @@ class PCSegmentedControlView(context: Context) :
   @OptIn(markerClass = [ExperimentalBadgeUtils::class])
   private fun attachBadge(button: MaterialButton, segment: Segment) {
     if (segment.badge.isEmpty()) return
-    button.tooltipText = segment.badge // TEMP: NewApi probe for #277 (API 26), reverted next commit
 
     val inset = (2 * resources.displayMetrics.density).toInt()
     val badge = BadgeDrawable.create(button.context).apply {
