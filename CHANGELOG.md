@@ -1,5 +1,15 @@
 # Changelog
 
+# [1.22.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.21.1...v1.22.0) (2026-12-25)
+
+### Bug Fixes
+
+* **glass-disclosure:** listen for back only on Android ([64a27bc](https://github.com/JarX-Concepts/react-native-platform-components/commit/64a27bc27c1b7706859225e8e7242be36f817be4)), closes [#287](https://github.com/JarX-Concepts/react-native-platform-components/issues/287)
+
+### Features
+
+* **fab:** add onLongPress ([73ffb32](https://github.com/JarX-Concepts/react-native-platform-components/commit/73ffb32e16b0c24e98640a44ebd299ddaa863fcc)), closes [#288](https://github.com/JarX-Concepts/react-native-platform-components/issues/288)
+
 ## [1.21.1](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.21.0...v1.21.1) (2026-12-24)
 
 ### Bug Fixes
