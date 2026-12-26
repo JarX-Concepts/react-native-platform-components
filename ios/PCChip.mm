@@ -52,6 +52,14 @@ static inline bool IconEqual(const PCChipIconStruct &a, const PCChipIconStruct &
   return concreteComponentDescriptorProvider<MeasuringPCChipComponentDescriptor>();
 }
 
+// Fabric hands an unmounted view to the next chip that mounts. It would keep
+// the last chip's UIButton state (configuration, selection, close button),
+// and UIKit can animate from that look to the new one (#291). Every chip gets
+// its own view.
++ (BOOL)shouldBeRecycled {
+  return NO;
+}
+
 - (instancetype)initWithFrame:(CGRect)frame {
   if (self = [super initWithFrame:frame]) {
     // Fabric views seed _props with their own defaults: RCTViewComponentView

@@ -53,6 +53,14 @@ static inline bool IconEqual(
   return concreteComponentDescriptorProvider<MeasuringPCFloatingActionButtonComponentDescriptor>();
 }
 
+// Fabric hands an unmounted view to the next button that mounts. It would
+// keep the last button's state (configuration, shrunk or extended, the linked
+// ScrollView, the long press recognizer and action), and UIKit can animate
+// from that look to the new one (#291). Every button gets its own view.
++ (BOOL)shouldBeRecycled {
+  return NO;
+}
+
 - (instancetype)initWithFrame:(CGRect)frame {
   if (self = [super initWithFrame:frame]) {
     // Fabric views seed _props with their own defaults: RCTViewComponentView
