@@ -138,6 +138,8 @@ The bar takes the tint color on iOS and the Material 3 colors on Android, includ
 
 `barColor` replaces the bar background: the system chrome on iOS before 26, the Material surface container on Android. `'transparent'` puts the bar on your own background. On iOS 26 the bar is always its floating Liquid Glass capsule; `barColor` doesn't replace the glass.
 
+`labelStyle` sets the labels' font. Each field falls back to the bar's own, as on [Button](/components/button#styling): without a `fontWeight` each label keeps its weight, the selected tab's bolder title included (Material's bold active label on Android, semibold on iOS 26 and later); a `fontWeight` applies to every tab.
+
 ### Active indicator and horizontal tabs (Android)
 
 The Material 3 bar marks the selected tab with the active indicator, a pill behind its icon. `android.indicator: false` turns it off, leaving the selected tab to its color. `android.indicatorShape` reshapes it: `'pill'` (the default, fully rounded ends), `'circle'` (a circle the indicator's height across) or a number, the corner radius in dp of a rounded rectangle. `indicatorWidth` and `indicatorHeight` size it in dp; the bar keeps its 80dp height, so an indicator taller than the default 32dp crowds the label.

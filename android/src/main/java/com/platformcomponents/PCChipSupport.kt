@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
-import android.os.Build
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.view.MotionEvent
@@ -15,7 +14,6 @@ import android.widget.FrameLayout
 import androidx.appcompat.R as AppCompatR
 import androidx.core.graphics.ColorUtils
 import com.facebook.react.views.imagehelper.ResourceDrawableIdHelper
-import com.facebook.react.views.text.ReactTypefaceUtils
 import com.google.android.material.R as MaterialR
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
@@ -105,23 +103,7 @@ object PCChipSupport {
   private fun applyLabelStyle(chip: Chip, labelStyle: PCLabelStyle, maxFontSizeMultiplier: Float) {
     if (labelStyle.fontSize > 0) chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelStyle.fontSize)
     PCThemeSupport.capTextSize(chip, maxFontSizeMultiplier)
-    if (!labelStyle.setsTypeface) return
-    val base = chip.typeface
-    val weight = when {
-      labelStyle.fontWeight.isNotEmpty() -> ReactTypefaceUtils.parseFontWeight(labelStyle.fontWeight)
-      // Only a fontStyle: keep the label's medium weight, which React
-      // Native's typeface styles (bold or not) would drop
-      labelStyle.fontFamily.isEmpty() && base != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> base.weight
-      // A family without a weight: its regular face
-      else -> ReactTypefaceUtils.parseFontWeight(null)
-    }
-    chip.typeface = ReactTypefaceUtils.applyStyles(
-      base,
-      ReactTypefaceUtils.parseFontStyle(labelStyle.fontStyle.ifEmpty { null }),
-      weight,
-      labelStyle.fontFamily.ifEmpty { null },
-      chip.context.assets
-    )
+    PCButtonSupport.applyTypeface(chip, labelStyle.fontFamily, labelStyle.fontWeight, labelStyle.fontStyle)
   }
 
   /**

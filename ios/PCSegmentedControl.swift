@@ -98,6 +98,14 @@ public final class PCSegmentedControlView: UIControl {
         }
     }
 
+    /// The selected segment's label font; nil uses `labelFont`
+    public var selectedLabelFont: UIFont? {
+        didSet {
+            updateTitleAttributes()
+            invalidateIntrinsicContentSize()
+        }
+    }
+
     /// Badge background; nil = system red
     public var badgeBackgroundColor: UIColor? { didSet { updateBadgeColors() } }
 
@@ -393,7 +401,9 @@ public final class PCSegmentedControlView: UIControl {
 
         if let labelFont {
             normal[.font] = labelFont
-            selected[.font] = labelFont
+        }
+        if let selectedFont = selectedLabelFont ?? labelFont {
+            selected[.font] = selectedFont
         }
         if let inactiveTintColor {
             normal[.foregroundColor] = inactiveTintColor

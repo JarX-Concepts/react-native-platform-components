@@ -200,7 +200,7 @@ The control is as wide as its segments, and a column stretches it across its wid
 
 ### Styling
 
-Colors take any React Native `ColorValue` (hex, `rgba()`, named colors, `PlatformColor`, `DynamicColorIOS`). Fonts follow the `Text` style conventions, and each field falls back to the platform default.
+Colors take any React Native `ColorValue` (hex, `rgba()`, named colors, `PlatformColor`, `DynamicColorIOS`). Fonts follow the `Text` style conventions, and each field falls back to the platform default. Without a `fontWeight` each label keeps its weight, as on [Button](/components/button#styling), including the medium title of the selected segment on iOS; a `fontWeight` applies to every segment.
 
 ```tsx
 <SegmentedControl

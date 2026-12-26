@@ -16,7 +16,6 @@ import androidx.core.view.MenuItemCompat
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.views.imagehelper.ResourceDrawableIdHelper
-import com.facebook.react.views.text.ReactTypefaceUtils
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.shape.RelativeCornerSize
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -270,15 +269,7 @@ object PCNavigationBarSupport {
       if (font.size > 0) {
         view.setTextSize(if (scales) TypedValue.COMPLEX_UNIT_SP else TypedValue.COMPLEX_UNIT_DIP, font.size)
       }
-      if (font.family.isNotEmpty() || font.weight.isNotEmpty() || font.style.isNotEmpty()) {
-        view.typeface = ReactTypefaceUtils.applyStyles(
-          view.typeface,
-          ReactTypefaceUtils.parseFontStyle(font.style.ifEmpty { null }),
-          ReactTypefaceUtils.parseFontWeight(font.weight.ifEmpty { null }),
-          font.family.ifEmpty { null },
-          view.context.assets
-        )
-      }
+      PCButtonSupport.applyTypeface(view, font.family, font.weight, font.style)
       if (scales) PCThemeSupport.capTextSize(view, font.maxFontSizeMultiplier)
     } else if (view is ViewGroup) {
       for (i in 0 until view.childCount) styleLabels(view.getChildAt(i), font, scales)

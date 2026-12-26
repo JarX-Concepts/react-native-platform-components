@@ -21,6 +21,7 @@
 #import "PCSegmentedControlComponentDescriptors-custom.h"
 #import "PCSegmentedControlShadowNode-custom.h"
 #import "PCSegmentedControlState-custom.h"
+#import "PCLabelStyleFont.h"
 
 using namespace facebook::react;
 
@@ -56,23 +57,15 @@ static inline bool LabelStyleEqual(
          a.fontWeight == b.fontWeight && a.fontStyle == b.fontStyle;
 }
 
-/// Builds the label font from RN-style font props, or nil when every field is
-/// unset so the control keeps the system font.
+/// The label font of a `labelStyle` over the control's titles at `weight`, or
+/// nil when every field is unset so the control keeps the system font.
+/// UISegmentedControl titles are 13pt, regular and medium when selected; a
+/// lone fontWeight or fontStyle keeps that size, and without a fontWeight
+/// each state keeps its weight.
 static UIFont *FontFromLabelStyle(
-    const facebook::react::PCSegmentedControlLabelStyleStruct &style) {
-  if (style.fontFamily.empty() && style.fontSize <= 0 &&
-      style.fontWeight.empty() && style.fontStyle.empty()) {
-    return nil;
-  }
-  // UISegmentedControl titles default to 13pt; start there so a lone
-  // fontWeight or fontStyle doesn't change the size.
-  return [RCTFont updateFont:[UIFont systemFontOfSize:13]
-                  withFamily:NSStringFromStd(style.fontFamily, nil)
-                        size:style.fontSize > 0 ? @(style.fontSize) : nil
-                      weight:NSStringFromStd(style.fontWeight, nil)
-                       style:NSStringFromStd(style.fontStyle, nil)
-                     variant:nil
-             scaleMultiplier:1.0];
+    const facebook::react::PCSegmentedControlLabelStyleStruct &style,
+    UIFontWeight weight) {
+  return platformcomponents::PCLabelStyleFontOver([UIFont systemFontOfSize:13 weight:weight], style);
 }
 } // namespace
 
@@ -216,7 +209,8 @@ static UIFont *FontFromLabelStyle(
 
   // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}
   if (!prevProps || !LabelStyleEqual(newProps.labelStyle, prevProps->labelStyle)) {
-    _view.labelFont = FontFromLabelStyle(newProps.labelStyle);
+    _view.selectedLabelFont = FontFromLabelStyle(newProps.labelStyle, UIFontWeightMedium);
+    _view.labelFont = FontFromLabelStyle(newProps.labelStyle, UIFontWeightRegular);
   }
 
   if (!prevProps || newProps.haptics != prevProps->haptics) {

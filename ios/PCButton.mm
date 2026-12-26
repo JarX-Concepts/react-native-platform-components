@@ -21,6 +21,7 @@
 #import "PCButtonComponentDescriptors-custom.h"
 #import "PCButtonShadowNode-custom.h"
 #import "PCButtonState-custom.h"
+#import "PCLabelStyleFont.h"
 #import "PCMenuItems.h"
 #import "PCStateSizeRequest.h"
 
@@ -44,27 +45,12 @@ static inline bool LabelStyleEqual(
          a.fontWeight == b.fontWeight && a.fontStyle == b.fontStyle;
 }
 
-/// Builds the label font from RN-style font props, or nil when every field is
-/// unset so the button keeps the configuration's font. The font is built at
-/// the default text size (the body style's size without a fontSize); the view
-/// scales it with Dynamic Type, capped at maxFontSizeMultiplier.
+/// The label font of a `labelStyle`, or nil when every field is unset so the
+/// button keeps the configuration's font. UIButton titles default to the
+/// body style at regular weight; the font is built at the default text size
+/// and the view scales it with Dynamic Type, capped at maxFontSizeMultiplier.
 static UIFont *FontFromLabelStyle(const PCButtonLabelStyleStruct &style) {
-  if (style.fontFamily.empty() && style.fontSize <= 0 &&
-      style.fontWeight.empty() && style.fontStyle.empty()) {
-    return nil;
-  }
-  // UIButton titles default to the body text style; start there so a lone
-  // fontWeight or fontStyle doesn't change the size.
-  UITraitCollection *defaultSize =
-      [UITraitCollection traitCollectionWithPreferredContentSizeCategory:UIContentSizeCategoryLarge];
-  return [RCTFont updateFont:[UIFont preferredFontForTextStyle:UIFontTextStyleBody
-                                 compatibleWithTraitCollection:defaultSize]
-                  withFamily:NSStringFromStd(style.fontFamily, nil)
-                        size:style.fontSize > 0 ? @(style.fontSize) : nil
-                      weight:NSStringFromStd(style.fontWeight, nil)
-                       style:NSStringFromStd(style.fontStyle, nil)
-                     variant:nil
-             scaleMultiplier:1.0];
+  return platformcomponents::PCBodyLabelFont(style);
 }
 } // namespace
 

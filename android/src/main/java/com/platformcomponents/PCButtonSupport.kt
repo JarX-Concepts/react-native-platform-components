@@ -1,7 +1,9 @@
 package com.platformcomponents
 
+import android.content.res.AssetManager
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.util.TypedValue
@@ -82,15 +84,46 @@ object PCButtonSupport {
     if (size > 0) {
       button.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
     }
-    if (family.isNotEmpty() || weight.isNotEmpty() || style.isNotEmpty()) {
-      button.typeface = ReactTypefaceUtils.applyStyles(
-        button.typeface,
-        ReactTypefaceUtils.parseFontStyle(style.ifEmpty { null }),
-        ReactTypefaceUtils.parseFontWeight(weight.ifEmpty { null }),
-        family.ifEmpty { null },
-        button.context.assets
-      )
+    applyTypeface(button, family, weight, style)
+  }
+
+  /**
+   * Applies a label font's family, weight and style to [view] over its
+   * default typeface, the one it had before the first call; all three empty
+   * put the default back. See [labelTypeface] for how unset fields resolve.
+   */
+  fun applyTypeface(view: TextView, family: String, weight: String, style: String) {
+    val saved = view.getTag(R.id.pc_default_typeface) as? Typeface
+    if (family.isEmpty() && weight.isEmpty() && style.isEmpty()) {
+      if (saved != null) view.typeface = saved
+      return
     }
+    val base = saved ?: (view.typeface ?: Typeface.DEFAULT).also {
+      view.setTag(R.id.pc_default_typeface, it)
+    }
+    view.typeface = labelTypeface(base, family, weight, style, view.context.assets)
+  }
+
+  /**
+   * A label font's family, weight and style over the label's default
+   * typeface [base]. Unset fields keep the default: without a fontWeight the
+   * label keeps [base]'s weight, which React Native's typeface styles would
+   * drop to regular (Material's medium labels, #229), and without a
+   * fontStyle its slant. A fontFamily without a fontWeight takes the
+   * family's regular face, as React Native's Text does.
+   */
+  fun labelTypeface(base: Typeface, family: String, weight: String, style: String, assets: AssetManager): Typeface {
+    val resolvedWeight = when {
+      weight.isNotEmpty() -> ReactTypefaceUtils.parseFontWeight(weight)
+      family.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> base.weight
+      else -> ReactTypefaceUtils.parseFontWeight(null)
+    }
+    val resolvedStyle = when {
+      style.isNotEmpty() -> ReactTypefaceUtils.parseFontStyle(style)
+      family.isEmpty() && base.isItalic -> Typeface.ITALIC
+      else -> ReactTypefaceUtils.parseFontStyle(null)
+    }
+    return ReactTypefaceUtils.applyStyles(base, resolvedStyle, resolvedWeight, family.ifEmpty { null }, assets)
   }
 
   /**

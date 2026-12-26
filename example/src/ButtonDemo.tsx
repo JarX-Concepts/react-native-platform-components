@@ -239,6 +239,8 @@ const CUSTOM_STYLE = {
   android: { rippleColor: 'rgba(255, 255, 255, 0.3)' },
 };
 
+const ITALIC_LABEL = { fontStyle: 'italic' as const };
+
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
@@ -564,6 +566,17 @@ export function ButtonDemo(): React.JSX.Element {
             disabled
           />
           <Button label="Default disabled" {...common} disabled />
+        </View>
+        <Divider />
+        {/* A fontStyle alone keeps the label's default weight (#229) */}
+        <View style={styles.wrap}>
+          <Button testID="button-label-default" label="Label" {...common} />
+          <Button
+            testID="button-label-italic"
+            label="Label"
+            labelStyle={ITALIC_LABEL}
+            {...common}
+          />
         </View>
         <Divider />
         <Row label="Custom style">
