@@ -103,6 +103,14 @@ static UIFont *FontFromLabelStyle(const PCButtonGroupLabelStyleStruct &style) {
   return concreteComponentDescriptorProvider<MeasuringPCButtonGroupComponentDescriptor>();
 }
 
+// Fabric hands an unmounted view to the next group (or SplitButton) that
+// mounts. It would keep the last group's buttons, their configurations,
+// selection and overflow menu, and UIKit can animate from that look to the
+// new one (#291). Every group gets its own view.
++ (BOOL)shouldBeRecycled {
+  return NO;
+}
+
 - (instancetype)initWithFrame:(CGRect)frame {
   if (self = [super initWithFrame:frame]) {
     // Fabric views seed _props with their own defaults: RCTViewComponentView

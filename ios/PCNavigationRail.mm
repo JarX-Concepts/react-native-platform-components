@@ -97,6 +97,13 @@ static UIFont *FontFromLabelStyle(const PCNavigationRailLabelStyleStruct &style)
   return concreteComponentDescriptorProvider<MeasuringPCNavigationRailComponentDescriptor>();
 }
 
+// Fabric hands an unmounted view to the next rail that mounts. It would keep
+// the last rail's item buttons, selection and expanded state, and UIKit can
+// animate from that look to the new one (#291). Every rail gets its own view.
++ (BOOL)shouldBeRecycled {
+  return NO;
+}
+
 - (instancetype)initWithFrame:(CGRect)frame {
   if (self = [super initWithFrame:frame]) {
     // Fabric views seed _props with their own defaults: RCTViewComponentView

@@ -65,6 +65,14 @@ static inline NSString *ToNSString(const std::string &value) {
       MeasuringPCSelectionMenuComponentDescriptor>();
 }
 
+// Fabric hands an unmounted view to the next menu that mounts. It would keep
+// the last menu's field (its UIButton configuration and menu) and options,
+// and UIKit can animate from that look to the new one (#291). Every menu gets
+// its own view.
++ (BOOL)shouldBeRecycled {
+  return NO;
+}
+
 - (instancetype)initWithFrame:(CGRect)frame {
   if (self = [super initWithFrame:frame]) {
     // Fabric views seed _props with their own defaults: RCTViewComponentView

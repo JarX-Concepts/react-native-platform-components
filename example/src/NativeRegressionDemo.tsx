@@ -42,6 +42,7 @@ const CASES = [
   { label: 'Glass fade', value: 'fade' },
   { label: 'Loading', value: 'loading' },
   { label: 'Size', value: 'size' },
+  { label: 'Recycle', value: 'recycle' },
 ] as const;
 
 // #244: loading buttons, in every glass variant and two regular ones, as is,
@@ -902,6 +903,205 @@ function SizeRoundTripCase() {
   );
 }
 
+// #291: Fabric hands a view that unmounted to the next one of its kind that
+// mounts. Each swap unmounts one set of controls as the other mounts, which
+// is when a recycled view would pass one set's look to the other. None may
+// show the other set's look, even for a frame: record the screen while
+// swapping to check.
+const RECYCLE_MENU = [{ id: 'copy', title: 'Copy' }];
+const RECYCLE_TABS = [
+  {
+    label: 'Set A',
+    value: 'a',
+    testID: 'regression-recycle-tab-a',
+    icon: { ios: 'a.circle', android: 'looks_one' },
+  },
+  {
+    label: 'Set B',
+    value: 'b',
+    testID: 'regression-recycle-tab-b',
+    icon: { ios: 'b.circle', android: 'looks_two' },
+  },
+];
+function RecycleCase() {
+  const [screen, setScreen] = useState<'a' | 'b'>('a');
+  const [auto, setAuto] = useState(false);
+  const [swaps, setSwaps] = useState(0);
+  useEffect(() => {
+    if (!auto) return;
+    const timer = setInterval(() => {
+      setScreen((value) => (value === 'a' ? 'b' : 'a'));
+      setSwaps((count) => count + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [auto]);
+  return (
+    <Section title="Recycled views">
+      <View style={styles.content}>
+        <View style={styles.actions}>
+          <PillButton
+            testID="regression-recycle-swap"
+            label={screen === 'a' ? 'Show B' : 'Show A'}
+            onPress={() => {
+              setScreen((value) => (value === 'a' ? 'b' : 'a'));
+              setSwaps((count) => count + 1);
+            }}
+          />
+          <PillButton
+            testID="regression-recycle-auto"
+            label={auto ? 'Stop' : 'Swap every second'}
+            onPress={() => setAuto((value) => !value)}
+          />
+        </View>
+        {/* A tab bar switches the set, as an app's tabs do */}
+        <TabBar
+          testID="regression-recycle-tabs"
+          items={RECYCLE_TABS}
+          selectedValue={screen}
+          onSelect={(value) => {
+            setScreen(value === 'b' ? 'b' : 'a');
+            setSwaps((count) => count + 1);
+          }}
+          labelVisibility="labeled"
+        />
+        <Status id="regression-recycle-screen">
+          Screen: {screen.toUpperCase()} · swaps: {swaps}
+        </Status>
+      </View>
+      {screen === 'a' ? (
+        <View key="a" testID="regression-recycle-a" style={styles.content}>
+          <View style={styles.loadingRow}>
+            <Button
+              testID="regression-recycle-a-pay"
+              label="Pay bill now"
+              color="#00897B"
+              haptics="success"
+            />
+            <Button
+              testID="regression-recycle-a-icon"
+              icon={{ ios: 'heart.fill', android: 'favorite' }}
+              accessibilityLabel="Like"
+              color="#00897B"
+              shape="round"
+            />
+            <Button
+              testID="regression-recycle-a-toggle"
+              label="Following"
+              icon={{ ios: 'checkmark', android: 'check' }}
+              variant="tonal"
+              selected
+              onSelectedChange={() => {}}
+            />
+            <Button
+              testID="regression-recycle-a-menu"
+              label="Share"
+              color="#C2185B"
+              menu={RECYCLE_MENU}
+            />
+          </View>
+          <View style={styles.loadingRow}>
+            <Chip
+              testID="regression-recycle-a-chip"
+              label="Selected chip"
+              variant="filter"
+              selected
+              onPress={() => {}}
+            />
+            <Chip
+              testID="regression-recycle-a-chip-close"
+              label="Closable"
+              closeIcon
+              onClose={() => {}}
+            />
+          </View>
+          <ButtonGroup
+            testID="regression-recycle-a-group"
+            buttons={BUTTONS}
+            selection="single"
+            selectedValues={['first']}
+            color="#00897B"
+          />
+          <SplitButton
+            testID="regression-recycle-a-split"
+            label="Send now"
+            color="#00897B"
+            menu={RECYCLE_MENU}
+          />
+          <View style={styles.loadingRow}>
+            <Switch testID="regression-recycle-a-switch" value />
+            <Checkbox testID="regression-recycle-a-checkbox" checked />
+          </View>
+          <FloatingActionButton
+            testID="regression-recycle-a-fab"
+            icon={{ ios: 'pencil', android: 'edit' }}
+            label="Compose email"
+            extended
+            color="#00897B"
+            onLongPress={() => {}}
+          />
+        </View>
+      ) : (
+        <View key="b" testID="regression-recycle-b" style={styles.content}>
+          <View style={styles.loadingRow}>
+            <Button
+              testID="regression-recycle-b-schedule"
+              label="Schedule a meeting"
+              variant="text"
+            />
+            <Button
+              testID="regression-recycle-b-settings"
+              icon={{ ios: 'gearshape', android: 'settings' }}
+              accessibilityLabel="Settings"
+              variant="text"
+            />
+            <Button
+              testID="regression-recycle-b-later"
+              label="Later"
+              variant="text"
+            />
+            <Button
+              testID="regression-recycle-b-more"
+              label="More"
+              variant="outlined"
+            />
+          </View>
+          <View style={styles.loadingRow}>
+            <Chip
+              testID="regression-recycle-b-chip"
+              label="Plain chip"
+              variant="filter"
+              selected={false}
+              onPress={() => {}}
+            />
+            <Chip testID="regression-recycle-b-chip-plain" label="Assist" />
+          </View>
+          <ButtonGroup
+            testID="regression-recycle-b-group"
+            buttons={BUTTONS}
+            variant="outlined"
+          />
+          <SplitButton
+            testID="regression-recycle-b-split"
+            label="Save draft"
+            variant="outlined"
+            menu={RECYCLE_MENU}
+          />
+          <View style={styles.loadingRow}>
+            <Switch testID="regression-recycle-b-switch" value={false} />
+            <Checkbox testID="regression-recycle-b-checkbox" checked={false} />
+          </View>
+          <FloatingActionButton
+            testID="regression-recycle-b-fab"
+            icon={{ ios: 'plus', android: 'add' }}
+            accessibilityLabel="Add"
+            size="small"
+          />
+        </View>
+      )}
+    </Section>
+  );
+}
+
 /** Isolated edge cases for native regression tests and manual inspection. */
 export function NativeRegressionDemo() {
   const [activeCase, setActiveCase] =
@@ -938,6 +1138,7 @@ export function NativeRegressionDemo() {
       {activeCase === 'fade' && <GlassFadeCase />}
       {activeCase === 'loading' && <LoadingCase />}
       {activeCase === 'size' && <SizeRoundTripCase />}
+      {activeCase === 'recycle' && <RecycleCase />}
     </>
   );
 }

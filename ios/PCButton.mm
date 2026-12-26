@@ -84,6 +84,14 @@ static UIFont *FontFromLabelStyle(const PCButtonLabelStyleStruct &style) {
   return concreteComponentDescriptorProvider<MeasuringPCButtonComponentDescriptor>();
 }
 
+// Fabric hands an unmounted view to the next button that mounts. It would
+// keep the last button's UIButton state (configuration, menu, toggle, large
+// content, menu callbacks still on their way), and UIKit can animate from that
+// look to the new one (#291). Every button gets its own view.
++ (BOOL)shouldBeRecycled {
+  return NO;
+}
+
 - (instancetype)initWithFrame:(CGRect)frame {
   if (self = [super initWithFrame:frame]) {
     // Fabric views seed _props with their own defaults: RCTViewComponentView
