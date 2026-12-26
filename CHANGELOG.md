@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.23.1](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.23.0...v1.23.1) (2026-12-26)
+
+### Bug Fixes
+
+* **readme:** ship the showreel as an animated WebP under camo's 5 MiB limit ([2b0a67f](https://github.com/JarX-Concepts/react-native-platform-components/commit/2b0a67f2b6f03c18809f7930b60ec81f84f7a2c2)), closes [#292](https://github.com/JarX-Concepts/react-native-platform-components/issues/292)
+
 # [1.23.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.22.0...v1.23.0) (2026-12-26)
 
 ### Bug Fixes
