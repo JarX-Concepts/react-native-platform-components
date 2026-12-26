@@ -21,6 +21,7 @@
 #import "PCTabBarComponentDescriptors-custom.h"
 #import "PCTabBarShadowNode-custom.h"
 #import "PCTabBarState-custom.h"
+#import "PCLabelStyleFont.h"
 #import "PCStateSizeRequest.h"
 
 using namespace facebook::react;
@@ -58,22 +59,21 @@ static inline bool LabelStyleEqual(
          a.fontWeight == b.fontWeight && a.fontStyle == b.fontStyle;
 }
 
-/// Builds the label font from RN-style font props, or nil when every field is
-/// unset so the bar keeps the system font.
-static UIFont *FontFromLabelStyle(const PCTabBarLabelStyleStruct &style) {
-  if (style.fontFamily.empty() && style.fontSize <= 0 &&
-      style.fontWeight.empty() && style.fontStyle.empty()) {
-    return nil;
+/// The label font of a `labelStyle` over the bar's titles at `weight`, or nil
+/// when every field is unset so the bar keeps the system font. Tab bar titles
+/// are 10pt medium, and semibold when selected on iOS 26 and later; a lone
+/// fontWeight or fontStyle keeps that size, and without a fontWeight each
+/// state keeps its weight.
+static UIFont *FontFromLabelStyle(const PCTabBarLabelStyleStruct &style, UIFontWeight weight) {
+  return platformcomponents::PCLabelStyleFontOver([UIFont systemFontOfSize:10 weight:weight], style);
+}
+
+/// The weight of the selected tab's title.
+static UIFontWeight SelectedTitleWeight() {
+  if (@available(iOS 26.0, *)) {
+    return UIFontWeightSemibold;
   }
-  // Tab bar titles default to 10pt medium; start there so a lone fontWeight
-  // or fontStyle doesn't change the size.
-  return [RCTFont updateFont:[UIFont systemFontOfSize:10 weight:UIFontWeightMedium]
-                  withFamily:NSStringFromStd(style.fontFamily, nil)
-                        size:style.fontSize > 0 ? @(style.fontSize) : nil
-                      weight:NSStringFromStd(style.fontWeight, nil)
-                       style:NSStringFromStd(style.fontStyle, nil)
-                     variant:nil
-             scaleMultiplier:1.0];
+  return UIFontWeightMedium;
 }
 } // namespace
 
@@ -220,7 +220,8 @@ static UIFont *FontFromLabelStyle(const PCTabBarLabelStyleStruct &style) {
   }
 
   if (!prevProps || !LabelStyleEqual(newProps.labelStyle, prevProps->labelStyle)) {
-    _view.labelFont = FontFromLabelStyle(newProps.labelStyle);
+    _view.selectedLabelFont = FontFromLabelStyle(newProps.labelStyle, SelectedTitleWeight());
+    _view.labelFont = FontFromLabelStyle(newProps.labelStyle, UIFontWeightMedium);
   }
 
   if (!prevProps || newProps.minimizeBehavior != prevProps->minimizeBehavior) {

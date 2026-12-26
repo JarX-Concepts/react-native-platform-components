@@ -67,6 +67,8 @@ public final class PCTabBarView: UIView, UITabBarDelegate, UITabBarControllerDel
 
     /// Label font; nil keeps the system font
     public var labelFont: UIFont? { didSet { applyAppearance() } }
+    /// The selected tab's label font; nil uses `labelFont`
+    public var selectedLabelFont: UIFont? { didSet { applyAppearance() } }
 
     /// iOS 26: "" (a standalone bar) | "automatic" | "never" | "onScrollDown"
     /// | "onScrollUp". Any value but "" hosts the bar in a UITabBarController,
@@ -295,9 +297,9 @@ public final class PCTabBarView: UIView, UITabBarDelegate, UITabBarControllerDel
         }
 
         for layout in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
-            style(layout.normal, color: inactiveTintColor)
-            style(layout.selected, color: activeTintColor)
-            style(layout.disabled, color: nil)
+            style(layout.normal, color: inactiveTintColor, font: labelFont)
+            style(layout.selected, color: activeTintColor, font: selectedLabelFont ?? labelFont)
+            style(layout.disabled, color: nil, font: labelFont)
         }
 
         activeBar.standardAppearance = appearance
@@ -308,14 +310,14 @@ public final class PCTabBarView: UIView, UITabBarDelegate, UITabBarControllerDel
         onNeedsRemeasure?()
     }
 
-    private func style(_ state: UITabBarItemStateAppearance, color: UIColor?) {
+    private func style(_ state: UITabBarItemStateAppearance, color: UIColor?, font: UIFont?) {
         var attributes: [NSAttributedString.Key: Any] = [:]
         if let color {
             state.iconColor = color
             attributes[.foregroundColor] = color
         }
-        if let labelFont {
-            attributes[.font] = labelFont
+        if let font {
+            attributes[.font] = font
         }
         if !attributes.isEmpty {
             state.titleTextAttributes = attributes

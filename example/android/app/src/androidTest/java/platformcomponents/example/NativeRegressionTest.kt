@@ -5,7 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.SystemClock
 import android.util.Base64
 import android.view.Gravity
@@ -65,9 +67,12 @@ import com.platformcomponents.PCChipView
 import com.platformcomponents.PCButtonSupport
 import com.platformcomponents.PCContextMenuView
 import com.platformcomponents.PCImageLoader
+import com.platformcomponents.PCLabelStyle
 import com.platformcomponents.PCNavigationBarSupport
 import com.platformcomponents.PCNavigationRailView
 import com.platformcomponents.PCProgressIndicatorView
+import com.platformcomponents.PCRadioButtonView
+import com.platformcomponents.PCRadioGroupView
 import com.platformcomponents.PCSegmentedControlView
 import com.platformcomponents.PCSelectionMenuView
 import com.platformcomponents.PCSwitchView
@@ -85,6 +90,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -1339,6 +1345,137 @@ class NativeRegressionTest {
         assertIconColor(bar, 1, Color.BLUE)
         assertIconColor(bar, 2, Color.YELLOW)
       }
+    }
+  }
+
+  /**
+   * #229: a labelStyle without a fontWeight keeps each component's own label
+   * weight (Material's medium on buttons, segments and navigation labels,
+   * regular on selection controls), with or without a fontStyle. A
+   * fontFamily without a fontWeight takes the family's regular face, and a
+   * fontWeight wins. Clearing the labelStyle puts the default face back.
+   */
+  @Test
+  fun labelStyleWithoutAWeightKeepsTheDefaultWeight() {
+    assumeTrue("Typeface.weight needs API 28", Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+    val label = "Label"
+    val navItem = PCNavigationBarSupport.Item(label, label, false, PCButtonSupport.NO_ICON, PCButtonSupport.NO_ICON, "", "", "")
+    val builders: List<Pair<String, (String, String, String) -> View>> = listOf(
+      "Button" to { family, weight, style ->
+        PCButtonView(activity).apply { applyLabel(label); applyLabelStyle(family, 0f, weight, style) }
+      },
+      "ButtonGroup" to { family, weight, style ->
+        PCButtonGroupView(activity).apply {
+          applyItems(listOf(PCButtonGroupView.Item(label, label, false, PCButtonSupport.NO_ICON, "")))
+          applyLabelStyle(family, 0f, weight, style)
+        }
+      },
+      "SegmentedControl" to { family, weight, style ->
+        PCSegmentedControlView(activity).apply {
+          applySegments(listOf(segment(label)))
+          applyLabelStyle(family, 0f, weight, style)
+        }
+      },
+      "TabBar" to { family, weight, style ->
+        PCTabBarView(activity).apply {
+          applyTabs(listOf(navItem))
+          applyLabelFont(PCNavigationBarSupport.LabelFont(family, 0f, weight, style))
+        }
+      },
+      "NavigationRail" to { family, weight, style ->
+        PCNavigationRailView(activity).apply {
+          applyItems(listOf(navItem))
+          applyLabelFont(PCNavigationBarSupport.LabelFont(family, 0f, weight, style))
+        }
+      },
+      "Chip" to { family, weight, style ->
+        PCChipView(activity).apply {
+          applyLabel(label)
+          applyLabelStyle(PCLabelStyle(family, 0f, weight, style)); commit()
+        }
+      },
+      "Checkbox" to { family, weight, style ->
+        PCCheckboxView(activity).apply {
+          applyLabel(label); applyLabelStyle(PCLabelStyle(family, 0f, weight, style)); commit()
+        }
+      },
+      "Switch" to { family, weight, style ->
+        PCSwitchView(activity).apply {
+          applyLabel(label); applyLabelStyle(PCLabelStyle(family, 0f, weight, style)); commit()
+        }
+      },
+      "RadioGroup" to { family, weight, style ->
+        PCRadioGroupView(activity).apply {
+          applyOptions(listOf(PCRadioGroupView.Option(label, label, "", false, "", "")))
+          applyLabelStyle(PCLabelStyle(family, 0f, weight, style)); commit()
+        }
+      },
+      "RadioButton" to { family, weight, style ->
+        PCRadioButtonView(activity).apply {
+          applyLabel(label); applyLabelStyle(family, 0f, weight, style); commit()
+        }
+      }
+    )
+    // Every label TextView's typeface, laid out in the host
+    fun typefaces(view: View): List<Typeface> {
+      onMain { host.addView(view) }
+      settle()
+      lateinit var faces: List<Typeface>
+      onMain {
+        faces = descendants(view).filterIsInstance<TextView>()
+          .filter { it.text.toString() == label }
+          .map { it.typeface ?: Typeface.DEFAULT }
+          .toList()
+        host.removeView(view)
+      }
+      return faces
+    }
+    fun describe(face: Typeface) = "weight ${face.weight}${if (face.isItalic) " italic" else ""}"
+
+    val defaults = mutableMapOf<String, Int>()
+    for ((name, build) in builders) {
+      lateinit var view: View
+      onMain { view = build("", "", "") }
+      val default = typefaces(view)
+      assertTrue("$name must have a label", default.isNotEmpty())
+      defaults[name] = default.first().weight
+      onMain { view = build("", "", "italic") }
+      val italic = typefaces(view)
+      assertEquals("$name's labels", default.size, italic.size)
+      for ((face, plain) in italic.zip(default)) {
+        assertEquals("$name, italic only: ${describe(face)} for ${describe(plain)}", plain.weight, face.weight)
+        assertTrue("$name, italic only: ${describe(face)}", face.isItalic)
+      }
+      onMain { view = build("serif", "", "") }
+      for (face in typefaces(view)) {
+        assertEquals("$name, a family only: ${describe(face)}", 400, face.weight)
+      }
+      onMain { view = build("", "700", "italic") }
+      for (face in typefaces(view)) {
+        assertEquals("$name, bold italic: ${describe(face)}", 700, face.weight)
+        assertTrue("$name, bold italic: ${describe(face)}", face.isItalic)
+      }
+    }
+    // The medium labels are the ones the fix is for
+    for (name in listOf("Button", "ButtonGroup", "SegmentedControl", "TabBar", "NavigationRail", "Chip")) {
+      assertEquals("$name's default label weight ($defaults)", 500, defaults[name])
+    }
+    for (name in listOf("Checkbox", "Switch", "RadioGroup", "RadioButton")) {
+      assertEquals("$name's default label weight ($defaults)", 400, defaults[name])
+    }
+
+    // Restyling a label in place starts from its default face, not the last
+    // labelStyle's, and clearing the style puts that face back
+    onMain {
+      val text = TextView(activity).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+      PCButtonSupport.applyTypeface(text, "", "700", "")
+      assertEquals(700, text.typeface.weight)
+      PCButtonSupport.applyTypeface(text, "", "", "italic")
+      assertEquals(500, text.typeface.weight)
+      assertTrue(text.typeface.isItalic)
+      PCButtonSupport.applyTypeface(text, "", "", "")
+      assertEquals(500, text.typeface.weight)
+      assertFalse(text.typeface.isItalic)
     }
   }
 

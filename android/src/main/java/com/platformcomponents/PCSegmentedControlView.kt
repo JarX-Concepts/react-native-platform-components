@@ -5,7 +5,6 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.text.TextUtils
-import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
@@ -17,7 +16,6 @@ import com.facebook.react.uimanager.ReactCompoundViewGroup
 import com.facebook.react.uimanager.StateWrapper
 import com.facebook.react.views.imagehelper.ResourceDrawableIdHelper
 import com.facebook.react.views.scroll.ReactScrollViewHelper
-import com.facebook.react.views.text.ReactTypefaceUtils
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.button.MaterialButton
@@ -461,18 +459,7 @@ class PCSegmentedControlView(context: Context) :
     rippleColor?.let { button.rippleColor = ColorStateList.valueOf(it) }
     strokeColor?.let { button.strokeColor = ColorStateList.valueOf(it) }
 
-    if (labelFontSize > 0) {
-      button.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelFontSize)
-    }
-    if (labelFontFamily.isNotEmpty() || labelFontWeight.isNotEmpty() || labelFontStyle.isNotEmpty()) {
-      button.typeface = ReactTypefaceUtils.applyStyles(
-        button.typeface,
-        ReactTypefaceUtils.parseFontStyle(labelFontStyle.ifEmpty { null }),
-        ReactTypefaceUtils.parseFontWeight(labelFontWeight.ifEmpty { null }),
-        labelFontFamily.ifEmpty { null },
-        context.assets
-      )
-    }
+    PCButtonSupport.applyFont(button, labelFontFamily, labelFontSize, labelFontWeight, labelFontStyle)
     button.setTag(R.id.pc_capped_text_size, null)
     PCThemeSupport.capTextSize(button, maxFontSizeMultiplier)
   }

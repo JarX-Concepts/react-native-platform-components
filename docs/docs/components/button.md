@@ -337,6 +337,8 @@ Colors take any React Native `ColorValue`. Fonts follow the `Text` style convent
 | `android.rippleColor` | Press ripple                   | —                     |
 | `android.strokeColor` | Outline (`outlined` variant)   | —                     |
 
+Each `labelStyle` field you leave out keeps the label's own. A `fontStyle` or `fontSize` alone keeps the label's weight: Material's medium on Android, UIKit's regular title on iOS. A `fontFamily` without a `fontWeight` takes the family's regular face on both platforms; set `fontWeight` for another face. The same holds for every component with a `labelStyle`.
+
 The label grows with the system text size (Dynamic Type on iOS, font scale on Android). `maxFontSizeMultiplier` caps that growth with the `Text` semantics: `2` lets the label reach twice its default size and no more; unset or `0` means no cap. On iOS a `labelStyle.fontSize` scales with Dynamic Type as a `Text` fontSize does (along the body text style's curve), and the cap applies to it as it does to the system title font. On iOS the cap also applies to an SF Symbol icon, which UIKit scales with the button size's text style: the symbol stops growing at the multiplier times its default size, so an icon and its label stay in proportion and an icon button in a fixed frame keeps its symbol inside it. Android sizes button icons in dp, so they don't follow the font scale.
 
 A label longer than the width the button gets wraps onto more lines, as UIKit's own button titles do, rather than being cut off: the button reports the width of its label on one line, and takes the height of the wrapped label when its container makes it narrower. This matters most at the accessibility text sizes.
