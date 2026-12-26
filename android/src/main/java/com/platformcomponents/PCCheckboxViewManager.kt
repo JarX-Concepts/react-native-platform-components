@@ -97,6 +97,10 @@ class PCCheckboxViewManager :
     view.applyColor(value)
   }
 
+  override fun setCheckmarkColor(view: PCCheckboxView, value: Int?) {
+    view.applyCheckmarkColor(value)
+  }
+
   // labelStyle: {fontFamily, fontSize, fontWeight, fontStyle}; empty / 0 = default
   override fun setLabelStyle(view: PCCheckboxView, value: ReadableMap?) {
     view.applyLabelStyle(PCLabelStyle.from(value))
