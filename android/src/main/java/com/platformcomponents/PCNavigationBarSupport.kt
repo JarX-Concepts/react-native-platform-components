@@ -1,5 +1,6 @@
 package com.platformcomponents
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.BitmapDrawable
@@ -245,7 +246,9 @@ object PCNavigationBarSupport {
    */
   fun applyTestIDsAndFonts(bar: NavigationBarView, items: List<Item>, font: LabelFont) {
     // In the menu view only: a rail's header holds React views, whose ids
-    // (React tags) can equal a tab's id
+    // (React tags) can equal a tab's id. getMenuView is restricted to
+    // Material's library group, but it's the only way to search just the tabs.
+    @SuppressLint("RestrictedApi")
     val menuView = bar.menuView as? ViewGroup ?: return
     val count = minOf(items.size, bar.maxItemCount)
     for (index in 0 until count) {

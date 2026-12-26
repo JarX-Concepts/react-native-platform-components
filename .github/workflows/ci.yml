@@ -218,6 +218,23 @@ jobs:
         run: |
           yarn turbo run build:android --cache-dir="${{ env.TURBO_CACHE_DIR }}"
 
+      # The e2e flows run on API 35, where every newer API exists, so a call
+      # above minSdkVersion 24 without a version check only shows up here, as
+      # a NewApi error (#277). Errors fail the step; warnings don't.
+      - name: Android lint (library)
+        working-directory: example/android
+        run: ./gradlew :react-native-platform-components:lintDebug --no-daemon
+
+      - name: Upload Android lint report
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-lint-report
+          path: |
+            android/build/reports/lint-results-debug.html
+            android/build/reports/lint-results-debug.txt
+          if-no-files-found: ignore
+
       - name: Install emulator runtime deps
         run: |
           sudo apt-get update

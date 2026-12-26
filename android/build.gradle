@@ -47,8 +47,14 @@ android {
     }
   }
 
-  lintOptions {
+  lint {
     disable "GradleCompatible"
+    // CI runs lintDebug (#277): errors fail the build, warnings don't.
+    // NewApi catches calls above minSdkVersion that the API 35 e2e emulator
+    // can't, so keep it an error even if a default changes.
+    abortOnError true
+    warningsAsErrors false
+    error "NewApi"
   }
 
   compileOptions {
