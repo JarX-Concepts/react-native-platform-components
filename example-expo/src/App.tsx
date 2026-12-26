@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ImageBackground,
   Platform,
   Pressable,
   ScrollView,
@@ -15,15 +16,27 @@ import {
   FloatingActionButton,
   NavigationRail,
   ProgressIndicator,
+  SegmentedControl,
+  LiquidGlass,
+  isLiquidGlassSupported,
 } from 'react-native-platform-components';
 
 type Tab =
-  'datePicker' | 'selectionMenu' | 'contextMenu' | 'fab' | 'rail' | 'progress';
+  | 'datePicker'
+  | 'selectionMenu'
+  | 'contextMenu'
+  | 'segmented'
+  | 'liquidGlass'
+  | 'fab'
+  | 'rail'
+  | 'progress';
 
 const TAB_LABELS: Record<Tab, string> = {
   datePicker: 'DatePicker',
   selectionMenu: 'SelectionMenu',
   contextMenu: 'ContextMenu',
+  segmented: 'SegmentedControl',
+  liquidGlass: 'LiquidGlass',
   fab: 'FAB',
   rail: 'NavigationRail',
   progress: 'Progress',
@@ -44,6 +57,8 @@ export default function App() {
             'datePicker',
             'selectionMenu',
             'contextMenu',
+            'segmented',
+            'liquidGlass',
             'fab',
             'rail',
             'progress',
@@ -64,6 +79,8 @@ export default function App() {
       {tab === 'datePicker' && <DatePickerDemo />}
       {tab === 'selectionMenu' && <SelectionMenuDemo />}
       {tab === 'contextMenu' && <ContextMenuDemo />}
+      {tab === 'segmented' && <SegmentedControlDemo />}
+      {tab === 'liquidGlass' && <LiquidGlassDemo />}
       {tab === 'fab' && <FloatingActionButtonDemo />}
       {tab === 'rail' && <NavigationRailDemo />}
       {tab === 'progress' && <ProgressIndicatorDemo />}
@@ -230,6 +247,77 @@ function ContextMenuDemo() {
   );
 }
 
+function SegmentedControlDemo() {
+  const [selected, setSelected] = useState('day');
+  const [unread, setUnread] = useState(3);
+
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>Segmented Control</Text>
+      <View style={styles.card}>
+        <SegmentedControl
+          segments={[
+            { label: 'Day', value: 'day' },
+            {
+              label: 'Find',
+              value: 'find',
+              icon: { ios: 'magnifyingglass', android: 'search' },
+            },
+            {
+              label: 'Inbox',
+              value: 'inbox',
+              badge: unread > 0 ? unread : undefined,
+            },
+            { label: 'Year', value: 'year', disabled: true },
+          ]}
+          selectedValue={selected}
+          onSelect={(value) => {
+            setSelected(value);
+            if (value === 'inbox') setUnread(0);
+          }}
+        />
+        <Text style={[styles.value, styles.segmentedValue]}>
+          Selected: {selected}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const GLASS_BACKGROUND = {
+  uri: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
+};
+
+function LiquidGlassDemo() {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>Liquid Glass</Text>
+      <View style={[styles.card, styles.glassCard]}>
+        <ImageBackground
+          source={GLASS_BACKGROUND}
+          style={styles.glassBackground}
+        >
+          <LiquidGlass
+            style={styles.glass}
+            cornerRadius={20}
+            ios={{ effect: 'regular', interactive: true }}
+            android={{ fallbackBackgroundColor: 'rgba(255, 255, 255, 0.6)' }}
+          >
+            <Text style={styles.glassTitle}>Liquid Glass</Text>
+            <Text style={styles.glassText}>
+              {isLiquidGlassSupported
+                ? 'iOS 26+ glass effect'
+                : Platform.OS === 'ios'
+                  ? `iOS ${Platform.Version} (requires iOS 26+)`
+                  : 'Not available on Android'}
+            </Text>
+          </LiquidGlass>
+        </ImageBackground>
+      </View>
+    </View>
+  );
+}
+
 function FloatingActionButtonDemo() {
   const [extended, setExtended] = useState(true);
   const [presses, setPresses] = useState(0);
@@ -330,6 +418,27 @@ function NavigationRailDemo() {
 }
 
 const styles = StyleSheet.create({
+  segmentedValue: { marginTop: 12 },
+  glassCard: { padding: 0, overflow: 'hidden' },
+  glassBackground: {
+    height: 240,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glass: {
+    width: 240,
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    // Before iOS 26 there's no glass: a translucent card instead (Android
+    // uses android.fallbackBackgroundColor)
+    backgroundColor:
+      Platform.OS === 'ios' && !isLiquidGlassSupported
+        ? 'rgba(255, 255, 255, 0.6)'
+        : undefined,
+  },
+  glassTitle: { fontSize: 20, fontWeight: '600', color: '#111' },
+  glassText: { fontSize: 14, color: '#333', marginTop: 4 },
   progressGap: { marginTop: 16 },
   progressRow: {
     flexDirection: 'row',
