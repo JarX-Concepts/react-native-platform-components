@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.23.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.22.0...v1.23.0) (2026-12-26)
+
+### Bug Fixes
+
+* **ios:** don't recycle UIButton-based component views ([687627a](https://github.com/JarX-Concepts/react-native-platform-components/commit/687627a6b550ef932fdb736c9916f102d5322d74)), closes [#291](https://github.com/JarX-Concepts/react-native-platform-components/issues/291)
+* **labelStyle:** keep the default label weight without a fontWeight ([6650f09](https://github.com/JarX-Concepts/react-native-platform-components/commit/6650f09ca45edc60c05a2fcd2dabc3c2d53cb93b)), closes [#229](https://github.com/JarX-Concepts/react-native-platform-components/issues/229)
+
+### Features
+
+* **checkbox:** add android.checkmarkColor ([e1b97a2](https://github.com/JarX-Concepts/react-native-platform-components/commit/e1b97a206acef158b5915446a40693916ae486b2))
+* **example-expo:** add SegmentedControl and LiquidGlass demos ([59f5c04](https://github.com/JarX-Concepts/react-native-platform-components/commit/59f5c046121dc5cd1a11f4e44e97fa92dfb07fa8))
+
 # [1.22.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.21.1...v1.22.0) (2026-12-25)
 
 ### Bug Fixes
