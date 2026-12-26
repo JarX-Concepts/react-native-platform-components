@@ -9,8 +9,8 @@ description: "Native tab bar for React Native: UITabBar on iOS (the floating Liq
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-tabbar.gif" height="480" alt="TabBar on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-tabbar.gif" height="480" alt="TabBar on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-tabbar.gif" height="480" alt="TabBar on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-tabbar.gif" height="480" alt="TabBar on Android" /></td>
   </tr>
 </table>
 

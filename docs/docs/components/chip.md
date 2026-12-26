@@ -9,8 +9,8 @@ description: 'Native chips for React Native: Material 3 Chip and ChipGroup (assi
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-chip.gif" height="480" alt="Chip on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-chip.gif" height="480" alt="Chip on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-chip.gif" height="480" alt="Chip on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-chip.gif" height="480" alt="Chip on Android" /></td>
   </tr>
 </table>
 

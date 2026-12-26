@@ -9,8 +9,8 @@ description: "A Liquid Glass pill that expands into a panel of React content in 
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-glassdisclosure.gif" height="480" alt="GlassDisclosure on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-glassdisclosure.gif" height="480" alt="GlassDisclosure on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-glassdisclosure.gif" height="480" alt="GlassDisclosure on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-glassdisclosure.gif" height="480" alt="GlassDisclosure on Android" /></td>
   </tr>
 </table>
 

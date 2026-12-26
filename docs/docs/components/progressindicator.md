@@ -9,8 +9,8 @@ description: 'Native progress indicators for React Native: Material 3 LinearProg
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-progressindicator.gif" height="480" alt="ProgressIndicator on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-progressindicator.gif" height="480" alt="ProgressIndicator on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-progressindicator.gif" height="480" alt="ProgressIndicator on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-progressindicator.gif" height="480" alt="ProgressIndicator on Android" /></td>
   </tr>
 </table>
 

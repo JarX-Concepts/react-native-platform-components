@@ -9,8 +9,8 @@ description: "Native floating toolbar for React Native: Material 3 Expressive Fl
     <td align="center"><strong>Android</strong></td>
   </tr>
   <tr>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/ios-floatingtoolbar.gif" height="480" alt="FloatingToolbar on iOS" /></td>
-    <td><img src="https://raw.githubusercontent.com/JarX-Concepts/react-native-platform-components/main/assets/android-floatingtoolbar.gif" height="480" alt="FloatingToolbar on Android" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-floatingtoolbar.gif" height="480" alt="FloatingToolbar on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-floatingtoolbar.gif" height="480" alt="FloatingToolbar on Android" /></td>
   </tr>
 </table>
 
