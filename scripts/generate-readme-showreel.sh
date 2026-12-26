@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds assets/showreel.gif and docs/static/video/showreel.mp4 from the
+# Builds assets/showreel.webp and docs/static/video/showreel.mp4 from the
 # newest Detox recording of each flow. The work happens in
 # scripts/visuals/showreel.mjs; see that file for the options.
 #

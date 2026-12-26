@@ -2,23 +2,32 @@
 // Builds the README showreel from the newest Detox recording of each flow:
 // one clip per component, cropped to the component with iOS on the left and
 // Android on the right, one after the other and ending on a title card. The
-// video cross-fades between clips; the GIF cuts, because a cross-fade changes
-// every pixel of a dozen frames, which in a GIF costs more than all the clips
-// together.
+// video cross-fades between clips; the README's animation cuts, because a
+// cross-fade changes every pixel of a dozen frames, which costs more than all
+// the clips together.
 //
-//   assets/showreel.gif             for the README (GitHub and npm)
+//   assets/showreel.webp            for the README (GitHub and npm)
 //   docs/static/video/showreel.mp4  for the documentation site
 //   docs/static/video/showreel.jpg  its poster frame
 //
-// Needs ffmpeg and Google Chrome (or CHROME=/path/to/chromium), which draws
-// the captions and panel frames. Run the flows first (see
+// Needs ffmpeg, img2webp (brew install webp) and Google Chrome (or
+// CHROME=/path/to/chromium), which draws the captions and panel frames. Run the flows first (see
 // scripts/generate-readme-gifs.sh), then:
 //   node scripts/visuals/showreel.mjs
 // CLIP_SECONDS (default 3.5) is the length of a component's clip; some
-// components set their own. GIF_WIDTH (default 720) sets the GIF's width:
-// wider than the README shows it (640), and narrow enough to keep 20
-// components under 8 MB. GIF_FPS (default 15) trades smoothness for size the
-// other way: 800 px at 12 fps comes out about the same size.
+// components set their own. GIF_WIDTH (default 720) sets the animation's
+// width, wider than the README shows it (640). GIF_FPS (default 15) trades
+// smoothness for size the other way.
+//
+// The README animation must stay under 5 MiB: GitHub and npm both load README
+// images through GitHub's image proxy (camo), which answers 404 "Content
+// length exceeded" for anything bigger, so the image just shows as broken.
+// The frames are quantized to a GIF palette with ordered dithering (stable
+// from frame to frame, so the unchanged parts of a frame cost nothing), then
+// packed as a near-lossless animated WebP, which comes out about a third
+// smaller than the GIF and looks the same. Lossy WebP is smaller still but
+// leaves blocky patches in the flat backgrounds; a plain GIF of 20
+// components is over 7 MB.
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -31,6 +40,7 @@ import {
   makeTempDir,
   newestRecording,
   probe,
+  run,
   renderHtml,
 } from './lib.mjs';
 import { COMPONENTS, flowOf } from './shots.mjs';
@@ -304,7 +314,7 @@ const cuts = path.join(work, 'cuts.mp4');
   ffmpeg(['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', cuts]);
 }
 const gifWidth = parseInt(process.env.GIF_WIDTH || '720', 10);
-const gif = path.join(ASSETS_DIR, 'showreel.gif');
+const gif = path.join(work, 'showreel.gif');
 const palette = path.join(work, 'palette.png');
 const pre = `fps=${GIF_FPS},scale=${gifWidth}:-2:flags=lanczos`;
 ffmpeg(['-i', cuts, '-vf', `${pre},palettegen=stats_mode=diff`, palette]);
@@ -313,10 +323,27 @@ ffmpeg([
   '-filter_complex', `${pre}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
   gif,
 ]);
+const frameDir = path.join(work, 'frames');
+fs.mkdirSync(frameDir);
+ffmpeg(['-i', gif, '-fps_mode', 'passthrough', path.join(frameDir, 'f%05d.png')]);
+const frames = fs.readdirSync(frameDir).filter((f) => f.endsWith('.png')).sort();
+const anim = path.join(ASSETS_DIR, 'showreel.webp');
+run('img2webp', [
+  '-loop', '0', '-lossless', '-near_lossless', '60', '-m', '4',
+  '-d', String(Math.round(1000 / GIF_FPS)),
+  ...frames.map((f) => path.join(frameDir, f)),
+  '-o', anim,
+]);
+const CAMO_LIMIT = 5 * 1024 * 1024;
+if (fs.statSync(anim).size > CAMO_LIMIT) {
+  console.warn(
+    `  warning: ${path.relative(process.cwd(), anim)} is over 5 MiB, so GitHub and npm will show it as a broken image. Lower GIF_FPS or GIF_WIDTH, or shorten CLIP_SECONDS.`,
+  );
+}
 
 const gifTotal = clips.reduce((s, c) => s + c.duration, 0);
 const total = gifTotal - XFADE * (clips.length - 1);
-console.log(`  ${path.relative(process.cwd(), gif)} (${fmtBytes(fs.statSync(gif).size)}, ${gifTotal.toFixed(1)}s, ${clips.length - 1} components)`);
+console.log(`  ${path.relative(process.cwd(), anim)} (${fmtBytes(fs.statSync(anim).size)}, ${gifTotal.toFixed(1)}s, ${clips.length - 1} components)`);
 console.log(`  ${path.relative(process.cwd(), mp4)} (${fmtBytes(fs.statSync(mp4).size)}, ${total.toFixed(1)}s)`);
 console.log(`  ${path.relative(process.cwd(), poster)} (${fmtBytes(fs.statSync(poster).size)})`);
 if (keepWork) console.log(`  work dir: ${work}`);
