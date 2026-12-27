@@ -34,10 +34,12 @@ import {
   SelectionMenu,
   Switch,
   TabBar,
+  SearchField,
   TextField,
   setNativeTheme,
   useNativeTheme,
   type PlatformIcon,
+  type SearchFieldRef,
   type TextFieldRef,
 } from '../index.web';
 import { nextSelection } from '../web/ButtonGroup';
@@ -1398,6 +1400,102 @@ describe('translatable labels (web)', () => {
     tree = render(<Dialog visible title="Delete?" actions={actions} />);
     expect(tree.root.findByType('dialog').props['aria-label']).toBe('Delete?');
     act(() => tree.unmount());
+  });
+});
+
+describe('SearchField (web)', () => {
+  const MIC: PlatformIcon = {
+    ios: { type: 'sfSymbol', name: 'mic' },
+    android: { type: 'drawable', name: 'mic' },
+    web: { type: 'image', source: { uri: 'https://example.com/mic.png' } },
+  };
+
+  it('is a search input with a leading glass that reports edits', () => {
+    const onChangeText = jest.fn();
+    const onChange = jest.fn();
+    const tree = render(
+      <SearchField
+        testID="search"
+        placeholder="Search"
+        defaultValue="te"
+        accessibilityLabel="Search transactions"
+        onChangeText={onChangeText}
+        onChange={onChange}
+      />
+    );
+    const input = tree.root.findByType(TextInput);
+    // react-native-web renders these as <input type="search" enterkeyhint="search">
+    expect(input.props.keyboardType).toBe('web-search');
+    expect(input.props.returnKeyType).toBe('search');
+    expect(input.props.testID).toBe('search');
+    expect(input.props.placeholder).toBe('Search');
+    expect(input.props.accessibilityLabel).toBe('Search transactions');
+    expect(input.props.value).toBe('te');
+    expect(tree.root.findAllByType('svg')).toHaveLength(1);
+
+    act(() => input.props.onChangeText('tea'));
+    expect(onChangeText).toHaveBeenCalledWith('tea');
+    expect(onChange.mock.calls[0][0].nativeEvent).toEqual({
+      text: 'tea',
+      eventCount: 1,
+    });
+    expect(tree.root.findByType(TextInput).props.value).toBe('tea');
+  });
+
+  it('submits, and blurs unless submitBehavior is submit', () => {
+    const onSubmitEditing = jest.fn();
+    let tree = render(
+      <SearchField value="tea" onSubmitEditing={onSubmitEditing} />
+    );
+    let input = tree.root.findByType(TextInput);
+    expect(input.props.blurOnSubmit).toBe(true);
+    act(() => input.props.onSubmitEditing());
+    expect(onSubmitEditing.mock.calls[0][0].nativeEvent.text).toBe('tea');
+
+    tree = render(<SearchField submitBehavior="submit" />);
+    input = tree.root.findByType(TextInput);
+    expect(input.props.blurOnSubmit).toBe(false);
+    expect(input.props.submitBehavior).toBe('submit');
+  });
+
+  it('shows the trailing action only while empty and clears through the ref', () => {
+    const onTrailingIconPress = jest.fn();
+    const onChangeText = jest.fn();
+    const ref = createRef<SearchFieldRef>();
+    const tree = render(
+      <SearchField
+        ref={ref}
+        defaultValue=""
+        trailingIcon={MIC}
+        trailingIconTestID="search-mic"
+        trailingIconAccessibilityLabel="Dictate"
+        onTrailingIconPress={onTrailingIconPress}
+        onChangeText={onChangeText}
+      />
+    );
+    const mic = tree.root.find(
+      (node) =>
+        typeof node.type !== 'string' && node.props.testID === 'search-mic'
+    );
+    expect(mic.props.accessibilityLabel).toBe('Dictate');
+    act(() => mic.props.onPress());
+    expect(onTrailingIconPress).toHaveBeenCalledTimes(1);
+
+    act(() => tree.root.findByType(TextInput).props.onChangeText('tea'));
+    expect(
+      tree.root.findAll((node) => node.props.testID === 'search-mic')
+    ).toHaveLength(0);
+
+    act(() => ref.current?.clear());
+    expect(onChangeText).toHaveBeenLastCalledWith('');
+    expect(tree.root.findByType(TextInput).props.value).toBe('');
+  });
+
+  it('is read-only with editable false', () => {
+    const tree = render(<SearchField editable={false} />);
+    const input = tree.root.findByType(TextInput);
+    expect(input.props.editable).toBe(false);
+    expect(input.props['aria-disabled']).toBe(true);
   });
 });
 

@@ -32,6 +32,7 @@ export type * from './LiquidGlassContainer';
 export type * from './ProgressIndicator';
 export type * from './ScrollEdgeBar';
 export type * from './TextField';
+export type * from './SearchField';
 export type * from './icons';
 export type * from './sharedTypes';
 export type * from './haptics';
@@ -69,6 +70,7 @@ export {
   LiquidGlassContainer,
   NavigationRail,
   ProgressIndicator,
+  SearchField,
   SegmentedControl,
   SelectionMenu,
   Switch,

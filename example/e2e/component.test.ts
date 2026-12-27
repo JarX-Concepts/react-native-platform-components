@@ -4693,6 +4693,151 @@ describe('Platform Components Example', () => {
   // size. The size changes while the demo is open: the demo menu itself
   // clips at the accessibility sizes.
   const LONG_LABEL = 'Quantity (number of shares, units, or other measures)';
+  // Search Field demo: the trailing action while empty, typing, the search
+  // key, the clear button, a value from JS, the ref's focus and blur, and on
+  // iOS the search bar's Cancel button
+  it('should test Search Field functionality', async () => {
+    await selectDemo('Search Field');
+    await expect(element(by.id('search-field'))).toBeVisible();
+
+    // The trailing action shows while the field is empty
+    await element(by.id('search-camera')).tap();
+    await expectText('search-last-event', 'camera');
+
+    // Typing is a native edit reported through onChangeText
+    await typeInto('search-field', 'co');
+    await expectText('search-value', 'co');
+    await expectText('search-matches', 'Coffee shop');
+    // The clear button has taken the trailing action's place
+    await expect(element(by.id('search-camera'))).not.toBeVisible();
+    if (!isAndroid()) {
+      await expectText('search-last-event', 'focus');
+      // The search key submits and blurs
+      await inputOf('search-field').tapReturnKey();
+      await pause(700);
+      await expectText('search-submitted', 'co');
+      await expectText('search-last-event', 'blur');
+      // UIKit shows the clear button while editing
+      await inputOf('search-field').tap();
+      await pause(500);
+    }
+    await element(by.label('Clear text')).atIndex(0).tap();
+    await expectText('search-value', '(empty)');
+    await expect(element(by.id('search-camera'))).toBeVisible();
+    if (isAndroid()) {
+      // Material's clear leaves the field focused, so the next tap outside
+      // only dismisses the keyboard (the focus registry blurs the field), as
+      // with a core TextInput
+      await expectText('search-last-event', 'focus');
+      await element(by.id('search-blur')).tap();
+      await pause(700);
+      await expectText('search-last-event', 'blur');
+    } else {
+      await inputOf('search-field').typeText('x');
+      await inputOf('search-field').tapReturnKey();
+      await pause(700);
+      await expectText('search-last-event', 'blur');
+    }
+
+    // A controlled value from JS reaches the native field
+    await element(by.id('search-set')).tap();
+    await expectText('search-value', 'rent');
+    await expect(inputOf('search-field')).toHaveText('rent');
+    await expectText('search-matches', 'Rent');
+
+    // Ref methods: focus, then leave (iOS: the search key, which also
+    // submits; Android: the ref's blur), then clear
+    await element(by.id('search-focus')).tap();
+    await pause(1000);
+    await expectText('search-last-event', 'focus');
+    if (isAndroid()) {
+      // The search key submits from the focused field
+      await inputOf('search-field').tapReturnKey();
+      await pause(700);
+      await expectText('search-submitted', 'rent');
+      await element(by.id('search-focus')).tap();
+      await pause(800);
+      await element(by.id('search-blur')).tap();
+    } else {
+      await inputOf('search-field').tapReturnKey();
+      await expectText('search-submitted', 'rent');
+    }
+    await pause(700);
+    await expectText('search-last-event', 'blur');
+    await element(by.id('search-clear')).tap();
+    await expectText('search-value', '(empty)');
+
+    // iOS: Cancel clears the text, blurs and calls onCancel
+    if (!isAndroid()) {
+      await scrollToId('search-cancel-event');
+      await typeInto('search-cancel-field', 'tea');
+      await expectText('search-cancel-value', 'tea');
+      await expectText('search-cancel-event', 'focus');
+      // The bar's Cancel button (a glass ✕ since iOS 26) carries
+      // "<testID>-cancel"
+      await element(by.id('search-cancel-field-cancel')).tap();
+      await pause(700);
+      await expectText('search-cancel-value', '(empty)');
+      await expectText('search-cancel-event', 'cancel');
+    }
+
+    // A read-only field is disabled
+    await scrollToId('search-disabled');
+    await expectDisabled('search-disabled');
+  });
+
+  // The field grows with the text size (iOS: changed while the app runs, so
+  // the field re-measures; Android: the font scale), and maxFontSizeMultiplier
+  // caps it
+  it('should test Search Field at large text sizes', async () => {
+    const measure = async () => {
+      await scrollToId('search-capped');
+      return {
+        field: await heightOf('search-colors'),
+        capped: await heightOf('search-capped'),
+      };
+    };
+    const setLarge = (large: boolean) => {
+      if (isAndroid()) {
+        execSync(
+          `"${adbPath()}" -s ${device.id} shell settings put system font_scale ${large ? '2.0' : '1.0'}`
+        );
+      } else {
+        setContentSize(
+          large ? 'accessibility-extra-extra-extra-large' : 'large'
+        );
+      }
+    };
+    await selectDemo('Search Field');
+    const before = await measure();
+    try {
+      setLarge(true);
+      if (isAndroid()) {
+        await device.launchApp({ newInstance: true });
+        await waitFor(element(by.id('demo-picker')))
+          .toBeVisible()
+          .withTimeout(10000);
+        await selectDemo('Search Field');
+      } else {
+        await pause(1500);
+      }
+      const after = await measure();
+      if (after.field < before.field * 1.3) {
+        throw new Error(
+          `The field didn't grow with the text size: ${before.field} -> ${after.field}`
+        );
+      }
+      if (after.capped >= after.field) {
+        throw new Error(
+          `maxFontSizeMultiplier didn't cap the field: ${after.capped} vs ${after.field}`
+        );
+      }
+    } finally {
+      setLarge(false);
+    }
+    if (isAndroid()) await device.launchApp({ newInstance: true });
+  });
+
   it('should test Text Field labels at large text sizes', async () => {
     if (isAndroid()) {
       return;

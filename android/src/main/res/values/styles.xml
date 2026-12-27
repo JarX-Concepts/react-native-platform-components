@@ -363,6 +363,20 @@
   </style>
 
   <!--
+    SearchField: the Material 3 search bar, without the margins and scroll
+    flags it gives itself for an app bar (Yoga places it). SearchBar takes
+    its style from the materialSearchBarStyle theme attribute, so it is
+    chosen by wrapping the context (see PCSearchFieldView).
+  -->
+  <style name="PCSearchField" parent="">
+    <item name="materialSearchBarStyle">@style/PCSearchFieldBar</item>
+  </style>
+  <style name="PCSearchFieldBar" parent="Widget.Material3.SearchBar">
+    <item name="defaultMarginsEnabled">false</item>
+    <item name="defaultScrollFlagsEnabled">false</item>
+  </style>
+
+  <!--
     SelectionMenu: the embedded M3 field's exposed dropdown menu styles,
     chosen the same way (see PCSelectionMenuView).
   -->

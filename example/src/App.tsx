@@ -29,6 +29,7 @@ import { NavigationRailDemo } from './NavigationRailDemo';
 import { NativeRegressionDemo } from './NativeRegressionDemo';
 import { ProgressIndicatorDemo } from './ProgressIndicatorDemo';
 import { ScrollEdgeBarDemo } from './ScrollEdgeBarDemo';
+import { SearchFieldDemo } from './SearchFieldDemo';
 import { RadioButtonDemo } from './RadioButtonDemo';
 import { SelectionMenuDemo } from './SelectionMenuDemo';
 import { SegmentedControlDemo } from './SegmentedControlDemo';
@@ -63,6 +64,7 @@ type DemoKey =
   | 'glassDisclosure'
   | 'progressIndicator'
   | 'textField'
+  | 'searchField'
   | 'liquidGlass'
   | 'scrollEdgeBar'
   | 'longLabels'
@@ -71,6 +73,7 @@ type DemoKey =
 
 const COMPONENT_DEMOS = [
   { label: 'Text Field', data: 'textField' },
+  { label: 'Search Field', data: 'searchField' },
   { label: 'Date Picker', data: 'datePicker' },
   { label: 'Selection Menu', data: 'selectionMenu' },
   { label: 'Context Menu', data: 'contextMenu' },
@@ -189,6 +192,7 @@ export default function App(): React.ReactElement {
       {demo === 'glassDisclosure' && <GlassDisclosureDemo />}
       {demo === 'progressIndicator' && <ProgressIndicatorDemo />}
       {demo === 'textField' && <TextFieldDemo />}
+      {demo === 'searchField' && <SearchFieldDemo />}
       {demo === 'liquidGlass' && <LiquidGlassDemo />}
       {demo === 'longLabels' && <LongLabelsDemo />}
       {demo === 'nativeRegressions' && <NativeRegressionDemo />}
