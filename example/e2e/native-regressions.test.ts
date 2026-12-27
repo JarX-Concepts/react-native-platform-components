@@ -782,4 +782,35 @@ describe('Native regression cases', () => {
       );
     }
   });
+
+  it('mirrors native views in a right-to-left subtree', async () => {
+    // #311: React lays a `direction: 'rtl'` subtree out right to left, but
+    // only marks the component view; UIKit's own direction followed the
+    // app's language, so native views inside stayed left to right. Android
+    // views resolve their direction from the layout already.
+    if (isAndroid()) return;
+    await selectCase('rtl');
+    type Frame = { x: number; y: number; width: number; height: number };
+    const frameOf = async (id: string) =>
+      ((await element(by.id(id)).getAttributes()) as { frame: Frame }).frame;
+
+    // Segments run from the right
+    const first = await frameOf('regression-rtl-segment-one');
+    const last = await frameOf('regression-rtl-segment-three');
+    jestExpect(first.x).toBeGreaterThan(last.x);
+
+    // The chip's close button is at its left (trailing) end
+    const chip = await frameOf('regression-rtl-chip');
+    const close = await frameOf('regression-rtl-chip-close');
+    jestExpect(close.x + close.width / 2).toBeLessThan(chip.x + chip.width / 2);
+
+    // A leading label is at the field's right: the input (the element with
+    // the testID) and the supporting text under it start at the left edge
+    const box = await frameOf('regression-rtl-field-box');
+    const input = await frameOf('regression-rtl-field');
+    const help = await frameOf('regression-rtl-field-help');
+    jestExpect(input.x).toBeCloseTo(box.x, 0);
+    jestExpect(input.x + input.width).toBeLessThan(box.x + box.width - 50);
+    jestExpect(help.x).toBeCloseTo(box.x, 0);
+  });
 });
