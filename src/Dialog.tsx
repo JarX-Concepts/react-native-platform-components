@@ -80,6 +80,13 @@ export interface DialogProps {
   message?: string;
 
   /**
+   * Web: the accessible name of the `<dialog>`. Default: the title, else the
+   * message, else the English "Dialog". iOS and Android name the alert by
+   * its title and message, so this changes nothing there.
+   */
+  accessibilityLabel?: string;
+
+  /**
    * The buttons. See {@link DialogAction}. While the dialog is up, each
    * action's `disabled`, `testID` and `haptics` apply; any other change (an
    * action added, removed, reordered or retitled, or a changed `role`,

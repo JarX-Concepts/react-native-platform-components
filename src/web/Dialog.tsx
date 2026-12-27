@@ -60,7 +60,7 @@ export function Dialog(props: DialogProps): React.ReactElement | null {
 
   return (
     <ModalDialog
-      label={title ?? message ?? 'Dialog'}
+      label={props.accessibilityLabel ?? title ?? message ?? 'Dialog'}
       role="alertdialog"
       describedBy={message ? `${id}-message` : undefined}
       dismissable={dismissable}

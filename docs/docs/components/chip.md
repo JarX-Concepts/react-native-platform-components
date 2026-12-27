@@ -95,7 +95,7 @@ const [timeFrame, setTimeFrame] = useState(['month']);
 | `testID`                  | `string`       | Test identifier of the chip. Default: `` `${testID}-${value}` ``                                          |
 | `closeTestID`             | `string`       | Test identifier of the close icon. Default: `` `${testID}-${value}-close` ``. See [Testing](#testing)     |
 | `accessibilityLabel`      | `string`       | Screen-reader label. Defaults to `label`                                                                  |
-| `closeAccessibilityLabel` | `string`       | Screen-reader label of the close icon. Default: "Remove {label}" (Material's localized string on Android) |
+| `closeAccessibilityLabel` | `string`       | Screen-reader label of the close icon. Default: "Remove {label}", translated on Android only. See [Close icon](#close-icon) |
 
 ### Chip props
 
@@ -108,7 +108,7 @@ const [timeFrame, setTimeFrame] = useState(['month']);
 | `onPress`                 | `() => void`                                                                                   | Called when the chip is pressed                                                                                                           |
 | `closeIcon`               | `boolean`                                                                                      | Shows the close icon. Default: `true` when `onClose` is set                                                                               |
 | `onClose`                 | `() => void`                                                                                   | Called when the close icon is pressed                                                                                                     |
-| `closeAccessibilityLabel` | `string`                                                                                       | Screen-reader label of the close icon. Default: "Remove {label}" (Material's localized string on Android)                                 |
+| `closeAccessibilityLabel` | `string`                                                                                       | Screen-reader label of the close icon. Default: "Remove {label}", translated on Android only. See [Close icon](#close-icon)                |
 | `disabled`                | `boolean`                                                                                      | Disables the chip and its close icon                                                                                                      |
 | `labelStyle`              | `LabelStyle`                                                                                   | The label's font (`fontFamily`, `fontSize`, `fontWeight`, `fontStyle`), as on [Button](/components/button). See [Label font](#label-font) |
 | `haptics`                 | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the chip or its close icon is pressed. See [Haptics](/guides/haptics). Default: none                                   |
@@ -235,6 +235,20 @@ A chip keeps its label to one line. On iOS a label longer than the chip's larges
 
 - **Android**: Material's close icon (`isCloseIconVisible`), announced as Material's localized "Remove {label}" unless `closeAccessibilityLabel` is set.
 - **iOS**: an xmark button over the capsule's trailing padding, its own VoiceOver element labeled `closeAccessibilityLabel` or "Remove {label}".
+- **Web**: a close `<button>` labeled `closeAccessibilityLabel` or "Remove {label}".
+
+Only Material translates the default. UIKit and the browser have no system string for it, so on iOS and the web "Remove {label}" stays in English. An app that isn't in English should set `closeAccessibilityLabel` (on each `ChipGroup` item, or on the `Chip`):
+
+```tsx
+<ChipGroup
+  chips={filters.map((f) => ({
+    value: f.id,
+    label: f.name,
+    closeAccessibilityLabel: t('removeFilter', { name: f.name }),
+  }))}
+  onClose={removeFilter}
+/>
+```
 
 ### Testing
 
