@@ -43,6 +43,7 @@ const sidebars: SidebarsConfig = {
         'guides/android-theme',
         'guides/haptics',
         'guides/icons',
+        'guides/localization',
         'guides/theming',
         'guides/testing',
         'guides/troubleshooting',

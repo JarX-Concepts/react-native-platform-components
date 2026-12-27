@@ -124,7 +124,7 @@ Only children anchor the sheet, not the component's own frame: a childless `Acti
 
 Every dismissal without a pick calls `onCancel`:
 
-- **iOS**: the sheet always has a `.cancel` action. It is a row (titled `cancelTitle`) when the sheet sits at the bottom of the screen; in a popover UIKit hides it and a tap outside the popover cancels instead.
+- **iOS**: the sheet always has a `.cancel` action. It is a row (titled `cancelTitle`, or UIKit's "Cancel" in the languages your app [declares](/guides/localization#ios-declare-your-apps-languages)) when the sheet sits at the bottom of the screen; in a popover UIKit hides it and a tap outside the popover cancels instead.
 - **Android**: following Material, the bottom sheet has no cancel row. A swipe down, a tap on the scrim and the back button dismiss it and call `onCancel`. `cancelTitle` and `cancelTestID` are ignored.
 - **Web**: the cancel button, Escape and a click outside.
 
