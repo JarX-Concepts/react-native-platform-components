@@ -21,6 +21,7 @@
 #import "PCFloatingActionButtonShadowNode-custom.h"
 #import "PCFloatingActionButtonState-custom.h"
 #import "PCStateSizeRequest.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
@@ -213,6 +214,12 @@ static inline bool IconEqual(
   PCFloatingActionButtonStateFrameSize next;
   next.frameSize = {(Float)size.width, (Float)size.height};
   _sizeRequest.send(_state, std::move(next));
+}
+
+- (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
+           oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
+  [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
 }
 
 @end

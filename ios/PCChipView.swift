@@ -230,7 +230,7 @@ final class PCChipCell: UIView {
         button.frame = bounds
         if let close = closeButton {
             // The xmark sits in the button's trailing padding
-            let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
+            let rtl = pcIsRightToLeft
             let width = min(closeSlotWidth + 4, bounds.width)
             let inset = min(closeInset, bounds.width - width)
             close.frame = CGRect(

@@ -310,7 +310,7 @@ public final class PCRadioGroupView: UIView {
         }
         if !errorLabel.isHidden {
             errorLabel.frame = CGRect(x: 0, y: y + Self.errorSpacing, width: width, height: errorHeight)
-            errorLabel.textAlignment = .natural
+            errorLabel.textAlignment = pcNaturalTextAlignment
         }
     }
 

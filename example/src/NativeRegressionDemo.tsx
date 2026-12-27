@@ -44,6 +44,7 @@ const CASES = [
   { label: 'Size', value: 'size' },
   { label: 'Recycle', value: 'recycle' },
   { label: 'Labels', value: 'labels' },
+  { label: 'RTL', value: 'rtl' },
 ] as const;
 
 // #244: loading buttons, in every glass variant and two regular ones, as is,
@@ -1165,6 +1166,48 @@ function TranslatedLabelsCase() {
   );
 }
 
+// #311: a `direction: 'rtl'` subtree in a left-to-right app. React lays it
+// out right to left; the native views inside mirror with it, as they do
+// when the app's language is right to left.
+const RTL_SEGMENTS = [
+  { label: 'One', value: 'one', testID: 'regression-rtl-segment-one' },
+  { label: 'Two', value: 'two', testID: 'regression-rtl-segment-two' },
+  { label: 'Three', value: 'three', testID: 'regression-rtl-segment-three' },
+];
+
+function RightToLeftCase() {
+  const [segment, setSegment] = useState('one');
+  return (
+    <Section title="Right to left subtree">
+      <View style={[styles.content, styles.rtl]}>
+        <SegmentedControl
+          testID="regression-rtl-segments"
+          segments={RTL_SEGMENTS}
+          selectedValue={segment}
+          onSelect={setSegment}
+        />
+        <View style={styles.actions}>
+          <Chip
+            testID="regression-rtl-chip"
+            label="Removable"
+            closeIcon
+            onClose={() => {}}
+          />
+        </View>
+        <View testID="regression-rtl-field-box" collapsable={false}>
+          <TextField
+            testID="regression-rtl-field"
+            label="Name"
+            supportingText="Help"
+            supportingTextTestID="regression-rtl-field-help"
+            ios={{ labelPlacement: 'leading' }}
+          />
+        </View>
+      </View>
+    </Section>
+  );
+}
+
 /** Isolated edge cases for native regression tests and manual inspection. */
 export function NativeRegressionDemo() {
   const [activeCase, setActiveCase] =
@@ -1203,12 +1246,14 @@ export function NativeRegressionDemo() {
       {activeCase === 'size' && <SizeRoundTripCase />}
       {activeCase === 'recycle' && <RecycleCase />}
       {activeCase === 'labels' && <TranslatedLabelsCase />}
+      {activeCase === 'rtl' && <RightToLeftCase />}
     </>
   );
 }
 
 const styles = StyleSheet.create({
   content: { padding: 12, gap: 8 },
+  rtl: { direction: 'rtl' },
   status: { fontSize: 13 },
   actions: { flexDirection: 'row', gap: 8 },
   rail: { height: 220, flexDirection: 'row' },

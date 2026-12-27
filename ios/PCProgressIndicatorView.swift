@@ -165,7 +165,7 @@ public final class PCProgressIndicatorView: UIView {
             let count = CGFloat(bars.count)
             let gap = count > 1 ? Self.segmentGap : 0
             let width = max(0, (bounds.width - gap * (count - 1)) / count)
-            let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
+            let rtl = pcIsRightToLeft
             for (index, bar) in bars.enumerated() {
                 let height = bar.sizeThatFits(bounds.size).height
                 let offset = CGFloat(index) * (width + gap)
@@ -176,7 +176,7 @@ public final class PCProgressIndicatorView: UIView {
                     width: width,
                     height: height
                 )
-                bar.semanticContentAttribute = rtl ? .forceRightToLeft : .unspecified
+                bar.semanticContentAttribute = rtl ? .forceRightToLeft : .forceLeftToRight
             }
         }
         if let spinner {

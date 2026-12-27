@@ -21,6 +21,7 @@
 #import "PCSelectionMenuShadowNode-custom.h"
 #import "PCSelectionMenuState-custom.h"
 #import "PCStateSizeRequest.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
@@ -309,6 +310,7 @@ static inline NSString *ToNSString(const std::string &value) {
 - (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
            oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
   [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
   // A new width changes how many lines a long value wraps onto
   if (layoutMetrics.frame.size.width != oldLayoutMetrics.frame.size.width) {
     [self updateMeasurements];

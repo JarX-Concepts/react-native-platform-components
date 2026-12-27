@@ -37,6 +37,25 @@ class MeasuringPCNavigationRailShadowNode final
   // rail, and the iOS fallback's column of buttons
   static constexpr float kFallbackWidthIOS = 80.0f;
   static constexpr float kFallbackWidthAndroid = 96.0f;
+
+  /// Gives the node `width` as horizontal padding, half at each edge.
+  ///
+  /// The padding goes on the start and end edges, not left and right (as
+  /// `setPadding` does): in a right-to-left app React moves left and right
+  /// padding to start and end before each layout (`doLeftAndRightSwapInRTL`),
+  /// and Yoga prefers start and end, so a later width set on left and right
+  /// lost to the first one moved there.
+  void setWidthPadding(Float width) const {
+    ensureUnsealed();
+    auto style = yogaNode_.style();
+    const auto half = yoga::StyleLength::points(width / 2);
+    if (style.padding(yoga::Edge::Start) != half || style.padding(yoga::Edge::End) != half) {
+      style.setPadding(yoga::Edge::Start, half);
+      style.setPadding(yoga::Edge::End, half);
+      yogaNode_.setStyle(style);
+      yogaNode_.setDirty(true);
+    }
+  }
 };
 
 } // namespace facebook::react

@@ -264,7 +264,7 @@ final class PCSelectionRow: UIControl {
             ),
             height: height
         )
-        if effectiveUserInterfaceLayoutDirection == .rightToLeft {
+        if pcIsRightToLeft {
             func mirror(_ rect: CGRect) -> CGRect {
                 CGRect(x: width - rect.maxX, y: rect.minY, width: rect.width, height: rect.height)
             }
@@ -294,6 +294,8 @@ final class PCSelectionRow: UIControl {
         symbolView.frame = f.symbol
         titleLabel.frame = f.title
         detailLabel.frame = f.detail
+        titleLabel.textAlignment = pcNaturalTextAlignment
+        detailLabel.textAlignment = pcNaturalTextAlignment
         highlightView.frame = bounds.insetBy(dx: -Self.highlightOutset, dy: 0)
     }
 

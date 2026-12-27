@@ -22,6 +22,7 @@
 #import "PCSwitchState-custom.h"
 #import "PCLabelStyleFont.h"
 #import "PCStateSizeRequest.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
@@ -161,6 +162,7 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
 - (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
            oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
   [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
 
   // React lays the content view out inside the padding; the row takes the
   // padding too, so that a tap there toggles it

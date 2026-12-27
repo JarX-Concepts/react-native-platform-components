@@ -23,6 +23,7 @@
 #import "PCTabBarState-custom.h"
 #import "PCLabelStyleFont.h"
 #import "PCStateSizeRequest.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
@@ -263,6 +264,7 @@ static UIFontWeight SelectedTitleWeight() {
 - (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
            oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
   [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
   if (layoutMetrics.frame.size.width != oldLayoutMetrics.frame.size.width) {
     [self updateMeasurements];
   }

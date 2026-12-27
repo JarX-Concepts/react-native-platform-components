@@ -1443,6 +1443,8 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
         let x = fieldOffset()
         let fieldWidth = max(0, width - x)
         var y: CGFloat = m.margin
+        captionLabel.textAlignment = pcNaturalTextAlignment
+        footerLabel.textAlignment = pcNaturalTextAlignment
         if multiline, textView.isScrollEnabled != m.inputScrolls {
             textView.isScrollEnabled = m.inputScrolls
         }
@@ -1475,6 +1477,19 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
             let messageWidth = max(0, fieldWidth - (counterWidth > 0 ? counterWidth + 8 : 0))
             footerLabel.frame = CGRect(x: x, y: y, width: messageWidth, height: m.footerHeight)
             counterLabel.frame = CGRect(x: width - counterWidth, y: y, width: counterWidth, height: m.footerHeight)
+        }
+
+        // Placed from the leading edge above; right to left, mirrored, so a
+        // leading label, the supporting text and the counter swap sides
+        if pcIsRightToLeft {
+            var placed: [UIView] = [activeInput]
+            if m.leading || m.captionHeight > 0 { placed.append(captionLabel) }
+            if m.footerHeight > 0 { placed += [footerLabel, counterLabel] }
+            for view in placed {
+                var frame = view.frame
+                frame.origin.x = width - frame.maxX
+                view.frame = frame
+            }
         }
     }
 

@@ -13,6 +13,7 @@
 #import <PlatformComponents/PlatformComponents-Swift.h>
 #else
 #import "PlatformComponents-Swift.h"
+#import "PCLayoutDirection.h"
 #endif
 
 using namespace facebook::react;
@@ -75,6 +76,12 @@ static inline NSString *NSStringFromStd(const std::string &s, NSString *fallback
   [_view commit];
 
   [super updateProps:props oldProps:oldProps];
+}
+
+- (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
+           oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
+  [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
 }
 
 @end

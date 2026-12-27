@@ -23,6 +23,7 @@
 #import "PCTextFieldShadowNode-custom.h"
 #import "PCTextFieldState-custom.h"
 #import "PCStateSizeRequest.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
@@ -558,6 +559,7 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
 - (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
            oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
   [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
   // A new width changes how multi-line text and supporting text wrap
   if (layoutMetrics.frame.size.width != oldLayoutMetrics.frame.size.width) {
     [self updateMeasurements];

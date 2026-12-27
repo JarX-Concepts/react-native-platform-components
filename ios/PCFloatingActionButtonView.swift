@@ -481,7 +481,7 @@ public final class PCFloatingActionButtonView: UIView {
 
     private func layoutButton() {
         let size = buttonSize
-        let trailing = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let trailing = pcIsRightToLeft
             ? size.width
             : bounds.width
         button.frame = CGRect(

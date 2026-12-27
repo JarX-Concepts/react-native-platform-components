@@ -580,7 +580,9 @@ public final class PCSelectionMenuView: UIControl {
         // field. The borderless button's title and chevron stay at its
         // leading edge, centered vertically.
         let m = fieldMetrics(width: bounds.width)
-        let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let rtl = pcIsRightToLeft
+        captionLabel.textAlignment = pcNaturalTextAlignment
+        footerLabel.textAlignment = pcNaturalTextAlignment
         // Leading-edge x positions, mirrored right to left
         func place(_ x: CGFloat, _ width: CGFloat) -> CGFloat {
             rtl ? bounds.width - x - width : x
