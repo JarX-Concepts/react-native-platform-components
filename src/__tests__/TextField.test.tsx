@@ -154,6 +154,8 @@ describe('TextField', () => {
     expect(props.trailingIconTestID).toBe('');
     expect(props.leadingIconSpokenLabel).toBe('');
     expect(props.trailingIconSpokenLabel).toBe('');
+    expect(props.showPasswordSpokenLabel).toBe('');
+    expect(props.hidePasswordSpokenLabel).toBe('');
     expect(props.maxFontSizeMultiplier).toBe(0);
     expect(props.textAlign).toBe('');
     expect(props.minLines).toBe(0);
@@ -425,6 +427,26 @@ describe('TextField', () => {
       lastNativeProps().onTrailingIconPress({ nativeEvent: {} });
     });
     expect(onTrailingIconPress).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+  });
+
+  it('passes the password toggle labels, and keeps web options off the native view', () => {
+    const tree = render(
+      <TextField
+        secureTextEntry
+        passwordToggle
+        showPasswordAccessibilityLabel="Afficher le mot de passe"
+        hidePasswordAccessibilityLabel="Masquer le mot de passe"
+        web={{ clearButtonAccessibilityLabel: 'Effacer' }}
+      />
+    );
+    const props = lastNativeProps();
+    expect(props).toMatchObject({
+      passwordToggle: 'shown',
+      showPasswordSpokenLabel: 'Afficher le mot de passe',
+      hidePasswordSpokenLabel: 'Masquer le mot de passe',
+    });
+    expect(props.web).toBeUndefined();
     act(() => tree.unmount());
   });
 
