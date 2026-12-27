@@ -81,7 +81,7 @@ The props that exist on React Native's `TextInput` keep their names and meaning 
 | `autoComplete`        | `TextInput` values                                       | Autofill hint. See [Autofill](#autofill)                                                        |
 | `keyboardAppearance`  | `'default' \| 'light' \| 'dark'`                         | iOS keyboard appearance                                                                         |
 | `textStyle`           | `{ fontFamily?, fontSize?, fontWeight?, fontStyle? }`    | Font of the input text                                                                          |
-| `textAlign`           | `'left' \| 'center' \| 'right'`                           | Text alignment. Default: natural (leading)                                                      |
+| `textAlign`           | `'left' \| 'center' \| 'right'`                           | Text alignment; `'left'` and `'right'` are physical edges, as on `TextInput`. Default: natural (leading) |
 | `maxFontSizeMultiplier` | `number`                                               | Cap on the system text size scale, as on `Text`. See [Styling](#styling). On Android the floated label isn't capped: Material sizes it from its own text appearance |
 | `activeColor`, `outlineColor`, `errorColor`, `containerColor`, `textColor`, `placeholderTextColor` | `ColorValue` | Field colors. See [Colors](#colors) |
 | `accessibilityLabel`  | `string`                                                 | Screen-reader label. Defaults to `label`                                                        |
@@ -469,7 +469,7 @@ A field that opens a menu, a date picker or a search screen is a non-editable fi
 
 On Android a label too long for one line wraps, at rest and floated, and the field grows to fit it, as Material's `hintMaxLines` allows; a label that fits keeps Material's one-line layout. Material keeps a right-to-left label on one line.
 
-`textAlign` aligns the typed text and the placeholder; the natural alignment (leading) is the default.
+`textAlign` aligns the typed text and the placeholder; the natural alignment (leading) is the default. `'left'` and `'right'` are physical edges: they stay on those sides in a right-to-left layout, as on React Native's `TextInput` and on react-native-web. The natural alignment follows the direction of the text, so leave `textAlign` unset for start alignment in an RTL app. React Native's `Text` is different: it swaps `'left'` and `'right'` in an RTL layout.
 
 ### Colors
 

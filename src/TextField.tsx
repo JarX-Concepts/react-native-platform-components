@@ -389,7 +389,12 @@ export interface TextFieldProps extends Omit<
    */
   maxFontSizeMultiplier?: number;
 
-  /** Horizontal alignment of the text. Default: the natural (leading) alignment. */
+  /**
+   * Horizontal alignment of the text. Default: the natural (leading)
+   * alignment, which follows the text direction. `'left'` and `'right'` are
+   * physical edges, also in RTL layouts, as on React Native `TextInput` (React
+   * Native `Text` swaps them); leave it unset for start alignment in RTL apps.
+   */
   textAlign?: 'left' | 'center' | 'right';
 
   /** Multi-line fields: the height in lines the field starts at. */

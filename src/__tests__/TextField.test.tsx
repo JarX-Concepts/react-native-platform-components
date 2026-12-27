@@ -1,4 +1,5 @@
 import { createRef } from 'react';
+import { I18nManager } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 
 import { TextField, type TextFieldRef } from '../index';
@@ -495,6 +496,22 @@ describe('TextField', () => {
     });
     expect(props.android.variant).toBe('plain');
     act(() => tree.unmount());
+  });
+
+  it('keeps textAlign left and right physical in RTL, as TextInput does', () => {
+    // React Native's TextInput doesn't swap them (its Text does)
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+    jest.replaceProperty(I18nManager, 'doLeftAndRightSwapInRTL', true);
+    const tree = render(<TextField textAlign="left" />);
+    expect(lastNativeProps().textAlign).toBe('left');
+    act(() => tree.update(<TextField textAlign="right" />));
+    expect(lastNativeProps().textAlign).toBe('right');
+    act(() => tree.update(<TextField textAlign="center" />));
+    expect(lastNativeProps().textAlign).toBe('center');
+    act(() => tree.update(<TextField />));
+    expect(lastNativeProps().textAlign).toBe('');
+    act(() => tree.unmount());
+    jest.restoreAllMocks();
   });
 
   it('turns a read-only field with onPress into a button', () => {
