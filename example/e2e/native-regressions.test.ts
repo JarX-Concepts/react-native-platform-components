@@ -782,4 +782,41 @@ describe('Native regression cases', () => {
       );
     }
   });
+
+  it('reads the app labels and shows no untranslated English', async () => {
+    // #299: the password toggle takes the app's labels, a menu with no
+    // placeholder shows no "Select", and the Android system date and time
+    // dialogs use the system's OK and Cancel
+    await selectCase('labels');
+    const show = element(by.label('Afficher le mot de passe'));
+    await waitFor(show).toExist().withTimeout(5000);
+    await expect(element(by.label('Show password'))).not.toExist();
+    await show.atIndex(0).tap();
+    await pause(500);
+    if (isAndroid()) {
+      // Material's toggle keeps one label, read with its checked state
+      await expect(show.atIndex(0)).toExist();
+    } else {
+      await waitFor(element(by.label('Masquer le mot de passe')))
+        .toExist()
+        .withTimeout(3000);
+      await expect(show).not.toExist();
+    }
+    await expect(element(by.label('Hide password'))).not.toExist();
+
+    await expect(element(by.id('regression-empty-menu'))).toBeVisible();
+    await expect(element(by.id('regression-empty-boxed-menu'))).toBeVisible();
+    await expect(element(by.text('Select'))).not.toExist();
+    await expect(element(by.label('Select'))).not.toExist();
+
+    if (isAndroid()) {
+      await element(by.id('regression-open-datetime')).tap();
+      await waitFor(element(by.text('OK')))
+        .toBeVisible()
+        .withTimeout(7000);
+      await expect(element(by.text('Next'))).not.toExist();
+      await element(by.text('Cancel')).tap();
+      await expectText('regression-datetime-closed', '1');
+    }
+  });
 });

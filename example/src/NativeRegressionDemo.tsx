@@ -43,6 +43,7 @@ const CASES = [
   { label: 'Loading', value: 'loading' },
   { label: 'Size', value: 'size' },
   { label: 'Recycle', value: 'recycle' },
+  { label: 'Labels', value: 'labels' },
 ] as const;
 
 // #244: loading buttons, in every glass variant and two regular ones, as is,
@@ -1102,6 +1103,68 @@ function RecycleCase() {
   );
 }
 
+// #299: labels an app sets in its own language, and the defaults where the
+// platform has no translated string
+function TranslatedLabelsCase() {
+  const [password, setPassword] = useState('hunter22');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerClosed, setPickerClosed] = useState(0);
+  return (
+    <Section title="Translated labels">
+      <View style={styles.content}>
+        <Status id="regression-labels-help">
+          The password toggle reads the app's labels, and the menu with no
+          placeholder and no selection shows no English word.
+        </Status>
+        <TextField
+          testID="regression-password"
+          label="Mot de passe"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          passwordToggle
+          showPasswordAccessibilityLabel="Afficher le mot de passe"
+          hidePasswordAccessibilityLabel="Masquer le mot de passe"
+        />
+        <SelectionMenu
+          testID="regression-empty-menu"
+          options={OPTIONS}
+          selected={null}
+          presentation="embedded"
+          android={{ material: 'system' }}
+        />
+        <SelectionMenu
+          testID="regression-empty-boxed-menu"
+          options={OPTIONS}
+          selected={null}
+          presentation="embedded"
+          ios={{ borderStyle: 'roundedRect' }}
+          android={{ material: 'm3' }}
+        />
+        <PillButton
+          testID="regression-open-datetime"
+          label="Date and time"
+          onPress={() => setPickerOpen(true)}
+        />
+        <Status id="regression-datetime-closed">{String(pickerClosed)}</Status>
+        <DatePicker
+          testID="regression-datetime"
+          date={new Date('2025-06-15T12:30:00Z')}
+          presentation="modal"
+          visible={pickerOpen}
+          mode="dateAndTime"
+          timeZoneName="UTC"
+          android={{ material: 'system' }}
+          onClosed={() => {
+            setPickerOpen(false);
+            setPickerClosed((count) => count + 1);
+          }}
+        />
+      </View>
+    </Section>
+  );
+}
+
 /** Isolated edge cases for native regression tests and manual inspection. */
 export function NativeRegressionDemo() {
   const [activeCase, setActiveCase] =
@@ -1139,6 +1202,7 @@ export function NativeRegressionDemo() {
       {activeCase === 'loading' && <LoadingCase />}
       {activeCase === 'size' && <SizeRoundTripCase />}
       {activeCase === 'recycle' && <RecycleCase />}
+      {activeCase === 'labels' && <TranslatedLabelsCase />}
     </>
   );
 }

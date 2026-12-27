@@ -158,7 +158,11 @@ function withText<E extends { nativeEvent: object }>(
  * as a view with that ID. A non-editable field with `onPress` calls it when
  * the input is pressed. The iOS keyboard toolbar's buttons render as
  * buttons with their `testID`, else `${testID}-toolbar-${id}`; Done
- * (`doneTestID`, else `${testID}-toolbar-done`) calls `onBlur`.
+ * (`doneTestID`, else `${testID}-toolbar-done`) calls `onBlur`. With
+ * `passwordToggle` and no trailing icon, a button `${testID}-password-toggle`
+ * labeled `showPasswordAccessibilityLabel` (else "Show password") reveals
+ * the text, and then, labeled `hidePasswordAccessibilityLabel` (else "Hide
+ * password"), hides it again.
  */
 export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
   function TextFieldMock(props, ref): React.ReactElement {
@@ -201,6 +205,8 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
       maxLines,
       clearButtonMode,
       passwordToggle,
+      showPasswordAccessibilityLabel,
+      hidePasswordAccessibilityLabel,
       showCharacterCount,
       maxLength,
       keyboardType,
@@ -218,6 +224,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
       accessibilityLabel,
       ios,
       android,
+      web,
       testID,
       ...viewProps
     } = props;
@@ -226,6 +233,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
     const focused = useRef(false);
     const eventCount = useRef(0);
     const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '');
+    const [revealed, setRevealed] = useState(false);
     const text = value ?? uncontrolled;
 
     const handleChangeText = useCallback(
@@ -310,7 +318,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
           editable={editable}
           onPress={editable === false ? onPress : undefined}
           multiline={multiline}
-          secureTextEntry={secureTextEntry}
+          secureTextEntry={secureTextEntry && !revealed}
           maxLength={maxLength}
           keyboardType={keyboardType}
           returnKeyType={returnKeyType}
@@ -334,6 +342,17 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
             accessibilityLabel={trailingIconAccessibilityLabel}
             accessibilityRole="button"
             onPress={() => onTrailingIconPress?.()}
+          />
+        ) : passwordToggle ? (
+          <Pressable
+            testID={testID ? `${testID}-password-toggle` : undefined}
+            accessibilityLabel={
+              revealed
+                ? (hidePasswordAccessibilityLabel ?? 'Hide password')
+                : (showPasswordAccessibilityLabel ?? 'Show password')
+            }
+            accessibilityRole="button"
+            onPress={() => setRevealed((shown) => !shown)}
           />
         ) : null}
         {helper || reserveSupportingText ? (
@@ -1606,6 +1625,7 @@ export function Dialog(props: DialogProps): React.ReactElement {
     visible,
     title,
     message,
+    accessibilityLabel,
     actions,
     onSelect,
     onCancel,
@@ -1635,7 +1655,7 @@ export function Dialog(props: DialogProps): React.ReactElement {
       {...handlers({ onSelect, onCancel, onPresentFailed })}
     >
       {visible ? (
-        <View accessibilityRole="alert">
+        <View accessibilityRole="alert" accessibilityLabel={accessibilityLabel}>
           {title ? <Text>{title}</Text> : null}
           {message ? <Text>{message}</Text> : null}
           {shown.map((action) => {

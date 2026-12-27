@@ -126,3 +126,7 @@ apps built with the iOS 27 SDK require.
 - New Architecture must be enabled in your app
 - For bare React Native: set `newArchEnabled=true` in `gradle.properties` (Android) and use the `RCT_NEW_ARCH_ENABLED` flag (iOS)
 - For Expo: set `"newArchEnabled": true` in `app.json`
+
+## Other languages
+
+If your app is translated, declare its languages on iOS so UIKit's own titles (Cancel, Done, Search) and right-to-left layouts follow them. See [Localization and RTL](/guides/localization).

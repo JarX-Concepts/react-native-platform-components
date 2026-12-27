@@ -24,6 +24,7 @@ import { FloatingToolbarDemo } from './FloatingToolbarDemo';
 import { FormSectionDemo } from './FormSectionDemo';
 import { GlassDisclosureDemo } from './GlassDisclosureDemo';
 import { LiquidGlassDemo } from './LiquidGlassDemo';
+import { LongLabelsDemo } from './LongLabelsDemo';
 import { NavigationRailDemo } from './NavigationRailDemo';
 import { NativeRegressionDemo } from './NativeRegressionDemo';
 import { ProgressIndicatorDemo } from './ProgressIndicatorDemo';
@@ -66,6 +67,7 @@ type DemoKey =
   | 'searchField'
   | 'liquidGlass'
   | 'scrollEdgeBar'
+  | 'longLabels'
   | 'nativeRegressions'
   | 'theme';
 
@@ -113,6 +115,8 @@ export default function App(): React.ReactElement {
       ...COMPONENT_DEMOS,
       ...(Platform.OS === 'ios' ? IOS_ONLY_DEMOS : []),
       THEME_DEMO,
+      // Translated labels in fixed-width components
+      { label: 'Long Labels', data: 'longLabels' },
       { label: 'Native Regressions', data: 'nativeRegressions' },
     ],
     []
@@ -190,6 +194,7 @@ export default function App(): React.ReactElement {
       {demo === 'textField' && <TextFieldDemo />}
       {demo === 'searchField' && <SearchFieldDemo />}
       {demo === 'liquidGlass' && <LiquidGlassDemo />}
+      {demo === 'longLabels' && <LongLabelsDemo />}
       {demo === 'nativeRegressions' && <NativeRegressionDemo />}
       {demo === 'theme' && (
         <ThemeDemo

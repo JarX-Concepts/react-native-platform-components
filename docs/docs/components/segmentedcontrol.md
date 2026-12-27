@@ -197,6 +197,7 @@ The control is as wide as its segments, and a column stretches it across its wid
 - **Its own width** fits every segment's label at the platform's equal segment width (iOS: `UISegmentedControl`'s own size; Android: the widest button times the segment count). With `ios.apportionsSegmentWidthsByContent`, each segment is as wide as its content.
 - **To fill a row**, give it `flex: 1` or a `width`. A column that doesn't stretch (`alignItems: 'center'` or `'flex-start'`) also leaves it at its own width.
 - Before 1.14 the control filled the width it was offered, even in a row, where it left its siblings no width.
+- **Long labels** (German, Finnish and other long translations): both platforms give every segment the same width, so a label wider than its share is cut short with "…" on one line, while shorter labels leave room in theirs. `UISegmentedControl` does it on iOS, and the Material buttons do it on Android. On iOS, `ios.apportionsSegmentWidthsByContent` sizes each segment to its label, so a long label takes room from the short ones. Screen readers read the whole label either way. Keep segment labels short, or use fewer segments, when they are translated.
 
 ### Styling
 

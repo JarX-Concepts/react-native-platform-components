@@ -23,7 +23,7 @@ Native selection menu with **modal** and **embedded** modes.
 | `options`                | `SelectionMenuOption[]`                                                                        | Options to display. See [SelectionMenuOption](#selectionmenuoption)                                                                      |
 | `selected`               | `string \| null`                                                                               | Currently selected option's `data` value                                                                                                 |
 | `disabled`               | `boolean`                                                                                      | Disables the menu                                                                                                                        |
-| `placeholder`            | `string`                                                                                       | Placeholder text when no selection                                                                                                       |
+| `placeholder`            | `string`                                                                                       | Placeholder text when no selection. Without one, an embedded iOS menu shows only its chevron. See [Empty field](#empty-field)            |
 | `presentation`           | `'modal' \| 'embedded'`                                                                        | Presentation mode (default: `'modal'`)                                                                                                   |
 | `visible`                | `boolean`                                                                                      | Controls modal mode menu visibility                                                                                                      |
 | `haptics`                | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user picks an option. See [Haptics](/guides/haptics). Default: none                                               |
@@ -107,6 +107,16 @@ The option matching `selected` is marked natively when the menu is open:
 - **Android embedded, `system`**: the Spinner shows the selected label, or `placeholder` when `selected` is `null`. The placeholder is not a selectable option.
 
 Selection stays controlled: the mark follows the `selected` prop, not the last tap.
+
+### Empty field
+
+With nothing selected, the embedded field shows `placeholder`. Without a placeholder it shows no text, as no platform has a translated word for it:
+
+- **iOS:** only the chevron (and the rounded rect with `ios.borderStyle: 'roundedRect'`), as a SwiftUI `Picker` with no matching selection does. Up to 1.23.1 it showed the English "Select".
+- **Android:** the `m3` field is empty; the `system` Spinner shows the `label`, if there is one.
+- **Web:** the `<select>` shows an empty, disabled first option.
+
+Give the field a `placeholder` or a `label` in the app's language, so it says what to pick. Without a `label` or `accessibilityLabel`, the field's screen-reader name is the placeholder on iOS; on the web it falls back to the English "Select an option", so set `accessibilityLabel` there in an app that isn't in English.
 
 Use a unique, non-empty `data` string for each option. Native controls reserve
 the empty string for no selection; use `selected={null}` to clear the choice.
