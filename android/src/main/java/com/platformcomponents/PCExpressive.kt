@@ -1,6 +1,7 @@
 package com.platformcomponents
 
 import android.content.Context
+import android.util.AttributeSet
 import android.view.ContextThemeWrapper
 import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
@@ -90,7 +91,8 @@ object PCExpressive {
    * which have one size and shape. The toolbar overlay replaces the filled,
    * text and standard icon button styles with the toolbar's, as it does for
    * XML children of a FloatingToolbarLayout; the toolbar itself is an
-   * Expressive component, so its buttons always are.
+   * Expressive component, so its buttons always are. [create] makes the
+   * button: a MaterialButton, or a subclass of it.
    */
   fun createButton(
     base: Context,
@@ -99,14 +101,15 @@ object PCExpressive {
     shape: String,
     iconOnly: Boolean,
     toolbarOverlay: Int,
-    expressive: Boolean = true
+    expressive: Boolean = true,
+    create: (Context, AttributeSet?, Int) -> MaterialButton = ::MaterialButton
   ): MaterialButton {
     if (!expressive && toolbarOverlay == 0) {
-      return MaterialButton(base, null, styleAttr(variant, iconOnly))
+      return create(base, null, styleAttr(variant, iconOnly))
     }
     val overlaid = ContextThemeWrapper(base, R.style.PCExpressiveOverlay)
     val themed = if (toolbarOverlay != 0) ContextThemeWrapper(overlaid, toolbarOverlay) else overlaid
     val sized = ContextThemeWrapper(themed, sizeOverlay(size, shape))
-    return MaterialButton(sized, null, styleAttr(variant, iconOnly))
+    return create(sized, null, styleAttr(variant, iconOnly))
   }
 }

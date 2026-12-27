@@ -128,6 +128,16 @@ const checkPage = async () => {
     expectInside(`Button ${i}`, frame, buttons)
   );
   expectApart('Button', buttonFrames);
+  // Squeezed, the labels wrap between words or truncate (#310): no button
+  // is left so narrow that its label runs down it a letter or two per line
+  const shortest = Math.min(...buttonFrames.map((frame) => frame.height));
+  buttonFrames.forEach((frame, i) => {
+    if (frame.height > shortest * 2.5) {
+      throw new Error(
+        `Button ${i} ${describeFrame(frame)} is over 2.5 times as tall as the shortest button: its label is broken up`
+      );
+    }
+  });
 
   // A single scrolling row: every chip on it, within the row's height
   const chips = await frameOf(by.id('long-chips'));

@@ -168,6 +168,13 @@ public final class PCButtonGroupView: UIView {
     /// Set when the buttons changed, so the next layout folds them again.
     private var overflowDirty = true
 
+    /// A squeezed row (see squeezedFit): the width of each button on show,
+    /// and the buttons (indexes in uiButtons) whose titles truncate on one
+    /// line rather than wrap.
+    private var fitConstraints: [NSLayoutConstraint] = []
+    private var fitViews: [UIView] = []
+    private var truncatedTitles: Set<Int> = []
+
     /// Bumped on every rebuild so late image loads can't touch stale buttons.
     private var rebuildGeneration = 0
 
@@ -233,6 +240,8 @@ public final class PCButtonGroupView: UIView {
         rebuildGeneration += 1
         let generation = rebuildGeneration
 
+        clearFit()
+        truncatedTitles = []
         uiButtons.forEach { $0.removeFromSuperview() }
         uiButtons = []
         chevronButton?.removeFromSuperview()
@@ -287,10 +296,12 @@ public final class PCButtonGroupView: UIView {
 
     private func applyLayout() {
         stack.spacing = spacing >= 0 ? spacing : (connected ? 2 : 8)
-        // Buttons size to their content; extra or missing width is shared in
-        // proportion when the group is stretched or squeezed.
+        // Buttons size to their content; extra width is shared in proportion
+        // when the group is stretched. A squeezed group sets the buttons'
+        // widths itself (see squeezedFit).
         stack.distribution = .fillProportionally
         invalidateIntrinsicContentSize()
+        setNeedsLayout()
     }
 
     private func applyConfigurations() {
@@ -310,9 +321,10 @@ public final class PCButtonGroupView: UIView {
                 font: labelFont,
                 maxFontSizeMultiplier: maxFontSizeMultiplier,
                 traits: traitCollection,
-                // Squeezed buttons wrap their titles; with overflow "menu"
-                // the buttons that don't fit fold into the menu instead
-                wrapsTitle: overflow != "menu" || split
+                // Squeezed buttons wrap their titles between words, or
+                // truncate them when not even the words fit; with overflow
+                // "menu" the buttons that don't fit fold into the menu instead
+                wrapsTitle: squeezes && !truncatedTitles.contains(index)
             )
             button.accessibilityLabel = item.spokenLabel.isEmpty ? nil : item.spokenLabel
             // An icon button (an icon and no label) shows its icon, enlarged,
@@ -404,6 +416,8 @@ public final class PCButtonGroupView: UIView {
     /// takes their place at the end of the row.
     public override func layoutSubviews() {
         updateOverflow()
+        let shown = shownViews
+        applyFit(squeezedFit(width: bounds.width, views: shown), views: shown)
         super.layoutSubviews()
     }
 
@@ -565,18 +579,180 @@ public final class PCButtonGroupView: UIView {
         return CGSize(width: width, height: ceil(max(fitted.height, squeezedHeight(width: constrainedSize.width))))
     }
 
-    /// The row's height when it is narrower than its natural width: the stack
-    /// shares the width in proportion to the buttons' natural widths
-    /// (`.fillProportionally`), and the tallest button sets the height.
+    /// The row's height when it is narrower than its natural width: the
+    /// tallest button at the width squeezedFit gives it, as layoutSubviews
+    /// lays the row out.
     private func squeezedHeight(width: CGFloat) -> CGFloat {
-        let shown = stack.arrangedSubviews.filter { !$0.isHidden }
-        let naturals = shown.map { Self.oneLineSize($0).width }
-        let total = naturals.reduce(0, +)
-        guard total > 0 else { return 0 }
-        let available = max(0, width - stack.spacing * CGFloat(max(shown.count - 1, 0)))
-        return zip(shown, naturals).map { view, natural in
-            let share = available * natural / total
-            return view.sizeThatFits(CGSize(width: share, height: .greatestFiniteMagnitude)).height
+        let shown = shownViews
+        guard let fit = squeezedFit(width: width, views: shown) else { return 0 }
+        // Measured as drawn: wrapped, or truncated on one line
+        setTruncatedTitles(fit, views: shown)
+        return zip(shown, fit.widths).map { view, width in
+            view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
         }.max() ?? 0
+    }
+
+    // MARK: - Squeezing
+
+    /// A squeezed row: each shown button's width, and whether its title
+    /// truncates on one line rather than wraps.
+    private struct SqueezedFit {
+        let widths: [CGFloat]
+        let truncated: [Bool]
+    }
+
+    /// The buttons that show (the split chevron included).
+    private var shownViews: [UIView] { stack.arrangedSubviews.filter { !$0.isHidden } }
+
+    /// Whether a row too narrow for its buttons squeezes them; overflow
+    /// "menu" folds them instead.
+    private var squeezes: Bool { overflow != "menu" || split }
+
+    /// How a row narrower than its one-line buttons shares out `width`, or
+    /// nil when the buttons fit on one line (or fold into the overflow menu).
+    ///
+    /// Each button keeps at least the width of the widest word of its title
+    /// (wordWrapWidth), so titles wrap between words as a UIButton's title
+    /// does when it has the room; what is left goes to the buttons whose
+    /// titles are longer than that, in proportion to how much longer. When
+    /// not even the widest words fit, the buttons that need the most room
+    /// give it up first: they share what the others leave equally, and
+    /// their titles truncate on one line ("Zurückset…"), as a UIButton's
+    /// title does, rather than breaking into a letter or two per line.
+    private func squeezedFit(width: CGFloat, views: [UIView]) -> SqueezedFit? {
+        guard squeezes, width > 0, !views.isEmpty else { return nil }
+        let naturals = views.map { Self.oneLineSize($0).width }
+        let total = naturals.reduce(0, +)
+        let available = max(0, width - stack.spacing * CGFloat(views.count - 1))
+        guard total > available + 0.5 else { return nil }
+        let minimums = zip(views, naturals).map { view, natural in
+            (view as? UIButton).map { Self.wordWrapWidth($0, natural: natural) } ?? natural
+        }
+        let floor = minimums.reduce(0, +)
+        if floor <= available {
+            // total > available >= floor, so some title is longer than its widest word
+            let extra = available - floor
+            let longer = total - floor
+            let widths = zip(naturals, minimums).map { natural, minimum in
+                minimum + extra * (natural - minimum) / longer
+            }
+            return SqueezedFit(widths: widths, truncated: widths.map { _ in false })
+        }
+        let widths = Self.capped(minimums, to: available)
+        return SqueezedFit(widths: widths, truncated: zip(widths, minimums).map { $0 < $1 - 0.5 })
+    }
+
+    /// `widths` cut down to add up to `total`, the widest first: each is
+    /// capped at the same width, which the others leave.
+    private static func capped(_ widths: [CGFloat], to total: CGFloat) -> [CGFloat] {
+        var remaining = total
+        var left = widths.count
+        var cap: CGFloat = 0
+        for width in widths.sorted() {
+            if width * CGFloat(left) > remaining {
+                cap = remaining / CGFloat(left)
+                break
+            }
+            remaining -= width
+            left -= 1
+            cap = width
+        }
+        return widths.map { min($0, cap) }
+    }
+
+    /// The narrowest a button can be with its title wrapped only where the
+    /// text may break onto a new line (between words, after a hyphen;
+    /// between characters in Chinese or Japanese): its one-line width, less
+    /// its title's, plus the widest piece of the title between two line
+    /// break opportunities.
+    private static func wordWrapWidth(_ button: UIButton, natural: CGFloat) -> CGFloat {
+        // The title font as configured and scaled (oneLineSize has applied
+        // the configuration)
+        guard let title = button.configuration?.title, !title.isEmpty,
+              let font = button.titleLabel?.font
+        else { return natural }
+        let attributes: [NSAttributedString.Key: Any] = [.font: font]
+        let width = { (text: String) in (text as NSString).size(withAttributes: attributes).width }
+        let widest = lineBreakPieces(title).map(width).max() ?? 0
+        // A point of slack, so the widest word isn't broken by rounding
+        return min(natural, ceil(natural - width(title) + widest) + 1)
+    }
+
+    /// The pieces of `text` between its line break opportunities, as the
+    /// text system finds them, without their trailing spaces.
+    private static func lineBreakPieces(_ text: String) -> [String] {
+        let string = text as NSString
+        let tokenizer = CFStringTokenizerCreate(
+            nil,
+            text as CFString,
+            CFRange(location: 0, length: string.length),
+            kCFStringTokenizerUnitLineBreak,
+            CFLocaleCopyCurrent()
+        )
+        var pieces: [String] = []
+        while !CFStringTokenizerAdvanceToNextToken(tokenizer).isEmpty {
+            let range = CFStringTokenizerGetCurrentTokenRange(tokenizer)
+            pieces.append(
+                string.substring(with: NSRange(location: range.location, length: range.length))
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            )
+        }
+        return pieces
+    }
+
+    /// Lays the buttons out at the widths of a squeezed row (fixed widths
+    /// with `.fill`), or leaves them to the stack's proportional sharing.
+    private func applyFit(_ fit: SqueezedFit?, views: [UIView]) {
+        setTruncatedTitles(fit, views: views)
+        guard let fit else {
+            clearFit()
+            return
+        }
+        if fitViews.count != views.count || !zip(fitViews, views).allSatisfy({ $0 === $1 }) {
+            clearFit()
+            fitConstraints = views.map { view in
+                let constraint = view.widthAnchor.constraint(equalToConstant: 0)
+                // Under the stack's own constraints, so a rounding error
+                // can't make the row unsatisfiable
+                constraint.priority = UILayoutPriority(999)
+                return constraint
+            }
+            fitViews = views
+            NSLayoutConstraint.activate(fitConstraints)
+        }
+        stack.distribution = .fill
+        for (constraint, width) in zip(fitConstraints, fit.widths) where constraint.constant != width {
+            constraint.constant = width
+        }
+    }
+
+    private func clearFit() {
+        guard !fitConstraints.isEmpty else { return }
+        NSLayoutConstraint.deactivate(fitConstraints)
+        fitConstraints = []
+        fitViews = []
+        stack.distribution = .fillProportionally
+    }
+
+    /// Switches the titles between wrapping and one-line truncation: the
+    /// ones the fit truncates truncate.
+    private func setTruncatedTitles(_ fit: SqueezedFit?, views: [UIView]) {
+        // Overflow "menu" titles stay on one line (applyConfigurations)
+        guard squeezes else {
+            truncatedTitles = []
+            return
+        }
+        var truncated: Set<Int> = []
+        if let fit {
+            for (view, truncates) in zip(views, fit.truncated) where truncates {
+                if let index = uiButtons.firstIndex(where: { $0 === view }) { truncated.insert(index) }
+            }
+        }
+        guard truncated != truncatedTitles else { return }
+        for (index, button) in uiButtons.enumerated()
+        where truncated.contains(index) != truncatedTitles.contains(index) {
+            button.configuration?.titleLineBreakMode = truncated.contains(index) ? .byTruncatingTail : .byWordWrapping
+        }
+        truncatedTitles = truncated
     }
 }
