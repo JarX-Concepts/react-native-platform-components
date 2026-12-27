@@ -19,6 +19,7 @@
 #import "PCDatePickerShadowNode-custom.h"
 #import "PCDatePickerState-custom.h"
 #import "RCTFabricComponentsPlugins.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
@@ -235,6 +236,7 @@ using namespace facebook::react;
 - (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
            oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
   [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_datePickerView, layoutMetrics.layoutDirection);
 
   // Fill whatever Yoga decided the content frame is.
   _datePickerView.frame = self.contentView.bounds;

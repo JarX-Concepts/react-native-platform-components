@@ -22,6 +22,7 @@
 #import "PCSegmentedControlShadowNode-custom.h"
 #import "PCSegmentedControlState-custom.h"
 #import "PCLabelStyleFont.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
@@ -275,6 +276,12 @@ static UIFont *FontFromLabelStyle(
     return YES;
   }
   return [_view pointInside:[self convertPoint:point toView:_view] withEvent:event];
+}
+
+- (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
+           oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
+  [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
 }
 
 @end

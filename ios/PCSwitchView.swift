@@ -302,7 +302,8 @@ public final class PCSwitchView: UIView, UIGestureRecognizerDelegate {
         super.layoutSubviews()
         let content = bounds.inset(by: contentInsets)
         let size = switchSize
-        let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let rtl = pcIsRightToLeft
+        labelView.textAlignment = pcNaturalTextAlignment
 
         guard hasLabel else {
             // The view is the switch's size (see frame(in:insets:))
@@ -332,7 +333,7 @@ public final class PCSwitchView: UIView, UIGestureRecognizerDelegate {
         if hasLabel { return bounds }
         let content = bounds.inset(by: insets)
         let size = switchSize
-        let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let rtl = pcIsRightToLeft
         let x = rtl ? content.maxX - size.width : content.minX
         return CGRect(x: x, y: content.midY - size.height / 2, width: size.width, height: size.height)
     }

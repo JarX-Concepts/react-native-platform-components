@@ -23,6 +23,7 @@
 #import "PCNavigationRailState-custom.h"
 #import "PCLabelStyleFont.h"
 #import "PCStateSizeRequest.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
@@ -255,6 +256,12 @@ static UIFont *FontFromLabelStyle(const PCNavigationRailLabelStyleStruct &style)
   PCNavigationRailStateFrameSize next;
   next.frameSize = {(Float)[_view naturalWidth], 0};
   _sizeRequest.send(_state, std::move(next));
+}
+
+- (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
+           oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
+  [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
 }
 
 @end

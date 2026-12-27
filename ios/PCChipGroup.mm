@@ -22,6 +22,7 @@
 #import "PCChipGroupState-custom.h"
 #import "PCLabelStyleFont.h"
 #import "PCStateSizeRequest.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
@@ -248,6 +249,7 @@ static inline NSArray<NSString *> *NSArrayFromStd(const std::vector<std::string>
 - (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
            oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
   [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
   // A new width changes how many rows the chips wrap onto
   if (layoutMetrics.frame.size.width != oldLayoutMetrics.frame.size.width) {
     [self updateMeasurements];

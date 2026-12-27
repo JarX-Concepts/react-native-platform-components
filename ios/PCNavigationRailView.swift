@@ -372,7 +372,7 @@ public final class PCNavigationRailView: UIView {
         let hasHeader = headerSize.width > 0 && headerSize.height > 0
         // Centered over the destinations, at their leading edge when expanded
         let headerX = expanded
-            ? (effectiveUserInterfaceLayoutDirection == .rightToLeft
+            ? (pcIsRightToLeft
                 ? bounds.width - inset - 4 - headerSize.width
                 : inset + 4)
             : (bounds.width - headerSize.width) / 2
@@ -415,10 +415,10 @@ public final class PCNavigationRailView: UIView {
         let width = dot ? 8 : max(18, ceil(badge.intrinsicContentSize.width) + 10)
         badge.layer.cornerRadius = height / 2
         let imageFrame = button.imageView.map { button.convert($0.bounds, from: $0) } ?? .zero
-        let anchorX = imageFrame.maxX
+        let offset: CGFloat = dot ? 4 : 8
         let anchorY = imageFrame.minY
         badge.frame = CGRect(
-            x: anchorX - (dot ? 4 : 8),
+            x: pcIsRightToLeft ? imageFrame.minX + offset - width : imageFrame.maxX - offset,
             y: anchorY - (dot ? 2 : 6),
             width: width,
             height: height

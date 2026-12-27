@@ -24,7 +24,7 @@ class MeasuringPCNavigationRailComponentDescriptor final
   using ConcreteComponentDescriptor::ConcreteComponentDescriptor;
 
   void adopt(ShadowNode& shadowNode) const override {
-    auto& layoutableShadowNode = static_cast<YogaLayoutableShadowNode&>(shadowNode);
+    auto& railShadowNode = static_cast<MeasuringPCNavigationRailShadowNode&>(shadowNode);
     const auto& stateData =
         static_cast<const MeasuringPCNavigationRailShadowNode::ConcreteState&>(
             *shadowNode.getState())
@@ -38,7 +38,7 @@ class MeasuringPCNavigationRailComponentDescriptor final
       width = MeasuringPCNavigationRailShadowNode::kFallbackWidthIOS;
 #endif
     }
-    layoutableShadowNode.setPadding({width / 2, 0, width / 2, 0});
+    railShadowNode.setWidthPadding(width);
 
     ConcreteComponentDescriptor::adopt(shadowNode);
   }

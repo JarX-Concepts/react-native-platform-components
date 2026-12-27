@@ -24,6 +24,7 @@
 #import "PCLabelStyleFont.h"
 #import "PCMenuItems.h"
 #import "PCStateSizeRequest.h"
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 using namespace platformcomponents;
@@ -312,6 +313,7 @@ static UIFont *FontFromLabelStyle(const PCButtonGroupLabelStyleStruct &style) {
 - (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
            oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics {
   [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  platformcomponents::applyLayoutDirection(_view, layoutMetrics.layoutDirection);
   // A new width changes how many lines squeezed titles wrap onto
   if (layoutMetrics.frame.size.width != oldLayoutMetrics.frame.size.width) {
     [self updateMeasurements];

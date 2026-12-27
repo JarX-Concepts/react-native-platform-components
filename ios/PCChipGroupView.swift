@@ -111,6 +111,8 @@ public final class PCChipGroupView: UIView {
 
     /// Bumped on every rebuild so late image loads can't touch stale chips.
     private var rebuildGeneration = 0
+    /// The direction the row was last scrolled for
+    private var scrolledRightToLeft = false
 
     private var gap: CGFloat { spacing >= 0 ? spacing : 8 }
 
@@ -302,7 +304,7 @@ public final class PCChipGroupView: UIView {
         }
 
         let contentSize = CGSize(width: maxRowWidth, height: frames.isEmpty ? 0 : y + rowHeight)
-        if effectiveUserInterfaceLayoutDirection == .rightToLeft {
+        if pcIsRightToLeft {
             let mirrorWidth = max(width, contentSize.width)
             frames = frames.map { frame in
                 var mirrored = frame
@@ -328,9 +330,11 @@ public final class PCChipGroupView: UIView {
             let wasSize = scrollView.contentSize
             scrollView.contentSize = CGSize(width: contentWidth, height: bounds.height)
             scrollView.isScrollEnabled = size.width > bounds.width + 0.5
-            if effectiveUserInterfaceLayoutDirection == .rightToLeft, wasSize.width != contentWidth {
+            let rtl = pcIsRightToLeft
+            if rtl != scrolledRightToLeft || (rtl && wasSize.width != contentWidth) {
                 // Right to left, the row starts scrolled to its right end
-                scrollView.contentOffset = CGPoint(x: contentWidth - bounds.width, y: 0)
+                scrollView.contentOffset = CGPoint(x: rtl ? contentWidth - bounds.width : 0, y: 0)
+                scrolledRightToLeft = rtl
             }
         }
     }
