@@ -126,6 +126,7 @@ The components follow React Native's layout direction (`I18nManager.isRTL`):
 - **iOS**: RTL when the app's language is an RTL language **it declares**. A phone set to Arabic runs an app that declares only English left to right.
 - **Android**: RTL when the app's locale is RTL and `supportsRtl` is on.
 - **Both**: `I18nManager.forceRTL(true)` forces it after a restart, which is how you can test RTL before you have translations.
+- **A subtree**: a `direction: 'rtl'` (or `'ltr'`) style on a parent view lays out the components inside it in that direction, on both platforms.
 
 ## Testing other languages
 
