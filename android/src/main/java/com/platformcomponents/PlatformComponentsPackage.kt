@@ -16,6 +16,8 @@ class PlatformComponentsViewPackage : BaseReactPackage() {
           PCDatePickerViewManager(),
           PCContextMenuViewManager(),
           PCActionSheetViewManager(),
+          PCPopoverViewManager(),
+          PCPopoverContentViewManager(),
           PCDialogViewManager(),
           PCSegmentedControlViewManager(),
           PCButtonViewManager(),

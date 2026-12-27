@@ -680,6 +680,61 @@ const cancelSheet = async () => {
   await tapSheetAction('source-cancel');
 };
 
+// The Popover demo's panel opens next to the bell (iPad, Android tablets)
+// or in a sheet (phones). On iOS 27 a popover is glass, whose content
+// Detox can find but not see (see tapPopoverElement)
+const openPopover = async () => {
+  await element(by.id('popover-open')).tap();
+  await waitForPopoverElement(element(by.id('popover-item-build')));
+};
+
+// The panel unmounts once the popover has gone from the screen
+const waitForPopoverToClose = async () => {
+  await waitFor(element(by.id('popover-panel')))
+    .not.toExist()
+    .withTimeout(6000);
+};
+
+// A tap outside the popover, near the top of the page. Android: the tap
+// goes to the screen (adb), where the sheet's scrim or the popup's outside
+// touch takes it. iOS: the touch lands on the dimming view, which dismisses
+// the popover or the sheet. Where the dimming view is in a layer of its own
+// (an iPad popover), Detox finds the page hittable under it and taps the
+// page. Over the page (a sheet), the tap goes to the dimming view itself,
+// at the same place on the screen. An iPhone popover's dimming view is
+// partly under the popover, which Detox's visibility check refuses: the
+// tap goes through XCUITest there (the app fills the screen on an iPhone,
+// so the page's coordinates are the screen's).
+const tapOutsidePopover = async () => {
+  const point = { x: 8, y: 120 };
+  if (isAndroid()) {
+    // Through adb: Detox injects device.tap into the focused window, which
+    // is the popup itself (a tap there lands on its content)
+    const adb = `"${adbPath()}" -s ${device.id}`;
+    const output = execSync(`${adb} shell wm density`).toString();
+    const scale = Number(output.trim().split('\n').pop()?.split(':')[1]) / 160;
+    execSync(
+      `${adb} shell input tap ${Math.round(24 * scale)} ${Math.round(160 * scale)}`
+    );
+    return;
+  }
+  try {
+    await element(by.id('demo-scroll')).tap(point);
+    return;
+  } catch {
+    // Covered by the dimming view
+  }
+  try {
+    const dimming = element(by.id('PopoverDismissRegion')).atIndex(0);
+    const { frame } = (await dimming.getAttributes()) as {
+      frame: { x: number; y: number };
+    };
+    await dimming.tap({ x: point.x - frame.x, y: point.y - frame.y });
+  } catch {
+    await device.tap(point);
+  }
+};
+
 const adbPath = () =>
   process.env.ANDROID_HOME
     ? `${process.env.ANDROID_HOME}/platform-tools/adb`
@@ -1782,6 +1837,85 @@ describe('Platform Components Example', () => {
     await cancelSheet();
     await expectText('actionsheet-last-event', 'cancel');
     await waitForSheetToClose();
+  });
+
+  it('should test Popover functionality', async () => {
+    await selectDemo('Popover');
+    await expect(element(by.id('popover-open'))).toBeVisible();
+
+    // Taps inside the popover reach its React content
+    await openPopover();
+    await expectText('popover-panel-unread', '6 unread');
+    await tapPopoverElement(element(by.id('popover-item-build')));
+    await expectText('popover-panel-unread', '5 unread');
+
+    // The list scrolls in the room the popover has, and a TextField inside
+    // takes text. (Detox can't act under iOS 27 glass beyond taps.)
+    const typed = isAndroid() || detoxSeesUnderGlass();
+    if (typed) {
+      if (isAndroid()) {
+        // A swipe: Detox's scrollTo injects at the list's place in its
+        // window, which in a popup isn't its place on screen
+        await element(by.id('popover-list')).swipe('up', 'fast', 0.8);
+      } else {
+        await element(by.id('popover-list')).scrollTo('bottom');
+      }
+      await element(by.id('popover-item-invite')).tap();
+      await expectText('popover-panel-unread', '4 unread');
+      await typeInto('popover-note', 'Hello');
+      if (!isAndroid()) {
+        await inputOf('popover-note').tapReturnKey();
+        await pause(500);
+      }
+    }
+
+    // A tap outside dismisses it: onDismiss, and the content unmounts
+    await tapOutsidePopover();
+    await waitForPopoverToClose();
+    await expectText('popover-last-event', 'dismiss');
+    await expectText('popover-dismiss-count', '1');
+    await expectText('popover-unread', typed ? '4 unread' : '5 unread');
+    if (typed && !isAndroid()) {
+      await expectText('popover-saved-note', 'Hello');
+    }
+
+    // Closed by the app (its Done button sets visible to false): no
+    // onDismiss
+    await openPopover();
+    await tapPopoverElement(element(by.id('popover-done')));
+    await waitForPopoverToClose();
+    await expectText('popover-last-event', 'done');
+    await expectText('popover-dismiss-count', '1');
+
+    // Kept a popover in compact width too (adaptiveStyle 'popover'): still
+    // a popover pointing at the bell, and the same taps work
+    await element(by.id('popover-keep-switch')).tap();
+    await openPopover();
+    await tapPopoverElement(element(by.id('popover-item-review')));
+    await expectText('popover-panel-unread', typed ? '3 unread' : '4 unread');
+    await tapOutsidePopover();
+    await waitForPopoverToClose();
+    await expectText('popover-last-event', 'dismiss');
+    await expectText('popover-dismiss-count', '2');
+    await element(by.id('popover-keep-switch')).tap();
+
+    // The app closes the open popover (visible = false), then unmounts it:
+    // it goes without onDismiss, and opens again afterwards
+    for (const [mode, event] of [
+      ['close', 'closed by the app'],
+      ['unmount', 'unmounted by the app'],
+    ] as const) {
+      await element(by.id(`popover-timer-${mode}`)).tap();
+      await element(by.id('popover-open')).tap();
+      await expectText('popover-last-event', event);
+      await waitForPopoverToClose();
+    }
+    await element(by.id('popover-timer-off')).tap();
+    await openPopover();
+    await tapPopoverElement(element(by.id('popover-done')));
+    await waitForPopoverToClose();
+    await expectText('popover-last-event', 'done');
+    await expectText('popover-dismiss-count', '2');
   });
 
   it('should test Dialog functionality', async () => {

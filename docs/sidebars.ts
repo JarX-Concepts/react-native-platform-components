@@ -15,6 +15,7 @@ const sidebars: SidebarsConfig = {
         'components/datepicker',
         'components/contextmenu',
         'components/actionsheet',
+        'components/popover',
         'components/dialog',
         'components/selectionmenu',
         'components/segmentedcontrol',

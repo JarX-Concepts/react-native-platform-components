@@ -22,6 +22,7 @@ import {
 } from './FormSection';
 import { GlassDisclosure as DefaultGlassDisclosure } from './GlassDisclosure';
 import { NavigationRail as DefaultNavigationRail } from './NavigationRail';
+import { Popover as DefaultPopover } from './Popover';
 import { ProgressIndicator as DefaultProgressIndicator } from './ProgressIndicator';
 import { SearchField as DefaultSearchField } from './SearchField';
 import { SegmentedControl as DefaultSegmentedControl } from './SegmentedControl';
@@ -103,6 +104,10 @@ export const FloatingActionButton: WebComponents['FloatingActionButton'] =
 export const NavigationRail: WebComponents['NavigationRail'] = withWebComponent(
   'NavigationRail',
   DefaultNavigationRail
+);
+export const Popover: WebComponents['Popover'] = withWebComponent(
+  'Popover',
+  DefaultPopover
 );
 export const ProgressIndicator: WebComponents['ProgressIndicator'] =
   withWebComponent('ProgressIndicator', DefaultProgressIndicator);

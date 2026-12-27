@@ -27,6 +27,7 @@ import { LiquidGlassDemo } from './LiquidGlassDemo';
 import { LongLabelsDemo } from './LongLabelsDemo';
 import { NavigationRailDemo } from './NavigationRailDemo';
 import { NativeRegressionDemo } from './NativeRegressionDemo';
+import { PopoverDemo } from './PopoverDemo';
 import { ProgressIndicatorDemo } from './ProgressIndicatorDemo';
 import { ScrollEdgeBarDemo } from './ScrollEdgeBarDemo';
 import { SearchFieldDemo } from './SearchFieldDemo';
@@ -49,6 +50,7 @@ type DemoKey =
   | 'selectionMenu'
   | 'contextMenu'
   | 'actionSheet'
+  | 'popover'
   | 'dialog'
   | 'segmentedControl'
   | 'tabBar'
@@ -78,6 +80,7 @@ const COMPONENT_DEMOS = [
   { label: 'Selection Menu', data: 'selectionMenu' },
   { label: 'Context Menu', data: 'contextMenu' },
   { label: 'Action Sheet', data: 'actionSheet' },
+  { label: 'Popover', data: 'popover' },
   { label: 'Dialog', data: 'dialog' },
   { label: 'Segmented Control', data: 'segmentedControl' },
   { label: 'Tab Bar', data: 'tabBar' },
@@ -176,6 +179,7 @@ export default function App(): React.ReactElement {
       {demo === 'selectionMenu' && <SelectionMenuDemo />}
       {demo === 'contextMenu' && <ContextMenuDemo />}
       {demo === 'actionSheet' && <ActionSheetDemo />}
+      {demo === 'popover' && <PopoverDemo />}
       {demo === 'dialog' && <DialogDemo />}
       {demo === 'segmentedControl' && <SegmentedControlDemo />}
       {demo === 'tabBar' && <TabBarDemo />}
