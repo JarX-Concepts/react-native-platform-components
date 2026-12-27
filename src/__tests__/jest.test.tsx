@@ -32,9 +32,11 @@ import {
   SelectionMenu,
   Switch,
   TabBar,
+  SearchField,
   TextField,
   isLiquidGlassSupported,
   normalizeLabelStyle,
+  type SearchFieldRef,
   type TextFieldRef,
 } from '../jest';
 
@@ -219,6 +221,71 @@ describe('TextField (mock)', () => {
     expect(onItemPress).toHaveBeenCalledWith('plus');
     press(byTestID(tree, 'qty-toolbar-done'));
     expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SearchField (mock)', () => {
+  it('is a search TextInput that reports edits and submits', () => {
+    const onChangeText = jest.fn();
+    const onSubmitEditing = jest.fn();
+    const tree = render(
+      <SearchField
+        testID="search"
+        placeholder="Search"
+        onChangeText={onChangeText}
+        onSubmitEditing={onSubmitEditing}
+      />
+    );
+    const input = byTestID(tree, 'search');
+    expect(input.props.placeholder).toBe('Search');
+    expect(input.props.returnKeyType).toBe('search');
+
+    fire(input, 'changeText', 'tea');
+    expect(onChangeText).toHaveBeenCalledWith('tea');
+    expect(byTestID(tree, 'search').props.value).toBe('tea');
+
+    fire(byTestID(tree, 'search'), 'submitEditing');
+    expect(onSubmitEditing.mock.calls[0][0].nativeEvent.text).toBe('tea');
+  });
+
+  it('cancels like the iOS search bar: clears, blurs and calls onCancel', () => {
+    const onChangeText = jest.fn();
+    const onBlur = jest.fn();
+    const onCancel = jest.fn();
+    const tree = render(
+      <SearchField
+        testID="search"
+        defaultValue="tea"
+        onChangeText={onChangeText}
+        onBlur={onBlur}
+        onCancel={onCancel}
+        ios={{ showsCancelButton: true }}
+      />
+    );
+    press(byTestID(tree, 'search-cancel'));
+    expect(onChangeText).toHaveBeenCalledWith('');
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(byTestID(tree, 'search').props.value).toBe('');
+  });
+
+  it('shows the trailing action while empty and clears through the ref', () => {
+    const onTrailingIconPress = jest.fn();
+    const ref = createRef<SearchFieldRef>();
+    const tree = render(
+      <SearchField
+        ref={ref}
+        testID="search"
+        defaultValue="tea"
+        onTrailingIconPress={onTrailingIconPress}
+      />
+    );
+    expect(
+      tree.root.findAll((node) => node.props.testID === 'search-trailing-icon')
+    ).toHaveLength(0);
+    act(() => ref.current?.clear());
+    press(byTestID(tree, 'search-trailing-icon'));
+    expect(onTrailingIconPress).toHaveBeenCalledTimes(1);
   });
 });
 

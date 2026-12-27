@@ -23,6 +23,7 @@ import {
 import { GlassDisclosure as DefaultGlassDisclosure } from './GlassDisclosure';
 import { NavigationRail as DefaultNavigationRail } from './NavigationRail';
 import { ProgressIndicator as DefaultProgressIndicator } from './ProgressIndicator';
+import { SearchField as DefaultSearchField } from './SearchField';
 import { SegmentedControl as DefaultSegmentedControl } from './SegmentedControl';
 import { SelectionMenu as DefaultSelectionMenu } from './SelectionMenu';
 import { Switch as DefaultSwitch } from './Switch';
@@ -122,6 +123,10 @@ export const TabBar: WebComponents['TabBar'] = withWebComponent(
 export const TextField: WebComponents['TextField'] = withWebComponent(
   'TextField',
   DefaultTextField
+);
+export const SearchField: WebComponents['SearchField'] = withWebComponent(
+  'SearchField',
+  DefaultSearchField
 );
 export const ContextMenu: WebComponents['ContextMenu'] = withWebComponent(
   'ContextMenu',

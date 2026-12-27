@@ -30,6 +30,7 @@ class PlatformComponentsViewPackage : BaseReactPackage() {
           PCLiquidGlassViewManager(),
           PCLiquidGlassContainerViewManager(),
           PCTextFieldViewManager(),
+          PCSearchFieldViewManager(),
           PCTabBarViewManager(),
           PCNavigationRailViewManager(),
           PCFloatingActionButtonViewManager(),

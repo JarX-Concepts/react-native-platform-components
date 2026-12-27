@@ -1,7 +1,7 @@
 {
   "name": "react-native-platform-components",
   "version": "1.23.1",
-  "description": "Native UI components for React Native, the real platform widgets on both iOS and Android: TextField, DatePicker, ContextMenu, ActionSheet, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass. UIKit on iOS, Material 3 Expressive on Android. Fabric, TypeScript, Expo config plugin.",
+  "description": "Native UI components for React Native, the real platform widgets on both iOS and Android: TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass. UIKit on iOS, Material 3 Expressive on Android. Fabric, TypeScript, Expo config plugin.",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
   "browser": "./lib/module/index.web.js",
@@ -99,6 +99,12 @@
     "text-input",
     "textinputlayout",
     "uitextfield",
+    "search",
+    "search-field",
+    "searchbar",
+    "search-bar",
+    "uisearchbar",
+    "uisearchtextfield",
     "datepicker",
     "date-picker",
     "time-picker",
@@ -284,6 +290,7 @@
         "PCLiquidGlassContainer": "PCLiquidGlassContainer",
         "PCProgressIndicator": "PCProgressIndicator",
         "PCTextField": "PCTextField",
+        "PCSearchField": "PCSearchField",
         "PCFormSectionGeometry": "PCFormSectionGeometry",
         "PCIcon": "PCIcon"
       }
