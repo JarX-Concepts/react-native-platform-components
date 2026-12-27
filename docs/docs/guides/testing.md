@@ -185,7 +185,7 @@ Two iOS exceptions: a segment's accessibility element is the `UISegment` around 
 | --- | --- |
 | `Button`, `FloatingActionButton`, `Chip` | The native button (`UIButton`, `MaterialButton`, the Material FAB or `Chip`) |
 | `SplitButton` | The main button; the menu button gets `${testID}-menu` |
-| `ButtonGroup`, `ChipGroup`, `SegmentedControl`, `TabBar`, `NavigationRail` | The group itself; each button, chip, segment, tab or destination has its own `testID` (by default `${testID}-${value}` for `ButtonGroup` and `ChipGroup`). A `ButtonGroup` button folded into the overflow menu is found by its label |
+| `ButtonGroup`, `ChipGroup`, `SegmentedControl`, `TabBar`, `NavigationRail` | The group itself; each button, chip, segment, tab or destination has its own `testID` (by default `${testID}-${value}` for `ButtonGroup` and `ChipGroup`). A `ButtonGroup` button folded into the overflow menu is found by its label. On iOS its button is still there, hidden: Detox 20.51's `getAttributes()` on it crashes the app (an infinite number in the attributes' JSON), so check `not.toBeVisible()` before reading a button's frame |
 | `Chip` / `ChipGroup` close icons | `closeTestID` (default `${testID}-close`, `${testID}-${value}-close`), labeled `closeAccessibilityLabel` or "Remove {label}" |
 | `TextField` | The text input, where the test types |
 | `SelectionMenu` (embedded) | The field: the iOS menu button, or the Android dropdown's text field or `Spinner`. See [SelectionMenu testing](/components/selectionmenu#testing) |
