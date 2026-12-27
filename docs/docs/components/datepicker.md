@@ -49,9 +49,19 @@ Native date & time picker using **platform system pickers**. [`DateRangePicker`]
 | `firstDayOfWeek`      | `number`               | First day of week in the calendar (1-7, Sunday=1), system and M3                                                        |
 | `material`            | `'system' \| 'm3'`     | Material Design style (modal only; embedded always uses system picker)                                                  |
 | `dialogTitle`         | `string`               | Custom dialog title                                                                                                     |
-| `positiveButtonTitle` | `string`               | Custom confirm button text                                                                                              |
-| `negativeButtonTitle` | `string`               | Custom cancel button text                                                                                               |
+| `positiveButtonTitle` | `string`               | Custom confirm button text. Default: the system's translated OK (the `system` dialogs, including the date step of `dateAndTime`) or Material's own |
+| `negativeButtonTitle` | `string`               | Custom cancel button text. Default: the system's translated Cancel, or Material's own                                   |
 | `inputMode`           | `'calendar' \| 'text'` | Material pickers: open on the calendar and clock dial (default) or on text entry. See [Text input](#text-input-android) |
+
+### Web Props (`web`)
+
+The browser has no translated text for the web picker's labels and buttons, so they default to English. Set them in an app that isn't in English.
+
+| Prop                 | Type     | Description                                                                                                  |
+| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `accessibilityLabel` | `string` | Accessible name of the date input and the modal dialog. Default by `mode`: "Date", "Time", "Date and time", "Month" or "Duration" |
+| `cancelTitle`        | `string` | Modal: the cancel button. Default: "Cancel"                                                                  |
+| `doneTitle`          | `string` | Modal: the confirm button. Default: "Done"                                                                   |
 
 ### The `confirmed` Flag
 
@@ -163,6 +173,7 @@ import {
 | `onClosed`               | `() => void`                                                                                | The dialog closed                                        |
 | `locale`, `timeZoneName` | `string`                                                                                    | As on `DatePicker`                                       |
 | `android`                | `{ firstDayOfWeek?, inputMode?, dialogTitle?, positiveButtonTitle?, negativeButtonTitle? }` | As on `DatePicker` (the range picker is always Material) |
+| `web`                    | `{ accessibilityLabel?, startDateAccessibilityLabel?, endDateAccessibilityLabel?, cancelTitle?, doneTitle? }` | The web dialog's name ("Date range"), its inputs' names ("Start date", "End date") and its buttons ("Cancel", "Done"). English by default |
 
 **iOS has no native range picker**, and this library doesn't draw one. On iOS `DateRangePicker` renders nothing and warns in development when it is shown. Check `isDateRangePickerSupported` and offer two `DatePicker`s (a start and an end) there. On web it is a dialog with start and end date inputs.
 
@@ -171,6 +182,7 @@ import {
 - **`minDate` / `maxDate`**: both pickers disable the days outside the range, including the days before `minDate` in its month and after `maxDate` in its month. The bounds are whole days in `timeZoneName` (or the device time zone). If you pick the `minDate` day with a time of day earlier than `minDate`, the result is clamped to `minDate` (the same goes for `maxDate`).
 - **`locale`**, `material: 'system'`: the modal calendar's month name and weekday initials use `locale`. The header (for example "Thu, Sep 24") and the time picker's 12/24-hour format follow the device settings. Embedded date pickers use native spinner controls, with month labels in `locale`.
 - **`locale`**, `material: 'm3'`: `MaterialDatePicker` and `MaterialTimePicker` format with the device locale, and a library can't change that for one dialog. `locale` only sets the date format of the M3 date picker's text-input mode. For localized titles and buttons, pass `dialogTitle`, `positiveButtonTitle` and `negativeButtonTitle`. See also [Localization](/guides/localization).
+- **Button titles**, `material: 'system'`: the dialogs' buttons are the system's translated OK and Cancel, in `locale` when it is set. The date step of `dateAndTime` confirms with OK too, as Android has no translated "Next"; up to 1.23.1 it read the English "Next". `positiveButtonTitle` and `negativeButtonTitle` replace them on every step.
 - **Text input and your theme**: `MaterialDatePicker`'s text fields are `TextInputLayout`s styled by your theme's `textInputStyle`. A theme that sets `textInputStyle` to an exposed dropdown menu style (`Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu`) makes the picker throw when it shows them ("EditText needs to be an AutoCompleteTextView"), in text mode or when the user taps its edit icon. Keep `textInputStyle` a text field style; `SelectionMenu` sets up its own dropdown.
 
 A common pattern is to close the modal only on a confirmed selection:

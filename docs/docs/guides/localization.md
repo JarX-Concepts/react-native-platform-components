@@ -85,7 +85,13 @@ When you leave an optional text prop out, the component falls back to the platfo
 - Material's chip "Remove {label}",
 - Material's date picker buttons.
 
-A component page says so where a default is English on one platform. Pass the prop there to translate it.
+A few defaults have no platform translation and are English. Pass the prop to translate them:
+
+- **TextField password toggle (iOS, web)**: "Show password" / "Hide password". Set `showPasswordAccessibilityLabel` and `hidePasswordAccessibilityLabel` ([Passwords](/components/textfield#passwords)).
+- **Chip close button (iOS, web)**: "Remove {label}". Set `closeAccessibilityLabel`.
+- **Web**: every default label and button title. The [web guide](/guides/web#translated-labels) lists each one with the prop that replaces it.
+
+A SelectionMenu with no `placeholder` and no selection shows no title on iOS, rather than an English "Select".
 
 ## Locale props
 
@@ -113,7 +119,9 @@ In Arabic, Hebrew and other RTL languages, the components lay out right to left 
 - a checkbox or radio row puts its control on the right,
 - ContextMenu's `anchorPosition: 'left'` anchors to the start edge.
 
-They follow React Native's layout direction (`I18nManager.isRTL`):
+TextField's `textAlign: 'left'` and `'right'` are physical edges, as in React Native's `TextInput`; leave `textAlign` unset (natural) for text that starts at the reading edge. See [TextField](/components/textfield).
+
+The components follow React Native's layout direction (`I18nManager.isRTL`):
 
 - **iOS**: RTL when the app's language is an RTL language **it declares**. A phone set to Arabic runs an app that declares only English left to right.
 - **Android**: RTL when the app's locale is RTL and `supportsRtl` is on.

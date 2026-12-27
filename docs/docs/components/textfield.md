@@ -63,6 +63,7 @@ The props that exist on React Native's `TextInput` keep their names and meaning 
 | `onPress`             | `() => void`                                             | Called when a non-editable field is pressed. See [Read-only fields that open something](#read-only-fields-that-open-something) |
 | `clearButtonMode`     | `'never' \| 'while-editing' \| 'unless-editing' \| 'always'` | A clear button inside the field. Default: `'never'`                                          |
 | `passwordToggle`      | `boolean`                                                | A button that shows and hides the text of a `secureTextEntry` field                             |
+| `showPasswordAccessibilityLabel`, `hidePasswordAccessibilityLabel` | `string`   | Screen-reader labels of the password toggle while the text is hidden and shown. See [Passwords](#passwords) |
 | `showCharacterCount`  | `boolean`                                                | Character count below the field, `12 / 100` with `maxLength`                                    |
 | `maxLength`           | `number`                                                 | Maximum number of characters                                                                    |
 | `keyboardType`        | `TextInput` values                                       | Keyboard to show. Default: `'default'`                                                          |
@@ -80,7 +81,7 @@ The props that exist on React Native's `TextInput` keep their names and meaning 
 | `autoComplete`        | `TextInput` values                                       | Autofill hint. See [Autofill](#autofill)                                                        |
 | `keyboardAppearance`  | `'default' \| 'light' \| 'dark'`                         | iOS keyboard appearance                                                                         |
 | `textStyle`           | `{ fontFamily?, fontSize?, fontWeight?, fontStyle? }`    | Font of the input text                                                                          |
-| `textAlign`           | `'left' \| 'center' \| 'right'`                           | Text alignment. Default: natural (leading)                                                      |
+| `textAlign`           | `'left' \| 'center' \| 'right'`                           | Text alignment; `'left'` and `'right'` are physical edges, as on `TextInput`. Default: natural (leading) |
 | `maxFontSizeMultiplier` | `number`                                               | Cap on the system text size scale, as on `Text`. See [Styling](#styling). On Android the floated label isn't capped: Material sizes it from its own text appearance |
 | `activeColor`, `outlineColor`, `errorColor`, `containerColor`, `textColor`, `placeholderTextColor` | `ColorValue` | Field colors. See [Colors](#colors) |
 | `accessibilityLabel`  | `string`                                                 | Screen-reader label. Defaults to `label`                                                        |
@@ -129,6 +130,12 @@ The text traits, each `'default'` unless set. They apply on the iOS version that
 | `material` | `'m3' \| 'system'`         | The Material 3 text field (default) or the platform `EditText`. See [Material style](#material-style) |
 | `variant`  | `'outlined' \| 'filled' \| 'plain'` | Material 3 text field style. Default: `'outlined'`. See [Variants](#variants) |
 | `dense`    | `boolean`                  | The dense variant, a shorter field                                      |
+
+### Web Props (`web`)
+
+| Prop                            | Type     | Description                                                                                   |
+| ------------------------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `clearButtonAccessibilityLabel` | `string` | Screen-reader label of the web clear button. Default: "Clear text". iOS and Android use the system's translated label |
 
 ### Controlled text
 
@@ -264,7 +271,29 @@ The end of the field holds one thing: a `trailingIcon`, else the `passwordToggle
 />
 ```
 
-`passwordToggle` adds the Material password toggle on Android and an eye button on iOS. `autoComplete="password"` and `"new-password"` enable the platform password managers; `"one-time-code"` offers codes from incoming messages.
+`passwordToggle` adds the Material password toggle on Android and an eye button on iOS and the web. `autoComplete="password"` and `"new-password"` enable the platform password managers; `"one-time-code"` offers codes from incoming messages.
+
+The toggle's screen-reader label comes from:
+
+| Platform | Default                                                                                          | With `showPasswordAccessibilityLabel` / `hidePasswordAccessibilityLabel` |
+| -------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Android  | Material's "Show password", translated by Material, read with the toggle's on/off state          | `showPasswordAccessibilityLabel` replaces it in both states. Material's toggle keeps one label, so `hidePasswordAccessibilityLabel` is not used |
+| iOS      | "Show password" / "Hide password" in English. UIKit has no translated string for them             | The label for each state                                                  |
+| Web      | "Show password" / "Hide password" in English                                                     | The label for each state                                                  |
+
+An app that isn't in English should set both:
+
+```tsx
+<TextField
+  label={t('password')}
+  secureTextEntry
+  passwordToggle
+  showPasswordAccessibilityLabel={t('showPassword')}
+  hidePasswordAccessibilityLabel={t('hidePassword')}
+/>
+```
+
+On iOS and Android the clear button uses the system's translated label. On the web it is "Clear text" unless you set `web.clearButtonAccessibilityLabel`.
 
 ### Password rules (iOS)
 
@@ -440,7 +469,7 @@ A field that opens a menu, a date picker or a search screen is a non-editable fi
 
 On Android a label too long for one line wraps, at rest and floated, and the field grows to fit it, as Material's `hintMaxLines` allows; a label that fits keeps Material's one-line layout. Material keeps a right-to-left label on one line.
 
-`textAlign` aligns the typed text and the placeholder; the natural alignment (leading) is the default.
+`textAlign` aligns the typed text and the placeholder; the natural alignment (leading) is the default. `'left'` and `'right'` are physical edges: they stay on those sides in a right-to-left layout, as on React Native's `TextInput` and on react-native-web. The natural alignment follows the direction of the text, so leave `textAlign` unset for start alignment in an RTL app. React Native's `Text` is different: it swaps `'left'` and `'right'` in an RTL layout.
 
 ### Colors
 

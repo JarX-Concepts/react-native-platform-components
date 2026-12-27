@@ -147,6 +147,16 @@ and assert rendered image colors, including cache isolation and iOS menu reloads
 The **Native Regressions** demo exposes the same cases for manual inspection;
 network image cases require that test server.
 
+`example/e2e/long-labels.test.ts` opens the **Long Labels** demo in German,
+Finnish, Vietnamese, Thai and Arabic and checks from the element frames that no
+control, segment, tab, destination, button, chip or dialog action spills out of
+its container or overlaps its neighbor. To look at the demo right to left on
+Android, set the app's locale with
+`adb shell cmd locale set-app-locales platformcomponents.example --locales ar`
+(and `--locales ""` to undo it); on iOS, launch the app with the arguments
+`-RCTI18nUtil_forceRTL YES -AppleLanguages "(ar)" -NSForceRightToLeftWritingDirection YES`
+(Detox: `launchArgs`).
+
 Android also has native widget tests for dialog ownership, filtered text,
 icon colors, placeholders and touch events. With an emulator running:
 

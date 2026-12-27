@@ -99,6 +99,8 @@ The bar is controlled: it shows the tab whose `value` is `selectedValue`. A pres
 
 Screen readers announce the label in every mode.
 
+A long label (German "Benachrichtigungen", say) stays on one line on both platforms. The iOS 26 tab bar gives its tab more of the bar's width. Material's bottom navigation bar gives every tab the same width and cuts the label short with "…". The full label is still what screen readers read.
+
 ### Badges
 
 `badge` takes a count or short text, shown in the platform's badge: red on iOS, the Material error color on Android. An empty string is a dot, for "something new" without a count. `badgeStyle` recolors them.

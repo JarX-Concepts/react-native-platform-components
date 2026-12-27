@@ -96,6 +96,24 @@ export type DatePickerProps = {
     /** Material pickers only (`material: 'm3'`). */
     inputMode?: AndroidDatePickerInputMode;
   };
+
+  /**
+   * Web-specific configuration. The browser has no translated text for the
+   * picker's own labels and buttons, so they default to English; set them
+   * in an app that isn't in English.
+   */
+  web?: {
+    /**
+     * Accessible name of the date input and of the modal `<dialog>`.
+     * Default by `mode`: "Date", "Time", "Date and time", "Month" or
+     * "Duration".
+     */
+    accessibilityLabel?: string;
+    /** Modal: the cancel button's title. Default: "Cancel". */
+    cancelTitle?: string;
+    /** Modal: the confirm button's title. Default: "Done". */
+    doneTitle?: string;
+  };
 };
 
 // Sentinel value for "no date". Using MIN_SAFE_INTEGER ensures we don't
@@ -241,6 +259,23 @@ export type DateRangePickerProps = {
     dialogTitle?: NativeAndroidProps['dialogTitle'];
     positiveButtonTitle?: NativeAndroidProps['positiveButtonTitle'];
     negativeButtonTitle?: NativeAndroidProps['negativeButtonTitle'];
+  };
+
+  /**
+   * Web-specific configuration: the dialog's labels and buttons, which
+   * default to English.
+   */
+  web?: {
+    /** Accessible name of the `<dialog>`. Default: "Date range". */
+    accessibilityLabel?: string;
+    /** Accessible name of the start date input. Default: "Start date". */
+    startDateAccessibilityLabel?: string;
+    /** Accessible name of the end date input. Default: "End date". */
+    endDateAccessibilityLabel?: string;
+    /** The cancel button's title. Default: "Cancel". */
+    cancelTitle?: string;
+    /** The confirm button's title. Default: "Done". */
+    doneTitle?: string;
   };
 };
 

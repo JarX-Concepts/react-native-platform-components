@@ -1,4 +1,5 @@
 import { createRef } from 'react';
+import { I18nManager } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 
 import { TextField, type TextFieldRef } from '../index';
@@ -154,6 +155,8 @@ describe('TextField', () => {
     expect(props.trailingIconTestID).toBe('');
     expect(props.leadingIconSpokenLabel).toBe('');
     expect(props.trailingIconSpokenLabel).toBe('');
+    expect(props.showPasswordSpokenLabel).toBe('');
+    expect(props.hidePasswordSpokenLabel).toBe('');
     expect(props.maxFontSizeMultiplier).toBe(0);
     expect(props.textAlign).toBe('');
     expect(props.minLines).toBe(0);
@@ -428,6 +431,26 @@ describe('TextField', () => {
     act(() => tree.unmount());
   });
 
+  it('passes the password toggle labels, and keeps web options off the native view', () => {
+    const tree = render(
+      <TextField
+        secureTextEntry
+        passwordToggle
+        showPasswordAccessibilityLabel="Afficher le mot de passe"
+        hidePasswordAccessibilityLabel="Masquer le mot de passe"
+        web={{ clearButtonAccessibilityLabel: 'Effacer' }}
+      />
+    );
+    const props = lastNativeProps();
+    expect(props).toMatchObject({
+      passwordToggle: 'shown',
+      showPasswordSpokenLabel: 'Afficher le mot de passe',
+      hidePasswordSpokenLabel: 'Masquer le mot de passe',
+    });
+    expect(props.web).toBeUndefined();
+    act(() => tree.unmount());
+  });
+
   it('passes the icon ids, colors, alignment, line bounds and font cap', () => {
     const tree = render(
       <TextField
@@ -473,6 +496,22 @@ describe('TextField', () => {
     });
     expect(props.android.variant).toBe('plain');
     act(() => tree.unmount());
+  });
+
+  it('keeps textAlign left and right physical in RTL, as TextInput does', () => {
+    // React Native's TextInput doesn't swap them (its Text does)
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+    jest.replaceProperty(I18nManager, 'doLeftAndRightSwapInRTL', true);
+    const tree = render(<TextField textAlign="left" />);
+    expect(lastNativeProps().textAlign).toBe('left');
+    act(() => tree.update(<TextField textAlign="right" />));
+    expect(lastNativeProps().textAlign).toBe('right');
+    act(() => tree.update(<TextField textAlign="center" />));
+    expect(lastNativeProps().textAlign).toBe('center');
+    act(() => tree.update(<TextField />));
+    expect(lastNativeProps().textAlign).toBe('');
+    act(() => tree.unmount());
+    jest.restoreAllMocks();
   });
 
   it('turns a read-only field with onPress into a button', () => {

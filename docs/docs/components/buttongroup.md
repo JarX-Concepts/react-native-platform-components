@@ -136,6 +136,8 @@ const [format, setFormat] = useState<string[]>(['bold']);
 | `'menu'` | `MaterialButtonGroup` overflow mode: the trailing buttons move into the group's overflow menu (a `PopupMenu` behind a ⋮ button) | The trailing buttons fold into a "…" button (`ellipsis`) at the end of the row, with a `UIMenu` of the hidden buttons |
 | `'wrap'` | The buttons wrap onto more rows | As `'none'`: UIKit has no wrapping button row |
 
+**Long and translated labels.** With `'none'`, a row of labels that is too long is squeezed, and translations that run long (German, Finnish) can squeeze it badly. On iOS a short one-word label next to a long one can be broken off mid-word with a hyphen ("Ab-brechen"). On Android the last button can be left as narrow as one letter, with its label running down it a letter per line. For labels that get translated, use `'menu'`, or `'wrap'` on Android, or stack the buttons in a column.
+
 A pick from the overflow menu is a press of that button: `onPress` is called with its value and index, and in a selecting group the selection changes as for a tap. The menu shows each hidden button's label (or `accessibilityLabel`), its icon, its disabled state, and on iOS a checkmark on the selected ones.
 
 The group reports the width of all its buttons, so it takes the space its container gives it and folds what doesn't fit. On iOS the fold is recomputed on every layout, so a wider container (rotation, iPad split view) shows more buttons again. `android.overflow` still works as a deprecated alias.

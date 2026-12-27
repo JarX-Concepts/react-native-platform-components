@@ -321,6 +321,11 @@ class PCButtonGroupView(context: Context) :
     g.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
     g.clipChildren = false
     g.clipToPadding = false
+    // The buttons line up by their tops, not by their text baselines: a
+    // LinearLayout's baseline alignment pushed Material's overflow menu
+    // button (an icon button, with no text) about 3dp below the labeled
+    // buttons and out of the group's bounds
+    g.isBaselineAligned = false
     if (spacing >= 0) {
       g.spacing = (spacing * resources.displayMetrics.density).toInt()
     }
