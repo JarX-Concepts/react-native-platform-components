@@ -57,6 +57,7 @@ function RangeDialog({
   locale,
   onConfirm,
   onClosed,
+  web,
 }: DateRangePickerProps): React.ReactElement {
   const primary = usePrimaryColor();
   const font = useWebFont();
@@ -101,10 +102,23 @@ function RangeDialog({
   );
 
   return (
-    <ModalDialog label="Date range" onDismiss={dismiss}>
+    <ModalDialog
+      label={web?.accessibilityLabel ?? 'Date range'}
+      onDismiss={dismiss}
+    >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {renderInput('Start date', start, setStart, minDate)}
-        {renderInput('End date', end, setEnd, minimumEndDate)}
+        {renderInput(
+          web?.startDateAccessibilityLabel ?? 'Start date',
+          start,
+          setStart,
+          minDate
+        )}
+        {renderInput(
+          web?.endDateAccessibilityLabel ?? 'End date',
+          end,
+          setEnd,
+          minimumEndDate
+        )}
       </div>
       <div
         style={{
@@ -115,7 +129,7 @@ function RangeDialog({
         }}
       >
         <button type="button" onClick={dismiss} style={textButton}>
-          Cancel
+          {web?.cancelTitle ?? 'Cancel'}
         </button>
         <button
           type="button"
@@ -127,7 +141,7 @@ function RangeDialog({
           }}
           style={{ ...textButton, opacity: valid ? 1 : 0.38 }}
         >
-          Done
+          {web?.doneTitle ?? 'Done'}
         </button>
       </div>
     </ModalDialog>

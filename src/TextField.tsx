@@ -433,6 +433,25 @@ export interface TextFieldProps extends Omit<
    */
   passwordToggle?: boolean;
 
+  /**
+   * Screen-reader label of the password toggle while the text is hidden
+   * (the button's action: it shows the password).
+   * - Android: replaces Material's translated "Show password". Material's
+   *   toggle has one label, read with its on/off state, so this label is
+   *   used while the password is shown too.
+   * - iOS: UIKit has no translated string for it, so the default is the
+   *   English "Show password". Set this in an app that isn't in English.
+   * - Web: default "Show password".
+   */
+  showPasswordAccessibilityLabel?: string;
+
+  /**
+   * Screen-reader label of the password toggle while the text is shown
+   * (it hides the password). iOS and web: default the English "Hide
+   * password". Android ignores it, see `showPasswordAccessibilityLabel`.
+   */
+  hidePasswordAccessibilityLabel?: string;
+
   /** Shows the character count below the field (`12 / 100` with `maxLength`). */
   showCharacterCount?: boolean;
 
@@ -592,6 +611,18 @@ export interface TextFieldProps extends Omit<
   };
 
   /**
+   * Web-specific configuration. The browser has no translated labels for
+   * the field's own buttons, so they default to English.
+   */
+  web?: {
+    /**
+     * Screen-reader label of the clear button. Default: "Clear text". iOS
+     * and Android use the system's translated label.
+     */
+    clearButtonAccessibilityLabel?: string;
+  };
+
+  /**
    * Test identifier. It is set on the inner text input (the `UITextField` /
    * `UITextView` on iOS, the `EditText` on Android) rather than the host
    * view, so E2E drivers such as Detox can type into and clear the field.
@@ -689,6 +720,8 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
       fieldPaddingHorizontal,
       clearButtonMode,
       passwordToggle,
+      showPasswordAccessibilityLabel,
+      hidePasswordAccessibilityLabel,
       showCharacterCount,
       maxLength,
       keyboardType,
@@ -706,6 +739,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
       accessibilityLabel,
       ios,
       android,
+      web: _web, // eslint-disable-line @typescript-eslint/no-unused-vars
       ...viewProps
     } = props;
 
@@ -964,6 +998,8 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
         leadingIconSpokenLabel={leadingIconAccessibilityLabel ?? ''}
         trailingIconTestID={trailingIconTestID ?? ''}
         trailingIconSpokenLabel={trailingIconAccessibilityLabel ?? ''}
+        showPasswordSpokenLabel={showPasswordAccessibilityLabel ?? ''}
+        hidePasswordSpokenLabel={hidePasswordAccessibilityLabel ?? ''}
         activeColor={activeColor}
         outlineColor={outlineColor}
         errorColor={errorColor}

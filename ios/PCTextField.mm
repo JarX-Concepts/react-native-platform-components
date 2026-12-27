@@ -397,6 +397,12 @@ static UIFont *FontFromTextStyle(const PCTextFieldTextStyleStruct &style) {
   if (!prevProps || newProps.trailingIconSpokenLabel != prevProps->trailingIconSpokenLabel) {
     _view.trailingIconSpokenLabel = NSStringFromStd(newProps.trailingIconSpokenLabel, @"");
   }
+  if (!prevProps || newProps.showPasswordSpokenLabel != prevProps->showPasswordSpokenLabel) {
+    _view.showPasswordSpokenLabel = NSStringFromStd(newProps.showPasswordSpokenLabel, @"");
+  }
+  if (!prevProps || newProps.hidePasswordSpokenLabel != prevProps->hidePasswordSpokenLabel) {
+    _view.hidePasswordSpokenLabel = NSStringFromStd(newProps.hidePasswordSpokenLabel, @"");
+  }
 
   // Colors arrive as SharedColor (already processed by React Native)
   if (!prevProps || newProps.activeColor != prevProps->activeColor) {

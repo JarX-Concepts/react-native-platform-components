@@ -242,6 +242,19 @@ export interface TextFieldNativeProps extends ViewProps {
   /** Screen-reader label of the trailing icon. */
   trailingIconSpokenLabel?: string;
 
+  /**
+   * Screen-reader label of the password toggle while the text is hidden;
+   * empty = the platform default (Android: Material's translated
+   * "Show password", read with the toggle's on/off state).
+   */
+  showPasswordSpokenLabel?: string;
+
+  /**
+   * Screen-reader label of the password toggle while the text is shown;
+   * empty = the default. iOS only: Android's toggle keeps one label.
+   */
+  hidePasswordSpokenLabel?: string;
+
   /** Focused outline, focused label and cursor color. */
   activeColor?: ColorValue;
 

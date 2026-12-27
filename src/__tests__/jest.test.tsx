@@ -112,6 +112,34 @@ describe('TextField (mock)', () => {
     expect(tree.root.findByType(TextInput).props.value).toBe('Ada');
   });
 
+  it('renders the password toggle with its labels', () => {
+    const tree = render(
+      <TextField
+        testID="password"
+        secureTextEntry
+        passwordToggle
+        showPasswordAccessibilityLabel="Afficher le mot de passe"
+        hidePasswordAccessibilityLabel="Masquer le mot de passe"
+      />
+    );
+    const toggle = () => byTestID(tree, 'password-password-toggle');
+    expect(toggle().props.accessibilityLabel).toBe('Afficher le mot de passe');
+    expect(tree.root.findByType(TextInput).props.secureTextEntry).toBe(true);
+    press(toggle());
+    expect(tree.root.findByType(TextInput).props.secureTextEntry).toBe(false);
+    expect(toggle().props.accessibilityLabel).toBe('Masquer le mot de passe');
+
+    act(() =>
+      tree.update(
+        <TextField testID="password" secureTextEntry passwordToggle />
+      )
+    );
+    expect(toggle().props.accessibilityLabel).toBe('Hide password');
+    press(toggle());
+    expect(toggle().props.accessibilityLabel).toBe('Show password');
+    act(() => tree.unmount());
+  });
+
   it('puts the testID on the line below and can reserve it', () => {
     const tree = render(
       <TextField error="Required" supportingTextTestID="name.error" />
@@ -926,6 +954,10 @@ describe('menus, pickers and containers (mock)', () => {
 
     act(() => tree.update(dialog(true)));
     expect(onShow).toHaveBeenCalledTimes(1);
+    expect(
+      tree.root.findByProps({ accessibilityRole: 'alert' }).props
+        .accessibilityLabel
+    ).toBeUndefined();
     expect(texts(tree)).toEqual([
       'Delete?',
       "It can't be undone.",
@@ -946,6 +978,21 @@ describe('menus, pickers and containers (mock)', () => {
     act(() => tree.update(dialog(false)));
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(texts(tree)).toEqual([]);
+  });
+
+  it('Dialog takes an accessibilityLabel', () => {
+    const tree = render(
+      <Dialog
+        visible
+        accessibilityLabel="Bestätigen"
+        actions={[{ id: 'ok', title: 'OK' }]}
+      />
+    );
+    expect(
+      tree.root.findByProps({ accessibilityRole: 'alert' }).props
+        .accessibilityLabel
+    ).toBe('Bestätigen');
+    act(() => tree.unmount());
   });
 
   it('ContextMenu renders its children and exposes its callbacks', () => {
