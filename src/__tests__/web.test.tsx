@@ -34,10 +34,12 @@ import {
   SelectionMenu,
   Switch,
   TabBar,
+  SearchField,
   TextField,
   setNativeTheme,
   useNativeTheme,
   type PlatformIcon,
+  type SearchFieldRef,
   type TextFieldRef,
 } from '../index.web';
 import { nextSelection } from '../web/ButtonGroup';
@@ -1289,6 +1291,211 @@ describe('TextField (web)', () => {
     expect(tree.root.findByType(TextInput).props.secureTextEntry).toBe(true);
     click(tree.root.findByProps({ 'aria-label': 'Show password' }));
     expect(tree.root.findByType(TextInput).props.secureTextEntry).toBe(false);
+  });
+});
+
+describe('translatable labels (web)', () => {
+  it('TextField: the password toggle and clear button take the app labels', () => {
+    const tree = render(
+      <TextField
+        value="secret"
+        secureTextEntry
+        passwordToggle
+        clearButtonMode="always"
+        showPasswordAccessibilityLabel="Afficher le mot de passe"
+        hidePasswordAccessibilityLabel="Masquer le mot de passe"
+        web={{ clearButtonAccessibilityLabel: 'Effacer' }}
+      />
+    );
+    tree.root.findByProps({ 'aria-label': 'Effacer' });
+    const toggle = tree.root.findByProps({
+      'aria-label': 'Afficher le mot de passe',
+    });
+    // An eye, not an English word, on screen
+    expect(toggle.findAllByType('svg')).toHaveLength(1);
+    expect(
+      tree.root.findAll(
+        (node) =>
+          typeof node.props.children === 'string' &&
+          /^(Show|Hide)$/.test(node.props.children)
+      )
+    ).toHaveLength(0);
+    click(toggle);
+    expect(tree.root.findByType(TextInput).props.secureTextEntry).toBe(false);
+    click(tree.root.findByProps({ 'aria-label': 'Masquer le mot de passe' }));
+    expect(tree.root.findByType(TextInput).props.secureTextEntry).toBe(true);
+  });
+
+  it('TextField: English defaults', () => {
+    const tree = render(
+      <TextField
+        secureTextEntry
+        passwordToggle
+        clearButtonMode="always"
+        value="x"
+      />
+    );
+    tree.root.findByProps({ 'aria-label': 'Clear text' });
+    click(tree.root.findByProps({ 'aria-label': 'Show password' }));
+    tree.root.findByProps({ 'aria-label': 'Hide password' });
+  });
+
+  it('DatePicker: the input, dialog and buttons take the app labels', () => {
+    const date = new Date(2026, 8, 23, 14, 30);
+    const tree = render(
+      <DatePicker
+        date={date}
+        visible
+        web={{
+          accessibilityLabel: 'Fecha',
+          cancelTitle: 'Cancelar',
+          doneTitle: 'Listo',
+        }}
+      />
+    );
+    expect(tree.root.findByType('dialog').props['aria-label']).toBe('Fecha');
+    expect(tree.root.findByType('input').props['aria-label']).toBe('Fecha');
+    const [cancel, done] = tree.root.findAllByType('button');
+    expect(cancel!.props.children).toBe('Cancelar');
+    expect(done!.props.children).toBe('Listo');
+
+    act(() => tree.update(<DatePicker date={date} visible mode="time" />));
+    expect(tree.root.findByType('input').props['aria-label']).toBe('Time');
+    expect(
+      tree.root.findAllByType('button').map((b) => b.props.children)
+    ).toEqual(['Cancel', 'Done']);
+  });
+
+  it('DateRangePicker: the dialog, inputs and buttons take the app labels', () => {
+    const tree = render(
+      <DateRangePicker
+        visible
+        web={{
+          accessibilityLabel: 'Période',
+          startDateAccessibilityLabel: 'Début',
+          endDateAccessibilityLabel: 'Fin',
+          cancelTitle: 'Annuler',
+          doneTitle: 'OK',
+        }}
+      />
+    );
+    expect(tree.root.findByType('dialog').props['aria-label']).toBe('Période');
+    expect(
+      tree.root.findAllByType('input').map((i) => i.props['aria-label'])
+    ).toEqual(['Début', 'Fin']);
+    expect(
+      tree.root.findAllByType('button').map((b) => b.props.children)
+    ).toEqual(['Annuler', 'OK']);
+  });
+
+  it('Dialog: accessibilityLabel names the dialog', () => {
+    const actions = [{ id: 'ok', title: 'OK' }];
+    let tree = render(
+      <Dialog visible accessibilityLabel="Bestätigen" actions={actions} />
+    );
+    expect(tree.root.findByType('dialog').props['aria-label']).toBe(
+      'Bestätigen'
+    );
+    act(() => tree.unmount());
+    tree = render(<Dialog visible title="Delete?" actions={actions} />);
+    expect(tree.root.findByType('dialog').props['aria-label']).toBe('Delete?');
+    act(() => tree.unmount());
+  });
+});
+
+describe('SearchField (web)', () => {
+  const MIC: PlatformIcon = {
+    ios: { type: 'sfSymbol', name: 'mic' },
+    android: { type: 'drawable', name: 'mic' },
+    web: { type: 'image', source: { uri: 'https://example.com/mic.png' } },
+  };
+
+  it('is a search input with a leading glass that reports edits', () => {
+    const onChangeText = jest.fn();
+    const onChange = jest.fn();
+    const tree = render(
+      <SearchField
+        testID="search"
+        placeholder="Search"
+        defaultValue="te"
+        accessibilityLabel="Search transactions"
+        onChangeText={onChangeText}
+        onChange={onChange}
+      />
+    );
+    const input = tree.root.findByType(TextInput);
+    // react-native-web renders these as <input type="search" enterkeyhint="search">
+    expect(input.props.keyboardType).toBe('web-search');
+    expect(input.props.returnKeyType).toBe('search');
+    expect(input.props.testID).toBe('search');
+    expect(input.props.placeholder).toBe('Search');
+    expect(input.props.accessibilityLabel).toBe('Search transactions');
+    expect(input.props.value).toBe('te');
+    expect(tree.root.findAllByType('svg')).toHaveLength(1);
+
+    act(() => input.props.onChangeText('tea'));
+    expect(onChangeText).toHaveBeenCalledWith('tea');
+    expect(onChange.mock.calls[0][0].nativeEvent).toEqual({
+      text: 'tea',
+      eventCount: 1,
+    });
+    expect(tree.root.findByType(TextInput).props.value).toBe('tea');
+  });
+
+  it('submits, and blurs unless submitBehavior is submit', () => {
+    const onSubmitEditing = jest.fn();
+    let tree = render(
+      <SearchField value="tea" onSubmitEditing={onSubmitEditing} />
+    );
+    let input = tree.root.findByType(TextInput);
+    expect(input.props.blurOnSubmit).toBe(true);
+    act(() => input.props.onSubmitEditing());
+    expect(onSubmitEditing.mock.calls[0][0].nativeEvent.text).toBe('tea');
+
+    tree = render(<SearchField submitBehavior="submit" />);
+    input = tree.root.findByType(TextInput);
+    expect(input.props.blurOnSubmit).toBe(false);
+    expect(input.props.submitBehavior).toBe('submit');
+  });
+
+  it('shows the trailing action only while empty and clears through the ref', () => {
+    const onTrailingIconPress = jest.fn();
+    const onChangeText = jest.fn();
+    const ref = createRef<SearchFieldRef>();
+    const tree = render(
+      <SearchField
+        ref={ref}
+        defaultValue=""
+        trailingIcon={MIC}
+        trailingIconTestID="search-mic"
+        trailingIconAccessibilityLabel="Dictate"
+        onTrailingIconPress={onTrailingIconPress}
+        onChangeText={onChangeText}
+      />
+    );
+    const mic = tree.root.find(
+      (node) =>
+        typeof node.type !== 'string' && node.props.testID === 'search-mic'
+    );
+    expect(mic.props.accessibilityLabel).toBe('Dictate');
+    act(() => mic.props.onPress());
+    expect(onTrailingIconPress).toHaveBeenCalledTimes(1);
+
+    act(() => tree.root.findByType(TextInput).props.onChangeText('tea'));
+    expect(
+      tree.root.findAll((node) => node.props.testID === 'search-mic')
+    ).toHaveLength(0);
+
+    act(() => ref.current?.clear());
+    expect(onChangeText).toHaveBeenLastCalledWith('');
+    expect(tree.root.findByType(TextInput).props.value).toBe('');
+  });
+
+  it('is read-only with editable false', () => {
+    const tree = render(<SearchField editable={false} />);
+    const input = tree.root.findByType(TextInput);
+    expect(input.props.editable).toBe(false);
+    expect(input.props['aria-disabled']).toBe(true);
   });
 });
 

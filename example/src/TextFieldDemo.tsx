@@ -662,6 +662,33 @@ export function TextFieldDemo(): React.JSX.Element {
           </Row>
         </View>
       </Section>
+
+      {/* 'left' and 'right' are physical edges, as on TextInput, also in RTL */}
+      <Section title="Text alignment">
+        <View style={styles.fields}>
+          <TextField
+            testID="field-align-left"
+            label="Left"
+            defaultValue="Sample text"
+            textAlign="left"
+            {...common}
+          />
+          <TextField
+            testID="field-align-center"
+            label="Center"
+            defaultValue="Sample text"
+            textAlign="center"
+            {...common}
+          />
+          <TextField
+            testID="field-align-right"
+            label="Right"
+            defaultValue="Sample text"
+            textAlign="right"
+            {...common}
+          />
+        </View>
+      </Section>
     </>
   );
 }

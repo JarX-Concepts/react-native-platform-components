@@ -25,6 +25,7 @@ export * from './LiquidGlassContainer';
 export * from './ProgressIndicator';
 export * from './ScrollEdgeBar';
 export * from './TextField';
+export * from './SearchField';
 export * from './icons';
 export * from './labelStyle';
 export * from './sharedTypes';

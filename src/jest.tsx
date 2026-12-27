@@ -51,6 +51,12 @@ import type { NavigationRailProps } from './NavigationRail';
 import type { NativeTheme } from './NativeTheme';
 import type { ProgressIndicatorProps } from './ProgressIndicator';
 import type { ScrollEdgeBarProps } from './ScrollEdgeBar';
+import type {
+  SearchFieldChangeEvent,
+  SearchFieldEvent,
+  SearchFieldProps,
+  SearchFieldRef,
+} from './SearchField';
 import type { SegmentedControlProps } from './SegmentedControl';
 import type { SelectionMenuProps } from './SelectionMenu';
 import type { SplitButtonProps } from './SplitButton';
@@ -91,6 +97,7 @@ export type * from './GlassDisclosure';
 export type * from './LiquidGlass';
 export type * from './LiquidGlassContainer';
 export type * from './TextField';
+export type * from './SearchField';
 export type * from './TabBar';
 export type * from './FloatingActionButton';
 export type * from './NavigationRail';
@@ -151,7 +158,11 @@ function withText<E extends { nativeEvent: object }>(
  * as a view with that ID. A non-editable field with `onPress` calls it when
  * the input is pressed. The iOS keyboard toolbar's buttons render as
  * buttons with their `testID`, else `${testID}-toolbar-${id}`; Done
- * (`doneTestID`, else `${testID}-toolbar-done`) calls `onBlur`.
+ * (`doneTestID`, else `${testID}-toolbar-done`) calls `onBlur`. With
+ * `passwordToggle` and no trailing icon, a button `${testID}-password-toggle`
+ * labeled `showPasswordAccessibilityLabel` (else "Show password") reveals
+ * the text, and then, labeled `hidePasswordAccessibilityLabel` (else "Hide
+ * password"), hides it again.
  */
 export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
   function TextFieldMock(props, ref): React.ReactElement {
@@ -194,6 +205,8 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
       maxLines,
       clearButtonMode,
       passwordToggle,
+      showPasswordAccessibilityLabel,
+      hidePasswordAccessibilityLabel,
       showCharacterCount,
       maxLength,
       keyboardType,
@@ -211,6 +224,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
       accessibilityLabel,
       ios,
       android,
+      web,
       testID,
       ...viewProps
     } = props;
@@ -219,6 +233,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
     const focused = useRef(false);
     const eventCount = useRef(0);
     const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '');
+    const [revealed, setRevealed] = useState(false);
     const text = value ?? uncontrolled;
 
     const handleChangeText = useCallback(
@@ -303,7 +318,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
           editable={editable}
           onPress={editable === false ? onPress : undefined}
           multiline={multiline}
-          secureTextEntry={secureTextEntry}
+          secureTextEntry={secureTextEntry && !revealed}
           maxLength={maxLength}
           keyboardType={keyboardType}
           returnKeyType={returnKeyType}
@@ -327,6 +342,17 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
             accessibilityLabel={trailingIconAccessibilityLabel}
             accessibilityRole="button"
             onPress={() => onTrailingIconPress?.()}
+          />
+        ) : passwordToggle ? (
+          <Pressable
+            testID={testID ? `${testID}-password-toggle` : undefined}
+            accessibilityLabel={
+              revealed
+                ? (hidePasswordAccessibilityLabel ?? 'Hide password')
+                : (showPasswordAccessibilityLabel ?? 'Show password')
+            }
+            accessibilityRole="button"
+            onPress={() => setRevealed((shown) => !shown)}
           />
         ) : null}
         {helper || reserveSupportingText ? (
@@ -373,6 +399,150 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(
 );
 
 TextField.displayName = 'TextField';
+
+// ---------------------------------------------------------------------------
+// SearchField
+
+/**
+ * A `TextInput` carrying `testID`, with the search return key. A trailing
+ * icon renders, while the field is empty, as a button with the test ID
+ * `trailingIconTestID`, else `${testID}-trailing-icon`. With
+ * `ios.showsCancelButton` (on any platform, so one test covers both) a
+ * Cancel button with the test ID `${testID}-cancel` clears the text, blurs
+ * and calls `onCancel`, as on iOS.
+ */
+export const SearchField = forwardRef<SearchFieldRef, SearchFieldProps>(
+  function SearchFieldMock(props, ref): React.ReactElement {
+    const {
+      value,
+      defaultValue,
+      onChangeText,
+      onChange,
+      onFocus,
+      onBlur,
+      onSubmitEditing,
+      submitBehavior,
+      placeholder,
+      editable,
+      autoFocus,
+      trailingIcon,
+      onTrailingIconPress,
+      trailingIconTestID,
+      trailingIconAccessibilityLabel,
+      tintColor,
+      containerColor,
+      textColor,
+      placeholderTextColor,
+      maxFontSizeMultiplier,
+      accessibilityLabel,
+      onCancel,
+      ios,
+      testID,
+      ...viewProps
+    } = props;
+
+    const inputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
+    const focused = useRef(false);
+    const eventCount = useRef(0);
+    const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '');
+    const text = value ?? uncontrolled;
+
+    const handleChangeText = useCallback(
+      (next: string) => {
+        eventCount.current += 1;
+        setUncontrolled(next);
+        onChange?.(
+          withText<SearchFieldChangeEvent>(undefined, {
+            text: next,
+            eventCount: eventCount.current,
+          })
+        );
+        onChangeText?.(next);
+      },
+      [onChange, onChangeText]
+    );
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        focus: () => {
+          focused.current = true;
+          inputRef.current?.focus?.();
+        },
+        blur: () => {
+          focused.current = false;
+          inputRef.current?.blur?.();
+        },
+        clear: () => handleChangeText(''),
+        isFocused: () => focused.current,
+      }),
+      [handleChangeText]
+    );
+
+    const handleFocus = (event: unknown) => {
+      focused.current = true;
+      onFocus?.(withText<SearchFieldEvent>(event, { text }));
+    };
+    const handleBlur = (event: unknown) => {
+      focused.current = false;
+      onBlur?.(withText<SearchFieldEvent>(event, { text }));
+    };
+    const handleSubmit = (event: unknown) => {
+      onSubmitEditing?.(withText<SearchFieldEvent>(event, { text }));
+    };
+    const handleCancel = () => {
+      if (text) handleChangeText('');
+      focused.current = false;
+      onBlur?.(withText<SearchFieldEvent>(undefined, { text: '' }));
+      onCancel?.();
+    };
+
+    return (
+      <View {...viewProps}>
+        <TextInput
+          ref={inputRef}
+          testID={testID}
+          value={text}
+          onChangeText={handleChangeText}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          onSubmitEditing={handleSubmit}
+          submitBehavior={
+            submitBehavior === 'submit' ? 'submit' : 'blurAndSubmit'
+          }
+          returnKeyType="search"
+          enablesReturnKeyAutomatically
+          placeholder={placeholder}
+          editable={editable}
+          autoFocus={autoFocus}
+          accessibilityLabel={accessibilityLabel}
+          accessibilityState={{ disabled: editable === false }}
+        />
+        {(trailingIcon || onTrailingIconPress) && !text ? (
+          <Pressable
+            testID={
+              trailingIconTestID ??
+              (testID ? `${testID}-trailing-icon` : undefined)
+            }
+            accessibilityLabel={trailingIconAccessibilityLabel}
+            accessibilityRole="button"
+            onPress={() => onTrailingIconPress?.()}
+          />
+        ) : null}
+        {ios?.showsCancelButton ? (
+          <Pressable
+            testID={testID ? `${testID}-cancel` : undefined}
+            accessibilityLabel="Cancel"
+            accessibilityRole="button"
+            onPress={handleCancel}
+          />
+        ) : null}
+      </View>
+    );
+  }
+);
+
+SearchField.displayName = 'SearchField';
 
 // ---------------------------------------------------------------------------
 // Button, ButtonGroup, SegmentedControl
@@ -1455,6 +1625,7 @@ export function Dialog(props: DialogProps): React.ReactElement {
     visible,
     title,
     message,
+    accessibilityLabel,
     actions,
     onSelect,
     onCancel,
@@ -1484,7 +1655,7 @@ export function Dialog(props: DialogProps): React.ReactElement {
       {...handlers({ onSelect, onCancel, onPresentFailed })}
     >
       {visible ? (
-        <View accessibilityRole="alert">
+        <View accessibilityRole="alert" accessibilityLabel={accessibilityLabel}>
           {title ? <Text>{title}</Text> : null}
           {message ? <Text>{message}</Text> : null}
           {shown.map((action) => {

@@ -11,6 +11,7 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         'components/textfield',
+        'components/searchfield',
         'components/datepicker',
         'components/contextmenu',
         'components/actionsheet',
@@ -43,6 +44,7 @@ const sidebars: SidebarsConfig = {
         'guides/android-theme',
         'guides/haptics',
         'guides/icons',
+        'guides/localization',
         'guides/theming',
         'guides/testing',
         'guides/troubleshooting',

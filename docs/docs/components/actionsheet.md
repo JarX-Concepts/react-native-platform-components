@@ -81,7 +81,8 @@ The sheet is controlled: `visible` presents it, and the app sets it back to `fal
 | `title`                 | `string`                                                                                       | Title above the actions                                                                                                                                        |
 | `message`               | `string`                                                                                       | Message under the title                                                                                                                                        |
 | `actions`               | `ActionSheetAction[]`                                                                          | The actions, top to bottom. See [ActionSheetAction](#actionsheetaction) and [Updates while presented](#updates-while-presented)                                |
-| `cancelTitle`           | `string`                                                                                       | iOS: title of the cancel action. Default: the system's localized "Cancel". See [Cancel](#cancel)                                                               |
+| `cancelTitle`           | `string`                                                                                       | iOS and web: title of the cancel action. Default: the system's localized "Cancel" on iOS, the English "Cancel" on the web. See [Cancel](#cancel)               |
+| `accessibilityLabel`    | `string`                                                                                       | Web: the accessible name of the sheet's `<dialog>`. Default: the title, else the English "Actions"                                                             |
 | `cancelTestID`          | `string`                                                                                       | iOS: test identifier of the cancel action                                                                                                                      |
 | `haptics`               | `'selection' \| 'light' \| 'medium' \| 'heavy' \| 'success' \| 'warning' \| 'error' \| 'none'` | Haptic played when the user picks an action (not on cancel); an action's own `haptics` wins. See [Haptics](/guides/haptics). Default: none                     |
 | `maxFontSizeMultiplier` | `number`                                                                                       | Android: largest scale the sheet's text may reach with the system font scale, as on `Text`. Unset or `0`: no cap. iOS sizes the sheet with Dynamic Type itself |
@@ -123,7 +124,7 @@ Only children anchor the sheet, not the component's own frame: a childless `Acti
 
 Every dismissal without a pick calls `onCancel`:
 
-- **iOS**: the sheet always has a `.cancel` action. It is a row (titled `cancelTitle`) when the sheet sits at the bottom of the screen; in a popover UIKit hides it and a tap outside the popover cancels instead.
+- **iOS**: the sheet always has a `.cancel` action. It is a row (titled `cancelTitle`, or UIKit's "Cancel" in the languages your app [declares](/guides/localization#ios-declare-your-apps-languages)) when the sheet sits at the bottom of the screen; in a popover UIKit hides it and a tap outside the popover cancels instead.
 - **Android**: following Material, the bottom sheet has no cancel row. A swipe down, a tap on the scrim and the back button dismiss it and call `onCancel`. `cancelTitle` and `cancelTestID` are ignored.
 - **Web**: the cancel button, Escape and a click outside.
 

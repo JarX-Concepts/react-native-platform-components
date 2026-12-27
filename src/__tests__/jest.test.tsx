@@ -32,9 +32,11 @@ import {
   SelectionMenu,
   Switch,
   TabBar,
+  SearchField,
   TextField,
   isLiquidGlassSupported,
   normalizeLabelStyle,
+  type SearchFieldRef,
   type TextFieldRef,
 } from '../jest';
 
@@ -110,6 +112,34 @@ describe('TextField (mock)', () => {
       eventCount: 1,
     });
     expect(tree.root.findByType(TextInput).props.value).toBe('Ada');
+  });
+
+  it('renders the password toggle with its labels', () => {
+    const tree = render(
+      <TextField
+        testID="password"
+        secureTextEntry
+        passwordToggle
+        showPasswordAccessibilityLabel="Afficher le mot de passe"
+        hidePasswordAccessibilityLabel="Masquer le mot de passe"
+      />
+    );
+    const toggle = () => byTestID(tree, 'password-password-toggle');
+    expect(toggle().props.accessibilityLabel).toBe('Afficher le mot de passe');
+    expect(tree.root.findByType(TextInput).props.secureTextEntry).toBe(true);
+    press(toggle());
+    expect(tree.root.findByType(TextInput).props.secureTextEntry).toBe(false);
+    expect(toggle().props.accessibilityLabel).toBe('Masquer le mot de passe');
+
+    act(() =>
+      tree.update(
+        <TextField testID="password" secureTextEntry passwordToggle />
+      )
+    );
+    expect(toggle().props.accessibilityLabel).toBe('Hide password');
+    press(toggle());
+    expect(toggle().props.accessibilityLabel).toBe('Show password');
+    act(() => tree.unmount());
   });
 
   it('puts the testID on the line below and can reserve it', () => {
@@ -219,6 +249,71 @@ describe('TextField (mock)', () => {
     expect(onItemPress).toHaveBeenCalledWith('plus');
     press(byTestID(tree, 'qty-toolbar-done'));
     expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SearchField (mock)', () => {
+  it('is a search TextInput that reports edits and submits', () => {
+    const onChangeText = jest.fn();
+    const onSubmitEditing = jest.fn();
+    const tree = render(
+      <SearchField
+        testID="search"
+        placeholder="Search"
+        onChangeText={onChangeText}
+        onSubmitEditing={onSubmitEditing}
+      />
+    );
+    const input = byTestID(tree, 'search');
+    expect(input.props.placeholder).toBe('Search');
+    expect(input.props.returnKeyType).toBe('search');
+
+    fire(input, 'changeText', 'tea');
+    expect(onChangeText).toHaveBeenCalledWith('tea');
+    expect(byTestID(tree, 'search').props.value).toBe('tea');
+
+    fire(byTestID(tree, 'search'), 'submitEditing');
+    expect(onSubmitEditing.mock.calls[0][0].nativeEvent.text).toBe('tea');
+  });
+
+  it('cancels like the iOS search bar: clears, blurs and calls onCancel', () => {
+    const onChangeText = jest.fn();
+    const onBlur = jest.fn();
+    const onCancel = jest.fn();
+    const tree = render(
+      <SearchField
+        testID="search"
+        defaultValue="tea"
+        onChangeText={onChangeText}
+        onBlur={onBlur}
+        onCancel={onCancel}
+        ios={{ showsCancelButton: true }}
+      />
+    );
+    press(byTestID(tree, 'search-cancel'));
+    expect(onChangeText).toHaveBeenCalledWith('');
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(byTestID(tree, 'search').props.value).toBe('');
+  });
+
+  it('shows the trailing action while empty and clears through the ref', () => {
+    const onTrailingIconPress = jest.fn();
+    const ref = createRef<SearchFieldRef>();
+    const tree = render(
+      <SearchField
+        ref={ref}
+        testID="search"
+        defaultValue="tea"
+        onTrailingIconPress={onTrailingIconPress}
+      />
+    );
+    expect(
+      tree.root.findAll((node) => node.props.testID === 'search-trailing-icon')
+    ).toHaveLength(0);
+    act(() => ref.current?.clear());
+    press(byTestID(tree, 'search-trailing-icon'));
+    expect(onTrailingIconPress).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -926,6 +1021,10 @@ describe('menus, pickers and containers (mock)', () => {
 
     act(() => tree.update(dialog(true)));
     expect(onShow).toHaveBeenCalledTimes(1);
+    expect(
+      tree.root.findByProps({ accessibilityRole: 'alert' }).props
+        .accessibilityLabel
+    ).toBeUndefined();
     expect(texts(tree)).toEqual([
       'Delete?',
       "It can't be undone.",
@@ -946,6 +1045,21 @@ describe('menus, pickers and containers (mock)', () => {
     act(() => tree.update(dialog(false)));
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(texts(tree)).toEqual([]);
+  });
+
+  it('Dialog takes an accessibilityLabel', () => {
+    const tree = render(
+      <Dialog
+        visible
+        accessibilityLabel="Bestätigen"
+        actions={[{ id: 'ok', title: 'OK' }]}
+      />
+    );
+    expect(
+      tree.root.findByProps({ accessibilityRole: 'alert' }).props
+        .accessibilityLabel
+    ).toBe('Bestätigen');
+    act(() => tree.unmount());
   });
 
   it('ContextMenu renders its children and exposes its callbacks', () => {

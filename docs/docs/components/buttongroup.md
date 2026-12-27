@@ -132,7 +132,7 @@ const [format, setFormat] = useState<string[]>(['bold']);
 
 | `overflow` | Android | iOS |
 | ---------- | ------- | --- |
-| `'none'` (default) | Squeezed: the last buttons get what room is left, their labels wrapped | The buttons share the width in proportion to their labels, which wrap onto more lines |
+| `'none'` (default) | Squeezed: the buttons share the width and their labels wrap between words. See [Long and translated labels](#long-and-translated-labels) | As on Android |
 | `'menu'` | `MaterialButtonGroup` overflow mode: the trailing buttons move into the group's overflow menu (a `PopupMenu` behind a ⋮ button) | The trailing buttons fold into a "…" button (`ellipsis`) at the end of the row, with a `UIMenu` of the hidden buttons |
 | `'wrap'` | The buttons wrap onto more rows | As `'none'`: UIKit has no wrapping button row |
 
@@ -160,6 +160,10 @@ The group reports the width of all its buttons, so it takes the space its contai
 | iOS 26 | iOS 26, menu open | Android, menu open |
 | --- | --- | --- |
 | ![Four buttons and a "…" button on iOS 26](/img/components/buttongroup/overflow-ios.webp) | ![The overflow menu with the hidden buttons on iOS 26](/img/components/buttongroup/overflow-menu-ios.webp) | ![Material's overflow menu with the hidden buttons on Android](/img/components/buttongroup/overflow-menu-android.webp) |
+
+#### Long and translated labels
+
+With `'none'`, a row too narrow for its labels on one line is squeezed. Each button keeps at least the width of its longest word. The rest of the width goes to the buttons whose labels are longer than their longest word, in proportion to how much longer, so their labels wrap between words, as a `UIButton` or `MaterialButton` label does when it has the room ("Einstellungen / speichern"), and a one-word label keeps its full width. The breaks are the platform's line-break opportunities, so text without spaces, such as Chinese or Japanese, wraps between characters. If not even the longest words fit, the widest buttons give up room first: they share what the others leave equally, and their labels truncate on one line with an ellipsis ("Zurückset…"), as UIKit and Material truncate a label with no room, rather than breaking a letter or two per line. A row that fits on one line is laid out as before, and the group is as tall as its tallest wrapped label. To keep every label on one line instead, use `'menu'`.
 
 ### Styling
 

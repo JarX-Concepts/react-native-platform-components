@@ -25,6 +25,7 @@ The web entry point takes the same props as iOS and Android and uses the same ty
 | Component              | Web rendering                                                                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `TextField`            | react-native-web's `TextInput` (an `<input>` or `<textarea>`), with the label, prefix, suffix, clear button, password toggle, supporting and error text, and counter around it     |
+| `SearchField`          | react-native-web's `TextInput` with `keyboardType="web-search"` (an `<input type="search">`, with the browser's clear button and the search enter key) in a rounded box with a magnifying glass; the trailing action while empty. The iOS Cancel button has no web counterpart |
 | `DatePicker`           | `<input type="date">`, `"time"`, `"datetime-local"` or `"month"`. `embedded` renders it in place; `modal` opens it in a `<dialog>` with Cancel and Done                            |
 | `DateRangePicker`      | A `<dialog>` with start and end date inputs; Done confirms a complete range within the configured bounds                                                                           |
 | `SelectionMenu`        | `embedded` renders a `<select>`; `modal` opens the options in a `<dialog>`                                                                                                         |
@@ -66,6 +67,25 @@ Events and controlled props work the way they do on native:
 ## Keyboard support
 
 The browser handles keyboard input for embedded date fields and selection menus. Custom button controls support Tab to focus and Enter or Space to activate. `TabBar`, `NavigationRail`, `SegmentedControl`, single-selection `ButtonGroup`, and modal `SelectionMenu` currently do not implement arrow-key navigation within their groups. The modal selection menu also lacks type-ahead search. Use your own web component when your application requires those keyboard interactions.
+
+## Translated labels
+
+The browser has no translated strings for the labels the web components add themselves, so they default to English. Every one of them can be set through a prop; an app that isn't in English should set them. The web fallbacks draw no English words of their own on screen apart from the date dialogs' Cancel and Done buttons and the ActionSheet's cancel button, which these props also replace.
+
+| Component         | Default (English)                                                                | Prop                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `TextField`       | Password toggle: "Show password" / "Hide password" (an eye on screen)            | `showPasswordAccessibilityLabel`, `hidePasswordAccessibilityLabel`                       |
+| `TextField`       | Clear button: "Clear text" (a ✕ on screen)                                       | `web.clearButtonAccessibilityLabel`                                                      |
+| `DatePicker`      | Input and dialog name: "Date", "Time", "Date and time", "Month" or "Duration"    | `web.accessibilityLabel`                                                                 |
+| `DatePicker`      | Modal buttons: "Cancel", "Done"                                                  | `web.cancelTitle`, `web.doneTitle`                                                       |
+| `DateRangePicker` | Dialog name "Date range"; inputs "Start date", "End date"; buttons "Cancel", "Done" | `web.accessibilityLabel`, `web.startDateAccessibilityLabel`, `web.endDateAccessibilityLabel`, `web.cancelTitle`, `web.doneTitle` |
+| `SelectionMenu`   | Name of the `<select>` or menu dialog without a `label` or `placeholder`: "Select an option" | `accessibilityLabel` (or `label`, `placeholder`)                              |
+| `ActionSheet`     | Cancel button: "Cancel"; dialog name without a `title`: "Actions"                | `cancelTitle`, `accessibilityLabel`                                                      |
+| `Dialog`          | Dialog name without a `title` or `message`: "Dialog"                             | `accessibilityLabel`                                                                     |
+| `Chip`, `ChipGroup` | Close button: "Remove {label}"                                                 | `closeAccessibilityLabel`                                                                |
+| `GlassDisclosure` | Close button: "Close"                                                            | `closeAccessibilityLabel`                                                                |
+
+iOS and Android use the system's translated strings wherever the platform has one. Where it doesn't (the iOS password toggle and chip close button), the component pages say so next to the prop that sets them.
 
 ## Theme, fonts and icons
 

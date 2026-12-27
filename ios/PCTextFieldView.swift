@@ -222,6 +222,17 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
         didSet { if oldValue != trailingIconSpokenLabel { applyAccessories() } }
     }
 
+    /// VoiceOver label of the password toggle while the text is hidden, and
+    /// while it is shown. Empty: English "Show password" / "Hide password",
+    /// as UIKit has no translated string for them.
+    public var showPasswordSpokenLabel: String = "" {
+        didSet { if oldValue != showPasswordSpokenLabel { applyAccessories() } }
+    }
+
+    public var hidePasswordSpokenLabel: String = "" {
+        didSet { if oldValue != hidePasswordSpokenLabel { applyAccessories() } }
+    }
+
     // Colors; nil keeps the system color
     public var activeColor: UIColor? {
         didSet { if oldValue != activeColor { applyBorderStyle(); applyColors() } }
@@ -1263,7 +1274,7 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
                 button.tintColor = tinted ? .secondaryLabel : nil
                 button.action = action
                 button.accessibilityLabel = passwordToggle && trailingImage == nil
-                    ? (revealed ? "Hide password" : "Show password")
+                    ? passwordToggleSpokenLabel
                     : (spokenLabel.isEmpty ? nil : spokenLabel)
                 button.accessibilityIdentifier = testID.isEmpty ? nil : testID
                 stack.addArrangedSubview(button)
@@ -1289,6 +1300,15 @@ public final class PCTextFieldView: UIView, UITextFieldDelegate, UITextViewDeleg
         }
         stack.frame.size = stack.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
         return stack
+    }
+
+    /// The password toggle's label for its current state: the app's, else
+    /// English (UIKit has no public translated "Show password").
+    private var passwordToggleSpokenLabel: String {
+        if revealed {
+            return hidePasswordSpokenLabel.isEmpty ? "Hide password" : hidePasswordSpokenLabel
+        }
+        return showPasswordSpokenLabel.isEmpty ? "Show password" : showPasswordSpokenLabel
     }
 
     /// Shows or hides the text of a secure field. Toggling `isSecureTextEntry`

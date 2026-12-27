@@ -99,6 +99,8 @@ The bar is controlled: it shows the tab whose `value` is `selectedValue`. A pres
 
 Screen readers announce the label in every mode.
 
+A long label (German "Benachrichtigungen", say) stays on one line on both platforms. The iOS 26 tab bar gives its tab more of the bar's width. Material's bottom navigation bar gives every tab the same width and cuts the label short with "…". The full label is still what screen readers read.
+
 ### Badges
 
 `badge` takes a count or short text, shown in the platform's badge: red on iOS, the Material error color on Android. An empty string is a dot, for "something new" without a count. `badgeStyle` recolors them.
@@ -130,7 +132,7 @@ items={[
 { label: 'Favorites', value: 'favorites', systemItem: 'favorites', icon: { android: 'star' } }
 ```
 
-A system item's title follows your app's localizations, as the system apps' do. For a search tab with your own title, use a regular tab with a magnifying glass icon instead.
+A system item's title follows your app's localizations, as the system apps' do: the app must declare each language (see [Localization](/guides/localization#ios-declare-your-apps-languages)). For a search tab with your own title, use a regular tab with a magnifying glass icon instead.
 
 ### Styling
 

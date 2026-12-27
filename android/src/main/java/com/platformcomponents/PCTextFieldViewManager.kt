@@ -245,6 +245,14 @@ class PCTextFieldViewManager :
     view.applyIconAccessibility(view.leadingIconTestID, view.leadingIconSpokenLabel, view.trailingIconTestID, value ?: "")
   }
 
+  override fun setShowPasswordSpokenLabel(view: PCTextFieldView, value: String?) {
+    view.applyPasswordSpokenLabels(value ?: "", view.hidePasswordSpokenLabel)
+  }
+
+  override fun setHidePasswordSpokenLabel(view: PCTextFieldView, value: String?) {
+    view.applyPasswordSpokenLabels(view.showPasswordSpokenLabel, value ?: "")
+  }
+
   // Colors: processed color ints, null when unset
   override fun setActiveColor(view: PCTextFieldView, value: Int?) {
     view.applyColors(value, view.outlineColor, view.errorColor, view.containerColor, view.textColor, view.placeholderTextColor)

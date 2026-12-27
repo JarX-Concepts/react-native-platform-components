@@ -106,6 +106,8 @@ Material pairs the collapsed rail with a floating action button and the expanded
 
 The rail takes its natural width: 96dp collapsed on Android (the Material 3 Expressive rail), the width of its widest destination or header on iOS (at least 80pt). Its height is yours: in a row it stretches to the row's height. The Android rail doesn't pad itself for the status or navigation bar; add the safe-area insets around it, as for [TabBar](/components/tabbar#placement-and-safe-areas).
 
+Long labels: the iOS rail grows to fit its widest label on one line (a German "Benachrichtigungen" makes it about 140pt wide). The collapsed Android rail keeps its 96dp width and wraps a label onto a second line, so a word longer than the rail is broken off mid-word, as Material's `NavigationRailView` breaks it, and that destination is a little taller.
+
 The collapsed Android rail shows up to seven destinations (`getCollapsedMaxItemCount`), and `NavigationRail` warns in development when you pass more. The expanded rail and the iOS fallback show all of them, and the Android rail scrolls when they don't fit.
 
 ### Text size

@@ -9,6 +9,7 @@ module.exports = {
           'MeasuringPCButtonComponentDescriptor',
           'MeasuringPCButtonGroupComponentDescriptor',
           'MeasuringPCTextFieldComponentDescriptor',
+          'MeasuringPCSearchFieldComponentDescriptor',
           'MeasuringPCTabBarComponentDescriptor',
           'MeasuringPCNavigationRailComponentDescriptor',
           'MeasuringPCFloatingActionButtonComponentDescriptor',

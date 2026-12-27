@@ -53,8 +53,10 @@ export interface ChipGroupItem {
   accessibilityLabel?: string;
 
   /**
-   * Screen-reader label of the close icon. Default: Material's localized
-   * "Remove {label}" on Android, "Remove {label}" on iOS.
+   * Screen-reader label of the close icon. Default: "Remove {label}",
+   * translated by Material on Android. iOS and web have no system string
+   * for it, so there the default is English: set this in an app that isn't
+   * in English.
    */
   closeAccessibilityLabel?: string;
 }

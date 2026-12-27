@@ -24,10 +24,12 @@ import { FloatingToolbarDemo } from './FloatingToolbarDemo';
 import { FormSectionDemo } from './FormSectionDemo';
 import { GlassDisclosureDemo } from './GlassDisclosureDemo';
 import { LiquidGlassDemo } from './LiquidGlassDemo';
+import { LongLabelsDemo } from './LongLabelsDemo';
 import { NavigationRailDemo } from './NavigationRailDemo';
 import { NativeRegressionDemo } from './NativeRegressionDemo';
 import { ProgressIndicatorDemo } from './ProgressIndicatorDemo';
 import { ScrollEdgeBarDemo } from './ScrollEdgeBarDemo';
+import { SearchFieldDemo } from './SearchFieldDemo';
 import { RadioButtonDemo } from './RadioButtonDemo';
 import { SelectionMenuDemo } from './SelectionMenuDemo';
 import { SegmentedControlDemo } from './SegmentedControlDemo';
@@ -62,13 +64,16 @@ type DemoKey =
   | 'glassDisclosure'
   | 'progressIndicator'
   | 'textField'
+  | 'searchField'
   | 'liquidGlass'
   | 'scrollEdgeBar'
+  | 'longLabels'
   | 'nativeRegressions'
   | 'theme';
 
 const COMPONENT_DEMOS = [
   { label: 'Text Field', data: 'textField' },
+  { label: 'Search Field', data: 'searchField' },
   { label: 'Date Picker', data: 'datePicker' },
   { label: 'Selection Menu', data: 'selectionMenu' },
   { label: 'Context Menu', data: 'contextMenu' },
@@ -110,6 +115,8 @@ export default function App(): React.ReactElement {
       ...COMPONENT_DEMOS,
       ...(Platform.OS === 'ios' ? IOS_ONLY_DEMOS : []),
       THEME_DEMO,
+      // Translated labels in fixed-width components
+      { label: 'Long Labels', data: 'longLabels' },
       { label: 'Native Regressions', data: 'nativeRegressions' },
     ],
     []
@@ -185,7 +192,9 @@ export default function App(): React.ReactElement {
       {demo === 'glassDisclosure' && <GlassDisclosureDemo />}
       {demo === 'progressIndicator' && <ProgressIndicatorDemo />}
       {demo === 'textField' && <TextFieldDemo />}
+      {demo === 'searchField' && <SearchFieldDemo />}
       {demo === 'liquidGlass' && <LiquidGlassDemo />}
+      {demo === 'longLabels' && <LongLabelsDemo />}
       {demo === 'nativeRegressions' && <NativeRegressionDemo />}
       {demo === 'theme' && (
         <ThemeDemo

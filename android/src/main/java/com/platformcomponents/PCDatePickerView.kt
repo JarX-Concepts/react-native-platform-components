@@ -555,7 +555,7 @@ class PCDatePickerView(context: Context) : FrameLayout(context), ReactScrollView
     val dlg = AlertDialog.Builder(dialogContext)
       .setTitle(androidDialogTitle ?: "")
       .setView(container)
-      .setPositiveButton(androidPositiveTitle ?: "OK") { _, _ ->
+      .setPositiveButton(androidPositiveTitle ?: dialogContext.getString(android.R.string.ok)) { _, _ ->
         val c = calendarFor(ts)
         c.set(Calendar.YEAR, picker.year)
         c.set(Calendar.MONTH, picker.month)
@@ -567,7 +567,7 @@ class PCDatePickerView(context: Context) : FrameLayout(context), ReactScrollView
         onConfirm?.invoke(dateMs!!)
         onCancelOrClose()
       }
-      .setNegativeButton(androidNegativeTitle ?: "Cancel") { _, _ ->
+      .setNegativeButton(androidNegativeTitle ?: dialogContext.getString(android.R.string.cancel)) { _, _ ->
         onCancel?.invoke()
         onCancelOrClose()
       }
@@ -598,7 +598,7 @@ class PCDatePickerView(context: Context) : FrameLayout(context), ReactScrollView
     val dlg = AlertDialog.Builder(dialogContext)
       .setTitle(androidDialogTitle ?: "")
       .setView(picker)
-      .setPositiveButton(androidPositiveTitle ?: "OK") { _, _ ->
+      .setPositiveButton(androidPositiveTitle ?: dialogContext.getString(android.R.string.ok)) { _, _ ->
         val c = calendarFor(ts)
         c.set(Calendar.HOUR_OF_DAY, picker.hour)
         c.set(Calendar.MINUTE, picker.minute)
@@ -609,7 +609,7 @@ class PCDatePickerView(context: Context) : FrameLayout(context), ReactScrollView
         onConfirm?.invoke(dateMs!!)
         onCancelOrClose()
       }
-      .setNegativeButton(androidNegativeTitle ?: "Cancel") { _, _ ->
+      .setNegativeButton(androidNegativeTitle ?: dialogContext.getString(android.R.string.cancel)) { _, _ ->
         onCancel?.invoke()
         onCancelOrClose()
       }
@@ -657,7 +657,9 @@ class PCDatePickerView(context: Context) : FrameLayout(context), ReactScrollView
     val dlg = AlertDialog.Builder(dialogContext)
       .setTitle(androidDialogTitle ?: "")
       .setView(container)
-      .setPositiveButton(androidPositiveTitle ?: "Next") { _, _ ->
+      // Android has no translated "Next", so the date step confirms with
+      // the system's OK, as the time step does
+      .setPositiveButton(androidPositiveTitle ?: dialogContext.getString(android.R.string.ok)) { _, _ ->
         val c = calendarFor(ts)
         c.set(Calendar.YEAR, picker.year)
         c.set(Calendar.MONTH, picker.month)
@@ -669,7 +671,7 @@ class PCDatePickerView(context: Context) : FrameLayout(context), ReactScrollView
         // then time dialog (same mode)
         presentSystemTime(act)
       }
-      .setNegativeButton(androidNegativeTitle ?: "Cancel") { _, _ ->
+      .setNegativeButton(androidNegativeTitle ?: dialogContext.getString(android.R.string.cancel)) { _, _ ->
         onCancel?.invoke()
         onCancelOrClose()
       }

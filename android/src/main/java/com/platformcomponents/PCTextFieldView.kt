@@ -110,6 +110,8 @@ class PCTextFieldView(context: Context) :
   var leadingIconSpokenLabel: String = ""
   var trailingIconTestID: String = ""
   var trailingIconSpokenLabel: String = ""
+  var showPasswordSpokenLabel: String = ""
+  var hidePasswordSpokenLabel: String = ""
   var activeColor: Int? = null
   var outlineColor: Int? = null
   var errorColor: Int? = null
@@ -449,6 +451,18 @@ class PCTextFieldView(context: Context) :
     leadingIconSpokenLabel = leadingLabel
     trailingIconTestID = trailingID
     trailingIconSpokenLabel = trailingLabel
+    applyTestIDs()
+  }
+
+  /**
+   * The password toggle's description; empty keeps Material's translated
+   * "Show password". Material's toggle is checkable and keeps one
+   * description for both states, so the hide label isn't used.
+   */
+  fun applyPasswordSpokenLabels(show: String, hide: String) {
+    if (showPasswordSpokenLabel == show && hidePasswordSpokenLabel == hide) return
+    showPasswordSpokenLabel = show
+    hidePasswordSpokenLabel = hide
     applyTestIDs()
   }
 
@@ -959,12 +973,20 @@ class PCTextFieldView(context: Context) :
     val til = layout ?: return
     PCTestID.apply(til.findViewById(MaterialR.id.text_input_start_icon), leadingIconTestID)
     til.startIconContentDescription = leadingIconSpokenLabel.ifEmpty { null }
-    // The password toggle and clear button keep Material's own descriptions
+    // The clear button keeps Material's own (translated) description, and
+    // the password toggle too unless the app sets one
     if (trailingIcon.isPresent) {
       PCTestID.apply(til.findViewById(MaterialR.id.text_input_end_icon), trailingIconTestID)
       til.endIconContentDescription = trailingIconSpokenLabel.ifEmpty { null }
     } else {
       PCTestID.apply(til.findViewById(MaterialR.id.text_input_end_icon), null)
+      if (til.endIconMode == TextInputLayout.END_ICON_PASSWORD_TOGGLE) {
+        if (showPasswordSpokenLabel.isEmpty()) {
+          til.setEndIconContentDescription(MaterialR.string.password_toggle_content_description)
+        } else {
+          til.endIconContentDescription = showPasswordSpokenLabel
+        }
+      }
     }
   }
 

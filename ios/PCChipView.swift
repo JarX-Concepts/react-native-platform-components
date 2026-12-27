@@ -217,6 +217,8 @@ final class PCChipCell: UIView {
         config.contentInsets = .zero
         close.configuration = config
         close.isEnabled = !model.disabled
+        // UIKit has no public translated "Remove": the English default
+        // stands in until the app sets closeAccessibilityLabel
         close.accessibilityLabel = model.closeAccessibilityLabel.isEmpty
             ? "Remove \(model.label)"
             : model.closeAccessibilityLabel

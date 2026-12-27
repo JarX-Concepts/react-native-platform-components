@@ -19,6 +19,7 @@ import type { LiquidGlassProps } from './LiquidGlass';
 import type { LiquidGlassContainerProps } from './LiquidGlassContainer';
 import type { NavigationRailProps } from './NavigationRail';
 import type { ProgressIndicatorProps } from './ProgressIndicator';
+import type { SearchFieldProps, SearchFieldRef } from './SearchField';
 import type { SegmentedControlProps } from './SegmentedControl';
 import type { SelectionMenuProps } from './SelectionMenu';
 import type { SwitchProps } from './Switch';
@@ -48,6 +49,7 @@ export interface WebComponentProps {
   LiquidGlassContainer: LiquidGlassContainerProps;
   NavigationRail: NavigationRailProps;
   ProgressIndicator: ProgressIndicatorProps;
+  SearchField: SearchFieldProps & RefAttributes<SearchFieldRef>;
   SegmentedControl: SegmentedControlProps;
   SelectionMenu: SelectionMenuProps;
   Switch: SwitchProps;
