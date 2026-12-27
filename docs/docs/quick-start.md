@@ -1,6 +1,6 @@
 ---
 title: "Quick Start"
-description: "Copy-paste examples for every component: TextField, DatePicker, ContextMenu, ActionSheet, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass."
+description: "Copy-paste examples for every component: TextField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass."
 ---
 
 ### TextField
@@ -234,6 +234,40 @@ export function Example() {
       {/* The iPad (and iOS 26) popover points at the children */}
       <Button label="Add File…" onPress={() => setOpen(true)} />
     </ActionSheet>
+  );
+}
+```
+
+---
+
+### Popover
+
+```tsx
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import { Button, Popover } from 'react-native-platform-components';
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Popover
+      visible={open}
+      onDismiss={() => setOpen(false)}
+      preferredWidth={320}
+      content={
+        <View style={{ padding: 16 }}>
+          <Text>Any React content: lists, fields, buttons</Text>
+        </View>
+      }
+    >
+      {/* The popover's arrow points at the children */}
+      <Button
+        icon={{ ios: 'bell', android: 'notifications' }}
+        accessibilityLabel="Notifications"
+        onPress={() => setOpen(true)}
+      />
+    </Popover>
   );
 }
 ```

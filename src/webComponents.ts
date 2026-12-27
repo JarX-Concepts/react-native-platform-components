@@ -18,6 +18,7 @@ import type { GlassDisclosureProps } from './GlassDisclosure';
 import type { LiquidGlassProps } from './LiquidGlass';
 import type { LiquidGlassContainerProps } from './LiquidGlassContainer';
 import type { NavigationRailProps } from './NavigationRail';
+import type { PopoverProps } from './Popover';
 import type { ProgressIndicatorProps } from './ProgressIndicator';
 import type { SearchFieldProps, SearchFieldRef } from './SearchField';
 import type { SegmentedControlProps } from './SegmentedControl';
@@ -48,6 +49,7 @@ export interface WebComponentProps {
   LiquidGlass: LiquidGlassProps;
   LiquidGlassContainer: LiquidGlassContainerProps;
   NavigationRail: NavigationRailProps;
+  Popover: PopoverProps;
   ProgressIndicator: ProgressIndicatorProps;
   SearchField: SearchFieldProps & RefAttributes<SearchFieldRef>;
   SegmentedControl: SegmentedControlProps;

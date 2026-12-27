@@ -30,6 +30,7 @@ import {
 } from 'react-native';
 
 import type { ActionSheetProps } from './ActionSheet';
+import type { PopoverProps } from './Popover';
 import type { DialogProps } from './Dialog';
 import type { ButtonProps } from './Button';
 import type { ButtonGroupProps } from './ButtonGroup';
@@ -80,6 +81,7 @@ export type * from './DatePicker';
 export type * from './SelectionMenu';
 export type * from './ContextMenu';
 export type * from './ActionSheet';
+export type * from './Popover';
 export type * from './Dialog';
 export type * from './Button';
 export type * from './ButtonGroup';
@@ -1536,6 +1538,41 @@ export function ContextMenu(props: ContextMenuProps): React.ReactElement {
             </Pressable>
           ))
         : null}
+    </View>
+  );
+}
+
+/**
+ * Its children (the anchor) in a view carrying `testID`; while `visible`,
+ * the `content` renders after them in a view with the test ID
+ * `${testID}-content`. `fireEvent(popover, 'dismiss')` calls `onDismiss`,
+ * as a tap outside does.
+ */
+export function Popover(props: PopoverProps): React.ReactElement {
+  const {
+    visible,
+    onDismiss,
+    content,
+    preferredWidth,
+    maxHeight,
+    permittedArrowDirections,
+    adaptiveStyle,
+    testID,
+    children,
+    ...viewProps
+  } = props;
+
+  return (
+    <View
+      {...viewProps}
+      testID={testID}
+      accessibilityState={{ expanded: visible }}
+      {...handlers({ onDismiss })}
+    >
+      {children}
+      {visible ? (
+        <View testID={testID ? `${testID}-content` : undefined}>{content}</View>
+      ) : null}
     </View>
   );
 }

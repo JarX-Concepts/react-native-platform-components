@@ -14,6 +14,7 @@ export type * from './SegmentedControl';
 export type * from './TabBar';
 export type * from './FloatingActionButton';
 export type * from './NavigationRail';
+export type * from './Popover';
 export type * from './Button';
 export type * from './ButtonGroup';
 export type * from './SplitButton';
@@ -69,6 +70,7 @@ export {
   LiquidGlass,
   LiquidGlassContainer,
   NavigationRail,
+  Popover,
   ProgressIndicator,
   SearchField,
   SegmentedControl,
