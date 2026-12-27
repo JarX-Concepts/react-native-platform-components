@@ -250,7 +250,10 @@ public final class PCSelectionMenuView: UIControl {
         if !selectedData.isEmpty, let opt = opts.first(where: { $0.data == selectedData }) {
             return opt.label
         }
-        return placeholder ?? "Select"
+        // No placeholder: nothing, as a SwiftUI Picker with no matching
+        // selection shows only its chevron. UIKit has no translated
+        // "Select" to fall back on.
+        return placeholder ?? ""
     }
 
     // MARK: - Init
@@ -346,7 +349,7 @@ public final class PCSelectionMenuView: UIControl {
         var chevronSymbol = UIImage.SymbolConfiguration(scale: .small)
 
         var config = UIButton.Configuration.plain()
-        config.title = displayTitle
+        config.title = displayTitle.isEmpty ? nil : displayTitle
         // A value too long for the field's width wraps onto more lines, as
         // a pop-up button's title does, rather than being cut off
         config.titleLineBreakMode = .byWordWrapping
@@ -437,7 +440,7 @@ public final class PCSelectionMenuView: UIControl {
             button.accessibilityValue = nil
         } else {
             button.accessibilityLabel = spoken
-            button.accessibilityValue = displayTitle
+            button.accessibilityValue = displayTitle.isEmpty ? nil : displayTitle
         }
         // An error listed under a FormSection's card is read after the value
         button.accessibilityHint = PCFieldSupport.footer(
