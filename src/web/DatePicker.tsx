@@ -47,6 +47,7 @@ export function DatePicker(props: DatePickerProps): React.ReactElement {
     onConfirm,
     onClosed,
     ios,
+    web,
     testID,
   } = props;
 
@@ -54,14 +55,15 @@ export function DatePicker(props: DatePickerProps): React.ReactElement {
   const font = useWebFont();
   const type = inputTypeForMode(mode);
   const label =
-    mode === 'countDownTimer'
+    web?.accessibilityLabel ??
+    (mode === 'countDownTimer'
       ? 'Duration'
       : {
           'date': 'Date',
           'time': 'Time',
           'datetime-local': 'Date and time',
           'month': 'Month',
-        }[type];
+        }[type]);
   const step =
     (type === 'time' || type === 'datetime-local') && ios?.minuteInterval
       ? ios.minuteInterval * 60
@@ -115,6 +117,8 @@ export function DatePicker(props: DatePickerProps): React.ReactElement {
         <ModalPicker
           date={date}
           label={label}
+          cancelTitle={web?.cancelTitle ?? 'Cancel'}
+          doneTitle={web?.doneTitle ?? 'Done'}
           primary={primary}
           renderInput={renderInput}
           onConfirm={confirm}
@@ -129,6 +133,8 @@ export function DatePicker(props: DatePickerProps): React.ReactElement {
 function ModalPicker({
   date,
   label,
+  cancelTitle,
+  doneTitle,
   primary,
   renderInput,
   onConfirm,
@@ -137,6 +143,8 @@ function ModalPicker({
 }: {
   date: Date | null;
   label: string;
+  cancelTitle: string;
+  doneTitle: string;
   primary: string;
   renderInput: (
     value: Date | null,
@@ -189,7 +197,7 @@ function ModalPicker({
         }}
       >
         <button type="button" onClick={dismiss} style={textButton}>
-          Cancel
+          {cancelTitle}
         </button>
         <button
           type="button"
@@ -197,7 +205,7 @@ function ModalPicker({
           onClick={() => valid && draft && onConfirm(draft, true)}
           style={{ ...textButton, opacity: valid ? 1 : 0.38 }}
         >
-          Done
+          {doneTitle}
         </button>
       </div>
     </ModalDialog>
