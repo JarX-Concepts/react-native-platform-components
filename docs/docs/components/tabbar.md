@@ -130,7 +130,7 @@ items={[
 { label: 'Favorites', value: 'favorites', systemItem: 'favorites', icon: { android: 'star' } }
 ```
 
-A system item's title follows your app's localizations, as the system apps' do. For a search tab with your own title, use a regular tab with a magnifying glass icon instead.
+A system item's title follows your app's localizations, as the system apps' do: the app must declare each language (see [Localization](/guides/localization#ios-declare-your-apps-languages)). For a search tab with your own title, use a regular tab with a magnifying glass icon instead.
 
 ### Styling
 
