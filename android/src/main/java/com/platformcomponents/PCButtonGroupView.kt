@@ -2,6 +2,10 @@ package com.platformcomponents
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.icu.text.BreakIterator
+import android.text.Layout
+import android.text.TextUtils
+import android.util.AttributeSet
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.View
@@ -19,6 +23,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonGroup
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.button.MaterialSplitButton
+import kotlin.math.ceil
 
 /**
  * A Material 3 Expressive button group: MaterialButtonGroup for plain actions,
@@ -341,13 +346,13 @@ class PCButtonGroupView(context: Context) :
       val iconOnly = item.label.isEmpty() && item.icon.isPresent
 
       val button = PCExpressive.createButton(
-        base, variant, size, shape, iconOnly, 0, expressive
+        base, variant, size, shape, iconOnly, 0, expressive, ::GroupButton
       ).apply {
         id = View.generateViewId()
         text = item.label
         isAllCaps = false // Preserve original text casing
         // A label too long for the width wraps, as on any MaterialButton, and
-        // the button grows taller (see updateFrameSizeState)
+        // the button grows taller (see fitButtons, updateFrameSizeState)
         contentDescription = item.spokenLabel.ifEmpty { null }
         // Detox's by.id matches the view tag: the button carries the label
         // and takes the touches, so all three are found under one id
@@ -412,7 +417,7 @@ class PCButtonGroupView(context: Context) :
     val density = resources.displayMetrics.density
     fun dp(value: Int) = (value * density).toInt()
 
-    val menuButton = PCExpressive.createButton(base, variant, size, "round", false, 0, expressive).apply {
+    val menuButton = PCExpressive.createButton(base, variant, size, "round", false, 0, expressive, ::GroupButton).apply {
       id = View.generateViewId()
       icon = ContextCompat.getDrawable(context, MaterialR.drawable.m3_split_button_chevron_avd)
       iconSize = dp(metrics.iconSize)
@@ -595,31 +600,35 @@ class PCButtonGroupView(context: Context) :
   private val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
 
   /**
-   * The group's natural width: every button on one row. MaterialButtonGroup
-   * answers that itself, except with an overflow mode: "wrap" refuses an
-   * AT_MOST width and lays every button on its own row for UNSPECIFIED, and
-   * "menu" folds every button into the menu for UNSPECIFIED (no room at all),
-   * so the group came out as its menu button, as tall as that button rather
-   * than the labels (clipped at large font scales). There the buttons are
-   * summed instead, the menu button left out.
+   * The group's natural width: every button on one row, each at its own
+   * width. The buttons are measured one by one and summed, with the group's
+   * padding and their margins (its spacing): the group's own measure doesn't
+   * give that. With an overflow mode, "wrap" refuses an AT_MOST width and
+   * lays every button on its own row for UNSPECIFIED, and "menu" folds every
+   * button into the menu for UNSPECIFIED (no room at all), so the group came
+   * out as its menu button, as tall as that button rather than the labels
+   * (clipped at large font scales); Material's overflow menu button is left
+   * out. Without one, Material's size morph fixes each button's width at
+   * the one it was laid out at, which a squeezed row narrowed.
    */
   private fun naturalWidth(child: MaterialButtonGroup): Int {
+    val buttons = groupButtons(child)
+    buttons.forEach { it.fittedWidth = 0 }
+    // Lets the group set the buttons' margins (its spacing); the overflow
+    // modes would fold or wrap them for an UNSPECIFIED width
     if (child.overflowMode == MaterialButtonGroup.OVERFLOW_MODE_NONE) {
       child.measure(unspecified, unspecified)
-      return child.measuredWidth
     }
     var total = child.paddingLeft + child.paddingRight
-    var visible = 0
-    for (i in 0 until child.childCount) {
-      val button = child.getChildAt(i)
-      // Material's overflow menu button; buttons it folded away still count
-      if (button.id !in buttonIdToIndex) continue
+    for (button in buttons) {
+      // Buttons the overflow menu folded away still count
       button.measure(unspecified, unspecified)
       val params = button.layoutParams as? MarginLayoutParams
       total += button.measuredWidth + (params?.leftMargin ?: 0) + (params?.rightMargin ?: 0)
-      visible++
     }
-    if (visible > 1) total += child.spacing * (visible - 1)
+    if (child.overflowMode != MaterialButtonGroup.OVERFLOW_MODE_NONE && buttons.size > 1) {
+      total += child.spacing * (buttons.size - 1)
+    }
     return total
   }
 
@@ -632,6 +641,7 @@ class PCButtonGroupView(context: Context) :
 
     val natural = naturalWidth(child)
     val width = resolveDimension(widthMeasureSpec, natural)
+    fitButtons(child, width)
     child.measure(MeasureSpec.makeMeasureSpec(minOf(width, natural), MeasureSpec.EXACTLY), unspecified)
     val height = resolveDimension(heightMeasureSpec, child.measuredHeight)
 
@@ -672,6 +682,7 @@ class PCButtonGroupView(context: Context) :
     // that is narrower (an overflow "wrap" group grows taller then).
     val naturalWidth = naturalWidth(child)
     val fittedWidth = if (width in 1 until naturalWidth) width else naturalWidth
+    fitButtons(child, fittedWidth)
     child.measure(MeasureSpec.makeMeasureSpec(fittedWidth, MeasureSpec.EXACTLY), unspecified)
     val widthDp = PixelUtil.toDIPFromPixel(naturalWidth.toFloat())
     val heightDp = PixelUtil.toDIPFromPixel(child.measuredHeight.toFloat())
@@ -690,5 +701,156 @@ class PCButtonGroupView(context: Context) :
       }
       wrapper.updateState(stateData)
     }
+  }
+
+  // ---- Squeezing ----
+
+  /**
+   * A group button whose width a squeezed row sets (see fitButtons). It is
+   * set here rather than in the layout params, which Material's size morph
+   * swaps for a copy of its own after a layout.
+   */
+  private class GroupButton(context: Context, attrs: AttributeSet?, defStyleAttr: Int) :
+    MaterialButton(context, attrs, defStyleAttr) {
+
+    /** The width in px in a squeezed row; 0 = the button's own. */
+    var fittedWidth = 0
+      set(value) {
+        if (field == value) return
+        field = value
+        // Measured again, and so is the group, whose measure cache holds
+        // the old width
+        forceLayout()
+        (parent as? View)?.forceLayout()
+      }
+
+    /** One line, cut off at the end, in place of wrapping (see fitButtons). */
+    var truncates = false
+      set(value) {
+        if (field == value) return
+        field = value
+        maxLines = if (value) 1 else Int.MAX_VALUE
+        ellipsize = if (value) TextUtils.TruncateAt.END else null
+      }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+      val fitted = when {
+        fittedWidth <= 0 -> widthMeasureSpec
+        MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY -> widthMeasureSpec
+        MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.AT_MOST ->
+          MeasureSpec.makeMeasureSpec(minOf(fittedWidth, MeasureSpec.getSize(widthMeasureSpec)), MeasureSpec.EXACTLY)
+        else -> MeasureSpec.makeMeasureSpec(fittedWidth, MeasureSpec.EXACTLY)
+      }
+      super.onMeasure(fitted, heightMeasureSpec)
+    }
+  }
+
+  /** The group's buttons (the split button's menu button included), not Material's overflow button. */
+  private fun groupButtons(child: MaterialButtonGroup): List<GroupButton> =
+    (0 until child.childCount).mapNotNull { child.getChildAt(it) as? GroupButton }
+
+  /**
+   * Shares the width of a row too narrow for its buttons on one line before
+   * the group is measured at [width] (Material's own measure gives the
+   * leading buttons their full width and the last what is left, down to a
+   * letter per line). Each button keeps at least the width of the widest
+   * word of its label (wordWrapWidth), so labels wrap between words, as a
+   * MaterialButton's label does when it has the room; what is left goes to
+   * the buttons whose labels are longer than that, in proportion to how much
+   * longer. When not even the widest words fit, the buttons that need the
+   * most room give it up first: they share what the others leave equally,
+   * and their labels are cut off on one line with an ellipsis, as a
+   * TextView's are, rather than running down the button a letter per line.
+   * The overflow modes ("menu", "wrap") squeeze nothing.
+   */
+  private fun fitButtons(child: MaterialButtonGroup, width: Int) {
+    val buttons = groupButtons(child).filter { it.visibility != View.GONE }
+    buttons.forEach { it.fittedWidth = 0 }
+    if (child.overflowMode != MaterialButtonGroup.OVERFLOW_MODE_NONE || width <= 0 || buttons.isEmpty()) {
+      buttons.forEach { it.truncates = false }
+      return
+    }
+    // Their margins (the group's spacing) as the group last measured them
+    val margins = buttons.sumOf {
+      val params = it.layoutParams as? MarginLayoutParams
+      (params?.leftMargin ?: 0) + (params?.rightMargin ?: 0)
+    }
+    val available = width - child.paddingLeft - child.paddingRight - margins
+    val naturals = buttons.map {
+      it.measure(unspecified, unspecified)
+      it.measuredWidth
+    }
+    val total = naturals.sum()
+    if (total <= available) {
+      buttons.forEach { it.truncates = false }
+      return
+    }
+    val minimums = buttons.mapIndexed { i, button -> wordWrapWidth(button, naturals[i]) }
+    val floor = minimums.sum()
+    val widths = if (floor <= available) {
+      // total > available >= floor, so some label is longer than its widest word
+      val extra = (available - floor).toFloat()
+      val longer = (total - floor).toFloat()
+      wholePixels(minimums.mapIndexed { i, minimum -> minimum + extra * (naturals[i] - minimum) / longer }, available)
+    } else {
+      capped(minimums, maxOf(available, buttons.size))
+    }
+    buttons.forEachIndexed { i, button ->
+      button.truncates = widths[i] < minimums[i]
+      button.fittedWidth = widths[i]
+    }
+  }
+
+  /** [shares] in whole pixels that add up to [total] (the last takes the rounding). */
+  private fun wholePixels(shares: List<Float>, total: Int): List<Int> {
+    val widths = shares.map { maxOf(it.toInt(), 1) }.toMutableList()
+    widths[widths.size - 1] = maxOf(1, widths.last() + total - widths.sum())
+    return widths
+  }
+
+  /**
+   * [widths] cut down to add up to [total], the widest first: each is
+   * capped at the same width, which the others leave.
+   */
+  private fun capped(widths: List<Int>, total: Int): List<Int> {
+    var remaining = total
+    var left = widths.size
+    var cap = 0f
+    for (width in widths.sorted()) {
+      if (width.toLong() * left > remaining) {
+        cap = remaining.toFloat() / left
+        break
+      }
+      remaining -= width
+      left -= 1
+      cap = width.toFloat()
+    }
+    return wholePixels(widths.map { minOf(it.toFloat(), cap) }, total)
+  }
+
+  /**
+   * The narrowest a button can be with its label wrapped only where the
+   * text may break onto a new line (between words, after a hyphen; between
+   * characters in Chinese or Japanese): its one-line width, less its
+   * label's, plus the widest piece of the label between two line break
+   * opportunities, in the button's text locale.
+   */
+  private fun wordWrapWidth(button: MaterialButton, natural: Int): Int {
+    val text = button.text?.toString().orEmpty()
+    if (text.isBlank()) return natural
+    val paint = button.paint
+    val breaks = BreakIterator.getLineInstance(button.textLocale)
+    breaks.setText(text)
+    var widest = 0f
+    var start = breaks.first()
+    var end = breaks.next()
+    while (end != BreakIterator.DONE) {
+      widest = maxOf(widest, Layout.getDesiredWidth(text.substring(start, end).trimEnd(), paint))
+      start = end
+      end = breaks.next()
+    }
+    val whole = Layout.getDesiredWidth(text, paint)
+    // A pixel of slack, so the widest word isn't broken by rounding
+    return minOf(natural, ceil(natural - whole + widest).toInt() + 1)
   }
 }
