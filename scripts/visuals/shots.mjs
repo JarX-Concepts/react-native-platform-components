@@ -37,10 +37,10 @@ export const COMPONENTS = [
       },
       android: {
         segments: [
-          { start: 19.6, duration: 1.7 }, // Teal at 20.23
-          { start: 24.3, duration: 1.5 }, // Indigo at 24.75
-          { start: 26.1, duration: 1.6 }, // Orange at 26.50
-          { start: 39.9, duration: 4.2 }, // dark at 40.93, Teal at 42.63
+          { start: 12.4, duration: 1.7 }, // Teal at 13.0
+          { start: 14.45, duration: 1.5 }, // Indigo at 14.9
+          { start: 17.5, duration: 1.6 }, // Orange at 17.9
+          { start: 24.2, duration: 4.2 }, // dark at 25.2, Teal at 27.2
         ],
         crop: { x: 0.03, y: 0.14, w: 0.94, h: 0.82 },
       },
@@ -56,11 +56,11 @@ export const COMPONENTS = [
       // around it: the iOS calendar popup, and the Material date dialog in its
       // text input mode with a custom title and buttons on Android.
       ios: { time: 9.2, crop: { x: 0.145, y: 0.553, w: 0.71, h: 0.392 }, bg: '#e3e7e9' },
-      android: { time: 11.5, crop: { x: 0.04, y: 0.35, w: 0.92, h: 0.32 }, bg: '#9ea3a2' },
+      android: { time: 10.5, crop: { x: 0.04, y: 0.35, w: 0.92, h: 0.32 }, bg: '#9ea3a2' },
     },
     // The social card's tile is wider than tall: the dialog fitted whole
     social: {
-      android: { time: 11.5, crop: { x: 0.04, y: 0.35, w: 0.92, h: 0.32 }, bg: '#9ea3a2', fit: 'contain' },
+      android: { time: 10.5, crop: { x: 0.04, y: 0.35, w: 0.92, h: 0.32 }, bg: '#9ea3a2', fit: 'contain' },
     },
     clip: {
       ios: { start: 8.0, crop: { x: 0.03, y: 0.36, w: 0.94, h: 0.6 } },
@@ -75,11 +75,29 @@ export const COMPONENTS = [
     still: {
       ios: { time: 28.2, crop: { x: 0.03, y: 0.085, w: 0.94, h: 0.585 } },
       // Below the Name section (first, middle and last fields)
-      android: { time: 20.2, crop: { x: 0.03, y: 0.43, w: 0.94, h: 0.47 } },
+      android: { time: 20.0, crop: { x: 0.03, y: 0.43, w: 0.94, h: 0.47 } },
     },
     clip: {
       ios: { start: 24.3, crop: { x: 0.03, y: 0.085, w: 0.94, h: 0.55 } },
       android: { start: 16.9, crop: { x: 0.03, y: 0.43, w: 0.94, h: 0.5 } },
+    },
+  },
+  {
+    key: 'searchfield',
+    name: 'SearchField',
+    test: 'Search Field',
+    native: { ios: 'UISearchTextField', android: 'Material 3 SearchBar' },
+    // The still: the field with its camera action above the bar with Cancel
+    // (a glass ✕ since iOS 26), typed into, with its clear button; on
+    // Android the pill with text and its clear button. The clips type a
+    // query and the matches below narrow to it.
+    still: {
+      ios: { time: 27.3, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.45 } },
+      android: { time: 15.6, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.45 } },
+    },
+    clip: {
+      ios: { start: 8.6, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.42 } },
+      android: { start: 8.0, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.42 } },
     },
   },
   {
@@ -139,8 +157,8 @@ export const COMPONENTS = [
     test: 'Button',
     native: { ios: 'UIButton', android: 'MaterialButton' },
     still: {
-      ios: { time: 41.5, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.6 } },
-      android: { time: 38.5, crop: { x: 0.03, y: 0.395, w: 0.94, h: 0.56 } },
+      ios: { time: 41.5, crop: { x: 0.03, y: 0.155, w: 0.94, h: 0.6 } },
+      android: { time: 38.5, crop: { x: 0.03, y: 0.445, w: 0.94, h: 0.52 } },
     },
     clip: {
       ios: { start: 4.0, crop: { x: 0.03, y: 0.14, w: 0.94, h: 0.4 } },
@@ -158,12 +176,12 @@ export const COMPONENTS = [
     // so it reaches the filters; the Android recording ends a little before
     // it does, and its last frame holds.
     still: {
-      ios: { time: 10.6, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.5 } },
+      ios: { time: 12.6, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.5 } },
       android: { time: 12.5, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.5 } },
     },
     clip: {
       duration: 6.0,
-      ios: { start: 5.0, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.5 } },
+      ios: { start: 6.0, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.5 } },
       android: { start: 7.1, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.5 } },
     },
   },
@@ -175,11 +193,11 @@ export const COMPONENTS = [
     // The settings rows (one line, wrapping, disabled), the standalone
     // switches and the custom colors. The clip turns Wi-Fi off and on again.
     still: {
-      ios: { time: 11.2, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.47 } },
+      ios: { time: 12.8, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.47 } },
       android: { time: 10.9, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.45 } },
     },
     clip: {
-      ios: { start: 4.8, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.3 } },
+      ios: { start: 7.4, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.3 } },
       android: { start: 7.6, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.3 } },
     },
   },
@@ -194,20 +212,20 @@ export const COMPONENTS = [
     // waits longer between those steps, so its clip is cut from segments
     // around them (recording timestamps, as for Theme).
     still: {
-      ios: { time: 8.5, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.47 } },
-      android: { time: 8.6, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.45 } },
+      ios: { time: 10.8, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.47 } },
+      android: { time: 9.9, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.45 } },
     },
     clip: {
       duration: 4.0,
       ios: {
         segments: [
-          { start: 7.5, duration: 1.3 }, // the error at 8.0
-          { start: 10.2, duration: 1.2 }, // the agreement checked at 10.8
-          { start: 12.9, duration: 1.5 }, // every child checked at 13.6
+          { start: 9.8, duration: 1.3 }, // the error at 10.3
+          { start: 11.7, duration: 1.2 }, // the agreement checked at 12.3
+          { start: 13.6, duration: 1.5 }, // every child checked at 14.3
         ],
         crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.655 },
       },
-      android: { start: 7.4, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.6 } },
+      android: { start: 8.6, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.6 } },
     },
   },
   {
@@ -220,12 +238,12 @@ export const COMPONENTS = [
     // color; the flow scrolls the group to the bottom of the screen. The clip
     // shows the validation message, then a choice.
     still: {
-      ios: { time: 14.3, crop: { x: 0.03, y: 0.632, w: 0.94, h: 0.358 }, bg: '#ebf0f1' },
-      android: { time: 12.0, crop: { x: 0.03, y: 0.64, w: 0.94, h: 0.318 }, bg: '#ebf0ef' },
+      ios: { time: 13.4, crop: { x: 0.03, y: 0.632, w: 0.94, h: 0.358 }, bg: '#ebf0f1' },
+      android: { time: 13.8, crop: { x: 0.03, y: 0.64, w: 0.94, h: 0.318 }, bg: '#ebf0ef' },
     },
     clip: {
-      ios: { start: 11.2, crop: { x: 0.03, y: 0.6, w: 0.94, h: 0.39 } },
-      android: { start: 9.6, crop: { x: 0.03, y: 0.62, w: 0.94, h: 0.36 } },
+      ios: { start: 11.0, crop: { x: 0.03, y: 0.6, w: 0.94, h: 0.39 } },
+      android: { start: 11.0, crop: { x: 0.03, y: 0.62, w: 0.94, h: 0.36 } },
     },
   },
   {
@@ -237,11 +255,11 @@ export const COMPONENTS = [
     // icon and extend it again
     still: {
       ios: { time: 10.0, crop: { x: 0.03, y: 0.14, w: 0.94, h: 0.455 } },
-      android: { time: 10.2, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.455 } },
+      android: { time: 13.5, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.455 } },
     },
     clip: {
       ios: { start: 14.2, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.485 } },
-      android: { start: 10.2, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.5 } },
+      android: { start: 17.6, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.5 } },
     },
   },
   {
@@ -251,13 +269,13 @@ export const COMPONENTS = [
     native: { ios: 'UIProgressView', android: 'Material 3 progress indicators' },
     // The clips run the demo's simulated upload from 0 to 100%
     still: {
-      ios: { time: 19.7, crop: { x: 0.03, y: 0.475, w: 0.94, h: 0.47 } },
-      android: { time: 22.5, crop: { x: 0.03, y: 0.47, w: 0.94, h: 0.45 } },
+      ios: { time: 18.25, crop: { x: 0.03, y: 0.475, w: 0.94, h: 0.47 } },
+      android: { time: 18.3, crop: { x: 0.03, y: 0.47, w: 0.94, h: 0.45 } },
     },
     clip: {
       duration: 4.5,
-      ios: { start: 17.05, crop: { x: 0.03, y: 0.14, w: 0.94, h: 0.56 } },
-      android: { start: 19.6, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.6 } },
+      ios: { start: 14.4, crop: { x: 0.03, y: 0.14, w: 0.94, h: 0.56 } },
+      android: { start: 15.2, crop: { x: 0.03, y: 0.135, w: 0.94, h: 0.6 } },
     },
   },
   {
@@ -269,7 +287,7 @@ export const COMPONENTS = [
       // The submenu with its destructive row, cut to the hero's three-column
       // tiles, a little taller than wide
       ios: { time: 12.3, crop: { x: 0.28, y: 0.37, w: 0.7, h: 0.4 } },
-      android: { time: 12.95, crop: { x: 0.3, y: 0.31, w: 0.66, h: 0.36 } },
+      android: { time: 10.25, crop: { x: 0.3, y: 0.31, w: 0.66, h: 0.36 } },
     },
     // The social card's tile is wider than tall: the whole row too
     social: {
@@ -277,7 +295,7 @@ export const COMPONENTS = [
     },
     clip: {
       ios: { start: 6.2, crop: { x: 0.03, y: 0.22, w: 0.97, h: 0.48 } },
-      android: { start: 8.6, crop: { x: 0.03, y: 0.3, w: 0.94, h: 0.4 } },
+      android: { start: 8.2, crop: { x: 0.03, y: 0.3, w: 0.94, h: 0.4 } },
     },
   },
   {
@@ -297,6 +315,25 @@ export const COMPONENTS = [
       ios: { start: 6.0, crop: { x: 0.03, y: 0.075, w: 0.94, h: 0.42 } },
       // The file row at the top, the sheet at the bottom
       android: { start: 7.7, crop: { x: 0, y: 0.12, w: 1, h: 0.88 } },
+    },
+  },
+  {
+    key: 'popover',
+    name: 'Popover',
+    test: 'Popover',
+    native: { ios: 'UIPopoverPresentationController', android: 'PopupWindow or BottomSheetDialog' },
+    caption: 'React content in a popover pointing at its control (a sheet by default on phones)',
+    // Kept a popover on the phone (adaptiveStyle 'popover'): on iOS the
+    // popover over the toolbar with its arrow at the bell, on Android the
+    // anchored Material popup. The clips open it and tap a notification.
+    still: {
+      ios: { time: 21.5, crop: { x: 0, y: 0.065, w: 1, h: 0.52 } },
+      android: { time: 14.1, crop: { x: 0, y: 0.17, w: 1, h: 0.56 } },
+    },
+    clip: {
+      duration: 2.6,
+      ios: { start: 19.0, crop: { x: 0, y: 0.065, w: 1, h: 0.45 } },
+      android: { start: 12.9, crop: { x: 0, y: 0.17, w: 1, h: 0.45 } },
     },
   },
   {
@@ -339,17 +376,17 @@ export const COMPONENTS = [
     // Android shows the Expressive FloatingToolbarLayout instead, because the
     // segmented control inside the toolbar there renders as plain Material 3.
     // The demo's tint toggle turns the toolbar orange near the end of each
-    // flow (from about 43 s on iOS and 30 s on Android), so the clips stay
+    // flow (from about 16 s on iOS and 20 s on Android), so the clips stay
     // clear of it.
     still: {
       // Tight around the bars, fitted whole into the tiles on the screen's
       // own color, so the capsules keep their ends
       ios: { time: 9.0, crop: { x: 0.115, y: 0.8375, w: 0.8, h: 0.099 }, bg: '#f3f3f5' },
-      android: { time: 7.5, crop: { x: 0.1, y: 0.468, w: 0.8, h: 0.105 }, bg: '#eff2f2' },
+      android: { time: 10.4, crop: { x: 0.1, y: 0.468, w: 0.8, h: 0.105 }, bg: '#eff2f2' },
     },
     clip: {
       ios: { start: 9.0, crop: { x: 0.03, y: 0.42, w: 0.94, h: 0.55 } },
-      android: { start: 10.3, crop: { x: 0.03, y: 0.14, w: 0.94, h: 0.66 } },
+      android: { start: 12.0, crop: { x: 0.03, y: 0.14, w: 0.94, h: 0.66 } },
     },
   },
   {
@@ -361,12 +398,12 @@ export const COMPONENTS = [
     // The open panel over the dimmed chat. The clips tap the header buttons,
     // then open the pill: one glass shape morphs into the panel on iOS 26.
     still: {
-      ios: { time: 15.5, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.5 } },
+      ios: { time: 13.8, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.5 } },
       android: { time: 14.3, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.45 } },
     },
     clip: {
       duration: 4.0,
-      ios: { start: 7.8, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.45 } },
+      ios: { start: 7.6, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.45 } },
       android: { start: 10.9, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.45 } },
     },
   },
@@ -382,7 +419,7 @@ export const COMPONENTS = [
       ios: { time: 19.0, crop: { x: 0.03, y: 0.175, w: 0.94, h: 0.19 } },
     },
     clip: {
-      ios: { start: 18.0, crop: { x: 0.03, y: 0.155, w: 0.94, h: 0.22 } },
+      ios: { start: 15.2, crop: { x: 0.03, y: 0.155, w: 0.94, h: 0.22 } },
     },
   },
 ];
@@ -395,13 +432,13 @@ export const COMPONENTS = [
  */
 export const THEME_DARK = {
   ios: { time: 31.0, crop: { x: 0.03, y: 0.414, w: 0.94, h: 0.47 } },
-  android: { time: 43.3, crop: { x: 0.03, y: 0.433, w: 0.94, h: 0.44 } },
+  android: { time: 28.0, crop: { x: 0.03, y: 0.433, w: 0.94, h: 0.44 } },
 };
 
 /** The same, in light appearance with the same brand color (Teal). */
 export const THEME_LIGHT = {
   ios: { time: 10.6, crop: { x: 0.03, y: 0.414, w: 0.94, h: 0.47 } },
-  android: { time: 21.0, crop: { x: 0.03, y: 0.433, w: 0.94, h: 0.44 } },
+  android: { time: 14.0, crop: { x: 0.03, y: 0.433, w: 0.94, h: 0.44 } },
 };
 
 export const byKey = Object.fromEntries(COMPONENTS.map((c) => [c.key, c]));

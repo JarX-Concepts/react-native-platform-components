@@ -1,7 +1,18 @@
 ---
-title: "SearchField"
-description: "Native search field for React Native: UISearchTextField on iOS (a UISearchBar with its localized Cancel button when asked), the Material 3 search bar on Android, edited in place."
+title: 'SearchField'
+description: 'Native search field for React Native: UISearchTextField on iOS (a UISearchBar with its localized Cancel button when asked), the Material 3 search bar on Android, edited in place.'
 ---
+
+<table>
+  <tr>
+    <td align="center"><strong>iOS</strong></td>
+    <td align="center"><strong>Android</strong></td>
+  </tr>
+  <tr>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-searchfield.gif" height="480" alt="SearchField on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-searchfield.gif" height="480" alt="SearchField on Android" /></td>
+  </tr>
+</table>
 
 Native search field, presented in place (not in the navigation bar): **UISearchTextField** on iOS, or a **UISearchBar** when the Cancel button is wanted, and the Material 3 **SearchBar** pill on Android, edited where it sits. It is the field every system app shows for search: the magnifying glass, the clear button, the search return key, enabled once there is text, and the search field's own background and corner radius.
 
@@ -22,48 +33,48 @@ The props that exist on `TextInput` and [TextField](/components/textfield) keep 
 
 ### Props
 
-| Prop                     | Type                                  | Description                                                                                          |
-| ------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `value`                  | `string`                              | Controlled text, synchronized as on [TextField](/components/textfield#controlled-text)               |
-| `defaultValue`           | `string`                              | Initial text of an uncontrolled field                                                                |
-| `onChangeText`           | `(text: string) => void`              | Called with the new text on every edit, the clear button and Cancel included                         |
-| `onChange`               | `(event) => void`                     | Called on every edit with `nativeEvent.text` and `nativeEvent.eventCount`                            |
-| `onFocus`, `onBlur`      | `(event) => void`                     | Focus changes, with `nativeEvent.text`                                                               |
-| `onSubmitEditing`        | `(event) => void`                     | The search key was pressed, with `nativeEvent.text`                                                  |
-| `submitBehavior`         | `'submit' \| 'blurAndSubmit'`         | `'blurAndSubmit'` (default) dismisses the keyboard on search; `'submit'` keeps it up                 |
-| `placeholder`            | `string`                              | Shown while the field is empty. Give it in the app's language ("Search")                             |
-| `editable`               | `boolean`                             | Whether the text can be edited. Default: `true`                                                      |
-| `autoFocus`              | `boolean`                             | Focuses the field when it mounts                                                                     |
-| `trailingIcon`           | `PlatformIcon`                        | An action at the end of the field, shown while it is empty. See [Trailing action](#trailing-action)  |
-| `onTrailingIconPress`    | `() => void`                          | The trailing icon was pressed                                                                        |
-| `trailingIconTestID`     | `string`                              | Test identifier of the trailing icon                                                                 |
-| `trailingIconAccessibilityLabel` | `string`                      | Screen-reader label of the trailing icon                                                             |
-| `onCancel`               | `() => void`                          | iOS: the Cancel button was pressed, after the text was cleared and the field lost focus              |
-| `tintColor`              | `ColorValue`                          | Cursor and, on iOS, the Cancel button. See [Colors](#colors)                                         |
-| `containerColor`         | `ColorValue`                          | The field's rounded box (iOS) or pill (Android)                                                      |
-| `textColor`              | `ColorValue`                          | Typed text                                                                                           |
-| `placeholderTextColor`   | `ColorValue`                          | Placeholder                                                                                          |
-| `maxFontSizeMultiplier`  | `number`                              | Caps the system text size scale, as on `Text`. Unset: no cap                                         |
-| `accessibilityLabel`     | `string`                              | Screen-reader label. Default: the platform's, which reads the placeholder                            |
-| `testID`                 | `string`                              | Set on the inner text input. See [Testing](#testing)                                                 |
-| `ios`                    | `object`                              | iOS-specific options (below)                                                                         |
+| Prop                             | Type                          | Description                                                                                         |
+| -------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| `value`                          | `string`                      | Controlled text, synchronized as on [TextField](/components/textfield#controlled-text)              |
+| `defaultValue`                   | `string`                      | Initial text of an uncontrolled field                                                               |
+| `onChangeText`                   | `(text: string) => void`      | Called with the new text on every edit, the clear button and Cancel included                        |
+| `onChange`                       | `(event) => void`             | Called on every edit with `nativeEvent.text` and `nativeEvent.eventCount`                           |
+| `onFocus`, `onBlur`              | `(event) => void`             | Focus changes, with `nativeEvent.text`                                                              |
+| `onSubmitEditing`                | `(event) => void`             | The search key was pressed, with `nativeEvent.text`                                                 |
+| `submitBehavior`                 | `'submit' \| 'blurAndSubmit'` | `'blurAndSubmit'` (default) dismisses the keyboard on search; `'submit'` keeps it up                |
+| `placeholder`                    | `string`                      | Shown while the field is empty. Give it in the app's language ("Search")                            |
+| `editable`                       | `boolean`                     | Whether the text can be edited. Default: `true`                                                     |
+| `autoFocus`                      | `boolean`                     | Focuses the field when it mounts                                                                    |
+| `trailingIcon`                   | `PlatformIcon`                | An action at the end of the field, shown while it is empty. See [Trailing action](#trailing-action) |
+| `onTrailingIconPress`            | `() => void`                  | The trailing icon was pressed                                                                       |
+| `trailingIconTestID`             | `string`                      | Test identifier of the trailing icon                                                                |
+| `trailingIconAccessibilityLabel` | `string`                      | Screen-reader label of the trailing icon                                                            |
+| `onCancel`                       | `() => void`                  | iOS: the Cancel button was pressed, after the text was cleared and the field lost focus             |
+| `tintColor`                      | `ColorValue`                  | Cursor and, on iOS, the Cancel button. See [Colors](#colors)                                        |
+| `containerColor`                 | `ColorValue`                  | The field's rounded box (iOS) or pill (Android)                                                     |
+| `textColor`                      | `ColorValue`                  | Typed text                                                                                          |
+| `placeholderTextColor`           | `ColorValue`                  | Placeholder                                                                                         |
+| `maxFontSizeMultiplier`          | `number`                      | Caps the system text size scale, as on `Text`. Unset: no cap                                        |
+| `accessibilityLabel`             | `string`                      | Screen-reader label. Default: the platform's, which reads the placeholder                           |
+| `testID`                         | `string`                      | Set on the inner text input. See [Testing](#testing)                                                |
+| `ios`                            | `object`                      | iOS-specific options (below)                                                                        |
 
 ### Ref
 
-| Method        | Description                                          |
-| ------------- | ---------------------------------------------------- |
-| `focus()`     | Focuses the field and shows the keyboard             |
-| `blur()`      | Removes focus and hides the keyboard                 |
-| `clear()`     | Clears the text; `onChangeText` is called with `''`  |
-| `isFocused()` | Whether the field has focus                          |
+| Method        | Description                                         |
+| ------------- | --------------------------------------------------- |
+| `focus()`     | Focuses the field and shows the keyboard            |
+| `blur()`      | Removes focus and hides the keyboard                |
+| `clear()`     | Clears the text; `onChangeText` is called with `''` |
+| `isFocused()` | Whether the field has focus                         |
 
 The field registers with React Native's focused-input tracking as a `TextInput` does, so `Keyboard.dismiss()`, a ScrollView's `keyboardDismissMode="on-drag"` and `keyboardShouldPersistTaps` and `KeyboardAvoidingView` treat it as one.
 
 ### iOS Props (`ios`)
 
-| Prop                | Type                          | Description                                                                                         |
-| ------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
-| `showsCancelButton` | `boolean \| 'while-editing'`  | The search bar's Cancel button: always (`true`), or from when the field gains focus until it loses it (`'while-editing'`), as a search controller's bar does. Default: `false` |
+| Prop                | Type                         | Description                                                                                                                                                                    |
+| ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `showsCancelButton` | `boolean \| 'while-editing'` | The search bar's Cancel button: always (`true`), or from when the field gains focus until it loses it (`'while-editing'`), as a search controller's bar does. Default: `false` |
 
 ### Cancel button (iOS)
 
@@ -80,6 +91,8 @@ Only `UISearchBar` has the system's Cancel button (a "Cancel" title before iOS 2
 ```
 
 The bar keeps UIKit's margins around its field: 8pt at the sides and a 56pt-tall bar at the default text size, where a `UISearchTextField` alone is 36pt and fills its width. UIKit has no public API for another Cancel title, so the title is always the system's. Android ignores the option: a Material search bar is left with the system back gesture or by clearing it.
+
+![A UISearchBar with text and its clear button, and the glass close button beside it on iOS 26](/img/components/searchfield/cancel-ios.webp)
 
 ### Trailing action
 
@@ -103,6 +116,8 @@ The bar keeps UIKit's margins around its field: 8pt at the sides and a 56pt-tall
 
 Material's `SearchBar` shows its text in a plain `TextView`; typing happens in a full-screen `SearchView` it expands into. A field that is edited in place keeps everything else Material draws (the pill shape, `colorSurfaceContainerHigh`, the leading search icon and its tint, the ripple and the menu for trailing actions) and puts an `EditText` with the bar's own text appearance where that `TextView` sits. The full-screen `SearchView`, with suggestions, isn't part of this component.
 
+![The Material 3 search bar pill on Android with text typed in place and the clear button](/img/components/searchfield/searchbar-android.webp)
+
 The bar is 56dp tall at the default font scale and grows with large text; the margins Material gives a search bar in an app bar are off, so the component's style places it.
 
 ### Sizing
@@ -113,12 +128,12 @@ The field fills the width it is given; its height is the platform's for the curr
 
 By default the colors are the platform's: the tint color on iOS, the app's Material 3 theme or the brand color set with [`useNativeTheme`](/guides/theming) on Android.
 
-| Prop | iOS | Android |
-| --- | --- | --- |
-| `tintColor` | Cursor, selection and Cancel button | Cursor and selection handles (Android 10 and later), selection highlight |
-| `containerColor` | The search field's rounded box | The pill |
-| `textColor` | Typed text | Typed text |
-| `placeholderTextColor` | Placeholder | Placeholder |
+| Prop                   | iOS                                 | Android                                                                  |
+| ---------------------- | ----------------------------------- | ------------------------------------------------------------------------ |
+| `tintColor`            | Cursor, selection and Cancel button | Cursor and selection handles (Android 10 and later), selection highlight |
+| `containerColor`       | The search field's rounded box      | The pill                                                                 |
+| `textColor`            | Typed text                          | Typed text                                                               |
+| `placeholderTextColor` | Placeholder                         | Placeholder                                                              |
 
 The host view's `style.backgroundColor` paints the whole component; `containerColor` is only the field.
 

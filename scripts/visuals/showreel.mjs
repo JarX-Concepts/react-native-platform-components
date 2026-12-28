@@ -14,7 +14,8 @@
 // CHROME=/path/to/chromium), which draws the captions and panel frames. Run the flows first (see
 // scripts/generate-readme-gifs.sh), then:
 //   node scripts/visuals/showreel.mjs
-// CLIP_SECONDS (default 3.5) is the length of a component's clip; some
+// CLIP_SECONDS (default 3.0; 3.5 until 22 components took the animation
+// past 5 MiB) is the length of a component's clip; some
 // components set their own. GIF_WIDTH (default 720) sets the animation's
 // width, wider than the README shows it (640). GIF_FPS (default 15) trades
 // smoothness for size the other way.
@@ -49,7 +50,7 @@ const W = 1160;
 const H = 760;
 const FPS = 30;
 const GIF_FPS = parseInt(process.env.GIF_FPS || '15', 10);
-const CLIP_SECONDS = parseFloat(process.env.CLIP_SECONDS || '3.5');
+const CLIP_SECONDS = parseFloat(process.env.CLIP_SECONDS || '3.0');
 const XFADE = 0.45;
 const BG = '#f6f8fa';
 const PANEL_TOP = 134;

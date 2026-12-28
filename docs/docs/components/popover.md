@@ -3,6 +3,17 @@ title: 'Popover'
 description: 'Native popover for React Native: React content in a UIPopoverPresentationController with an arrow on iPad, a sheet sized to the content on iPhone, an anchored Material popup on Android tablets and a Material 3 bottom sheet on phones.'
 ---
 
+<table>
+  <tr>
+    <td align="center"><strong>iOS</strong></td>
+    <td align="center"><strong>Android</strong></td>
+  </tr>
+  <tr>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/ios-popover.gif" height="480" alt="Popover on iOS" /></td>
+    <td><img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/android-popover.gif" height="480" alt="Popover on Android" /></td>
+  </tr>
+</table>
+
 A panel of your own React content that opens from a control and points at it: a notifications list from a toolbar button, a filter form, a color picker. Unlike [ActionSheet](/components/actionsheet) and [Dialog](/components/dialog), which show a list of actions, the popover shows any views, and taps, scrolling and text input work inside it.
 
 - **iOS**: a view controller hosting the content, presented as a popover (`UIPopoverPresentationController`). On iPad it is the popover with an arrow pointing at the component's children, without dimming; a tap outside dismisses it. In compact width (iPhone, an iPad app in a narrow split) it becomes a sheet sized to the content, unless `adaptiveStyle` is `'popover'`.
@@ -46,17 +57,17 @@ The popover is controlled: `visible` presents it, and the app sets it back to `f
 
 ### Props
 
-| Prop                       | Type                                         | Description                                                                                                                                         |
-| -------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `visible`                  | `boolean`                                    | Whether the popover is presented (required)                                                                                                         |
-| `onDismiss`                | `() => void`                                 | Called when the user dismisses it: a tap outside, a swipe down on a sheet, the back button, Escape on the web, or the VoiceOver escape gesture      |
-| `content`                  | `ReactNode`                                  | What the popover shows (required). See [Content and size](#content-and-size)                                                                        |
-| `preferredWidth`           | `number`                                     | Width of the content in a popover, in points (dp on Android). The screen's width caps it. Default `320`. A sheet's content takes the sheet's width |
-| `maxHeight`                | `number`                                     | Most height of the content, in points (dp on Android). Default: the room on screen                                                                  |
-| `permittedArrowDirections` | `('up' \| 'down' \| 'left' \| 'right')[]`    | Where the popover may sit, by the direction of its arrow. See [Placement](#placement). Default: any                                                 |
-| `adaptiveStyle`            | `'sheet' \| 'popover'`                       | What the popover becomes in compact width. See [Phones](#phones). Default `'sheet'`                                                                 |
-| `children`                 | `ReactNode`                                  | The anchor, rendered in place: the popover points at it                                                                                             |
-| `testID`                   | `string`                                     | Test identifier of the anchor's wrapper                                                                                                             |
+| Prop                       | Type                                      | Description                                                                                                                                        |
+| -------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `visible`                  | `boolean`                                 | Whether the popover is presented (required)                                                                                                        |
+| `onDismiss`                | `() => void`                              | Called when the user dismisses it: a tap outside, a swipe down on a sheet, the back button, Escape on the web, or the VoiceOver escape gesture     |
+| `content`                  | `ReactNode`                               | What the popover shows (required). See [Content and size](#content-and-size)                                                                       |
+| `preferredWidth`           | `number`                                  | Width of the content in a popover, in points (dp on Android). The screen's width caps it. Default `320`. A sheet's content takes the sheet's width |
+| `maxHeight`                | `number`                                  | Most height of the content, in points (dp on Android). Default: the room on screen                                                                 |
+| `permittedArrowDirections` | `('up' \| 'down' \| 'left' \| 'right')[]` | Where the popover may sit, by the direction of its arrow. See [Placement](#placement). Default: any                                                |
+| `adaptiveStyle`            | `'sheet' \| 'popover'`                    | What the popover becomes in compact width. See [Phones](#phones). Default `'sheet'`                                                                |
+| `children`                 | `ReactNode`                               | The anchor, rendered in place: the popover points at it                                                                                            |
+| `testID`                   | `string`                                  | Test identifier of the anchor's wrapper                                                                                                            |
 
 The component also takes the other `View` props, which apply to the anchor's wrapper.
 
@@ -83,7 +94,15 @@ On a phone a popover pointing at a small button leaves little room, so by defaul
 - **iPhone**: the sheet UIKit adapts a popover to (`UISheetPresentationController`), with a detent fitted to the content (iOS 16 and later; medium and large before), a grabber, and the content at the sheet's width. A swipe down or a tap above the sheet dismisses it.
 - **Android phones**: a Material 3 modal bottom sheet with a drag handle, opened fully expanded and sized to the content, up to 640dp wide. A swipe down, a tap on the scrim and the back button dismiss it. It stays above the keyboard while a `TextField` in it is focused.
 
+| iPhone                                                                                                                      | Android phone                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| ![A notifications list in a sheet fitted to its content, with a grabber, on iOS 26](/img/components/popover/sheet-ios.webp) | ![The notifications list in a Material 3 modal bottom sheet with a drag handle on Android](/img/components/popover/sheet-android.webp) |
+
 With `adaptiveStyle="popover"` it stays a popover there too: on iPhone the popover with its arrow, on Android phones the anchored popup.
+
+| iPhone                                                                                                                                                       | Android phone                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![The notifications list in a glass popover below the bell button on an iPhone, with text typed in its note field](/img/components/popover/popover-ios.webp) | ![The notifications list in an anchored Material 3 popup below the bell button on an Android phone](/img/components/popover/popup-android.webp) |
 
 ### Testing
 
