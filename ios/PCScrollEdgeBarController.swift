@@ -55,6 +55,12 @@ public final class PCScrollEdgeBarController: NSObject {
     private var retries = 0
     private var retryScheduled = false
 
+    /// A lookup failed since the last mounting transaction finished. The
+    /// scroll view may have been mounted later in that same transaction
+    /// (a tab re-inserted in the commit that hands the bar its id), so the
+    /// bar looks once more when the transaction has mounted (#320).
+    private var lookupFailed = false
+
     /// The content counts as resting at the bottom edge this close to it
     private static let bottomRestSlack: CGFloat = 4
 
@@ -84,6 +90,19 @@ public final class PCScrollEdgeBarController: NSObject {
         link()
     }
 
+    /// The mounting transaction has finished: a scroll view mounted after
+    /// the failed lookup in the same transaction is in the window now, and
+    /// Core Animation hasn't committed the frame yet, so linking here gives
+    /// the effect from the first frame. The timed retry stays for a scroll
+    /// view that mounts in a later commit.
+    public func hostTransactionDidMount() {
+        guard lookupFailed else { return }
+        link()
+        // Not again on the next transaction if this lookup failed too: the
+        // timed retry and the bar's own updates look again
+        lookupFailed = false
+    }
+
     public func prepareForRecycle() {
         unlink()
         scrollViewNativeID = ""
@@ -91,6 +110,7 @@ public final class PCScrollEdgeBarController: NSObject {
         effectStyle = ""
         hideAtRest = false
         retries = 0
+        lookupFailed = false
     }
 
     // MARK: - Linking
@@ -98,9 +118,11 @@ public final class PCScrollEdgeBarController: NSObject {
     private func link() {
         guard scrollView == nil, !scrollViewNativeID.isEmpty, let host, let window = host.window else { return }
         guard let found = PCScrollViewLookup.scrollView(nativeID: scrollViewNativeID, in: window) else {
+            lookupFailed = true
             scheduleRetry()
             return
         }
+        lookupFailed = false
         scrollView = found
         observations = [
             found.observe(\.contentOffset) { [weak self] _, _ in self?.updateRestVisibility() },
