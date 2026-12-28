@@ -13,8 +13,9 @@
 #import <PlatformComponents/PlatformComponents-Swift.h>
 #else
 #import "PlatformComponents-Swift.h"
-#import "PCLayoutDirection.h"
 #endif
+
+#import "PCLayoutDirection.h"
 
 using namespace facebook::react;
 
