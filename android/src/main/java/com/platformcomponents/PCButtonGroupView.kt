@@ -283,7 +283,28 @@ class PCButtonGroupView(context: Context) :
 
   // ---- UI Building ----
 
+  private var rebuildsDeferred = false
+  private var rebuildPending = false
+
+  /** Applies [block]'s prop changes with one rebuild at the end, not one per prop. */
+  fun batchRebuilds(block: () -> Unit) {
+    rebuildsDeferred = true
+    try {
+      block()
+    } finally {
+      rebuildsDeferred = false
+      if (rebuildPending) {
+        rebuildPending = false
+        rebuildUI()
+      }
+    }
+  }
+
   private fun rebuildUI() {
+    if (rebuildsDeferred) {
+      rebuildPending = true
+      return
+    }
     builtThemeVersion = PCNativeTheme.version
     removeAllViews()
     buttonIdToIndex.clear()
@@ -676,20 +697,7 @@ class PCButtonGroupView(context: Context) :
    */
   private fun updateFrameSizeState() {
     val wrapper = stateWrapper ?: return
-    val child = group ?: return
-
-    // The natural width, and the height at the width we actually have when
-    // that is narrower (an overflow "wrap" group grows taller then).
-    val naturalWidth = naturalWidth(child)
-    val fittedWidth = if (width in 1 until naturalWidth) width else naturalWidth
-    fitButtons(child, fittedWidth)
-    child.measure(MeasureSpec.makeMeasureSpec(fittedWidth, MeasureSpec.EXACTLY), unspecified)
-    val widthDp = PixelUtil.toDIPFromPixel(naturalWidth.toFloat())
-    val heightDp = PixelUtil.toDIPFromPixel(child.measuredHeight.toFloat())
-
-    // Measuring re-wraps the labels; restore the laid-out size so they are
-    // wrapped to the bounds they are drawn in.
-    PCManualLayout.restoreLaidOutSize(child)
+    val (widthDp, heightDp) = intrinsicSize(width) ?: return
 
     if (widthDp != lastReportedWidth || heightDp != lastReportedHeight) {
       lastReportedWidth = widthDp
@@ -701,6 +709,26 @@ class PCButtonGroupView(context: Context) :
       }
       wrapper.updateState(stateData)
     }
+  }
+
+  /**
+   * The group's natural width, and its height at [availableWidth] (px) when
+   * that is narrower (an overflow "wrap" group grows taller then), in dp;
+   * 0 = no limit. Null before the group is built.
+   */
+  fun intrinsicSize(availableWidth: Int): Pair<Float, Float>? {
+    val child = group ?: return null
+    val naturalWidth = naturalWidth(child)
+    val fittedWidth = if (availableWidth in 1 until naturalWidth) availableWidth else naturalWidth
+    fitButtons(child, fittedWidth)
+    child.measure(MeasureSpec.makeMeasureSpec(fittedWidth, MeasureSpec.EXACTLY), unspecified)
+    val size = PixelUtil.toDIPFromPixel(naturalWidth.toFloat()) to
+      PixelUtil.toDIPFromPixel(child.measuredHeight.toFloat())
+
+    // Measuring re-wraps the labels; restore the laid-out size so they are
+    // wrapped to the bounds they are drawn in.
+    PCManualLayout.restoreLaidOutSize(child)
+    return size
   }
 
   // ---- Squeezing ----

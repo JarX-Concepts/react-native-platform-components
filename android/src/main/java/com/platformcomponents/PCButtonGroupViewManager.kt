@@ -1,9 +1,11 @@
 package com.platformcomponents
 
+import android.content.Context
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
+import com.facebook.react.uimanager.PixelUtil
 import com.facebook.react.uimanager.ReactStylesDiffMap
 import com.facebook.react.uimanager.SimpleViewManager
 import com.facebook.react.uimanager.StateWrapper
@@ -14,6 +16,8 @@ import com.facebook.react.uimanager.events.Event
 import com.facebook.react.uimanager.events.RCTEventEmitter
 import com.facebook.react.viewmanagers.PCButtonGroupManagerDelegate
 import com.facebook.react.viewmanagers.PCButtonGroupManagerInterface
+import com.facebook.yoga.YogaMeasureMode
+import com.facebook.yoga.YogaMeasureOutput
 import com.platformcomponents.PCButtonSupport.doubleOr
 import com.platformcomponents.PCButtonSupport.stringOr
 
@@ -48,6 +52,34 @@ class PCButtonGroupViewManager :
     view.stateWrapper = stateWrapper
     view.reportIntrinsicSize()
     return null
+  }
+
+  /**
+   * Measures a group built from [props] on a scratch view, called from the
+   * shadow node's Yoga measure until the mounted group has reported its own
+   * size (see PCNativeMeasure.h). The group is preallocated, and reports its
+   * size, before the commit that first lays it out; without this, that
+   * layout used a fallback size, drawn for a frame or two (#317).
+   */
+  override fun measure(
+    context: Context,
+    localData: ReadableMap?,
+    props: ReadableMap?,
+    state: ReadableMap?,
+    width: Float,
+    widthMode: YogaMeasureMode,
+    height: Float,
+    heightMode: YogaMeasureMode,
+    attachmentsPositions: FloatArray?
+  ): Long {
+    if (props == null) return 0
+    val view = PCButtonGroupView(context)
+    view.batchRebuilds { updateProperties(view, ReactStylesDiffMap(props)) }
+    val available =
+      if (widthMode == YogaMeasureMode.UNDEFINED || width.isNaN() || width.isInfinite()) 0
+      else PixelUtil.toPixelFromDIP(width).toInt()
+    val (w, h) = view.intrinsicSize(available) ?: return 0
+    return YogaMeasureOutput.make(w, h)
   }
 
   override fun addEventEmitters(reactContext: ThemedReactContext, view: PCButtonGroupView) {

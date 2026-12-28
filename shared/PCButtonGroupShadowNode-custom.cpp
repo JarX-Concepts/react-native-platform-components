@@ -1,5 +1,7 @@
 #include "PCButtonGroupShadowNode-custom.h"
 
+#include "PCNativeMeasure.h"
+
 #include <react/renderer/core/LayoutConstraints.h>
 #include <algorithm>
 
@@ -13,6 +15,22 @@ Size MeasuringPCButtonGroupShadowNode::measureContent(
   const auto& stateData = this->getStateData();
   Float measuredW = stateData.frameSize.width;
   Float measuredH = stateData.frameSize.height;
+
+#ifdef __ANDROID__
+  // The native group hasn't reported its size yet: measure it now, so the
+  // first frame isn't drawn at the fallback size (#317)
+  if (measuredW <= 0 || measuredH <= 0) {
+    if (auto size = pcMeasureNatively(
+            contextContainer_,
+            getSurfaceId(),
+            PCButtonGroupComponentName,
+            getConcreteProps(),
+            layoutConstraints)) {
+      measuredW = size->width;
+      measuredH = size->height;
+    }
+  }
+#endif
 
   const Float fallbackHeight =
 #ifdef __ANDROID__

@@ -45,6 +45,7 @@ const CASES = [
   { label: 'Recycle', value: 'recycle' },
   { label: 'Labels', value: 'labels' },
   { label: 'RTL', value: 'rtl' },
+  { label: 'Stepper', value: 'stepper' },
 ] as const;
 
 // #244: loading buttons, in every glass variant and two regular ones, as is,
@@ -1208,6 +1209,63 @@ function RightToLeftCase() {
   );
 }
 
+// #317: an unsized connected group of icon buttons beside a flexible field.
+// Its first frame is already at its own size, so the field never reflows.
+const STEPPER_BUTTONS: {
+  value: string;
+  icon: PlatformIcon;
+  accessibilityLabel: string;
+  testID: string;
+}[] = [
+  {
+    value: 'dec',
+    icon: {
+      ios: { type: 'sfSymbol', name: 'minus' },
+      android: { type: 'drawable', name: 'remove_circle' },
+    },
+    accessibilityLabel: 'Decrease',
+    testID: 'regression-stepper-dec',
+  },
+  {
+    value: 'inc',
+    icon: {
+      ios: { type: 'sfSymbol', name: 'plus' },
+      android: { type: 'drawable', name: 'add' },
+    },
+    accessibilityLabel: 'Increase',
+    testID: 'regression-stepper-inc',
+  },
+];
+
+function StepperCase() {
+  const [percent, setPercent] = useState(50);
+  return (
+    <Section title="Stepper row">
+      <View style={[styles.content, styles.stepperRow]}>
+        <View style={styles.stepperField}>
+          <TextField
+            testID="regression-stepper-field"
+            value={`${percent}%`}
+            onChangeText={() => {}}
+          />
+        </View>
+        <ButtonGroup
+          testID="regression-stepper"
+          connected
+          variant="outlined"
+          size="small"
+          buttons={STEPPER_BUTTONS}
+          onPress={(value) =>
+            setPercent((p) =>
+              Math.max(0, Math.min(100, p + (value === 'inc' ? 10 : -10)))
+            )
+          }
+        />
+      </View>
+    </Section>
+  );
+}
+
 /** Isolated edge cases for native regression tests and manual inspection. */
 export function NativeRegressionDemo() {
   const [activeCase, setActiveCase] =
@@ -1247,6 +1305,7 @@ export function NativeRegressionDemo() {
       {activeCase === 'recycle' && <RecycleCase />}
       {activeCase === 'labels' && <TranslatedLabelsCase />}
       {activeCase === 'rtl' && <RightToLeftCase />}
+      {activeCase === 'stepper' && <StepperCase />}
     </>
   );
 }
@@ -1277,4 +1336,6 @@ const styles = StyleSheet.create({
   sizeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   sizeField: { flex: 1 },
   longSpacer: { height: 340 },
+  stepperRow: { flexDirection: 'row', alignItems: 'center' },
+  stepperField: { flex: 1, minWidth: 72 },
 });
