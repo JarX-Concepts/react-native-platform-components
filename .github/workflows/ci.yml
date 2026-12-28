@@ -86,6 +86,9 @@ jobs:
       - name: Lint files
         run: yarn lint
 
+      - name: Check iOS Swift header imports
+        run: node scripts/check-ios-swift-header-imports.js
+
       - name: Typecheck files
         run: yarn typecheck
 
