@@ -1914,8 +1914,10 @@ describe('Platform Components Example', () => {
     await expectText('popover-dismiss-count', '1');
   });
 
-  // Split from the flow above, which ran at the 120 s limit on CI: each
-  // iOS tap inside a popover and outside it can go through XCUITest
+  // Split from the flow above, which ran at the 120 s limit on CI. Its tap
+  // outside an iPhone popover goes through XCUITest, whose first tap of a
+  // shard waits for the runner to start: about a minute a tap on a CI
+  // runner, and the tap may be tried twice. Hence the longer limit
   it('should test Popover in compact width and closed by the app', async () => {
     await selectDemo('Popover');
     await expect(element(by.id('popover-open'))).toBeVisible();
@@ -1948,7 +1950,7 @@ describe('Platform Components Example', () => {
     await waitForPopoverToClose();
     await expectText('popover-last-event', 'done');
     await expectText('popover-dismiss-count', '1');
-  });
+  }, 240000);
 
   it('should test Dialog functionality', async () => {
     await selectDemo('Dialog');
