@@ -747,6 +747,21 @@ const tapOutsidePopover = async () => {
   }
 };
 
+// A tap outside, then the popover closes. On a CI simulator the first
+// XCUITest tap of a shard (an iPhone popover's, above) can go nowhere while
+// the runner starts, and the flow timed out waiting for the popover to close
+// (main 835ecdb): if it's still open, tap once more. A second tap at that
+// place on the page does nothing.
+const dismissByTappingOutside = async () => {
+  await tapOutsidePopover();
+  try {
+    await waitForPopoverToClose();
+  } catch {
+    await tapOutsidePopover();
+    await waitForPopoverToClose();
+  }
+};
+
 const adbPath = () =>
   process.env.ANDROID_HOME
     ? `${process.env.ANDROID_HOME}/platform-tools/adb`
@@ -1882,8 +1897,7 @@ describe('Platform Components Example', () => {
     }
 
     // A tap outside dismisses it: onDismiss, and the content unmounts
-    await tapOutsidePopover();
-    await waitForPopoverToClose();
+    await dismissByTappingOutside();
     await expectText('popover-last-event', 'dismiss');
     await expectText('popover-dismiss-count', '1');
     await expectText('popover-unread', typed ? '4 unread' : '5 unread');
@@ -1912,8 +1926,7 @@ describe('Platform Components Example', () => {
     await openPopover();
     await tapPopoverElement(element(by.id('popover-item-review')));
     await expectText('popover-panel-unread', '5 unread');
-    await tapOutsidePopover();
-    await waitForPopoverToClose();
+    await dismissByTappingOutside();
     await expectText('popover-last-event', 'dismiss');
     await expectText('popover-dismiss-count', '1');
     await element(by.id('popover-keep-switch')).tap();
