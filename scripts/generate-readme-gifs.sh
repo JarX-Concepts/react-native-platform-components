@@ -47,6 +47,9 @@ ANDROID_GIF_MAX_SECONDS="${ANDROID_GIF_MAX_SECONDS:-30}"
 # flows (iOS TabBar 8.5 at 56 s; iOS ContextMenu, Button, LiquidGlass and
 # TextField 6-7 at 48-62 s; Android Button 11 at 33 s).
 GIF_MAX_MB="${GIF_MAX_MB:-5}"
+# The iOS Popover flow ends on the app's close and unmount timers, which
+# look the same as its first steps; the GIF stops after the popover mode
+MAX_IOS_POPOVER="${MAX_IOS_POPOVER:-26}"
 GIF_MIN_FPS="${GIF_MIN_FPS:-10}"
 
 # GIFS=ios-switch,android-switch converts only the GIFs named (and skips the
@@ -90,13 +93,15 @@ newest_recording() {
     newest_flow "$1" "$2 functionality"
 }
 
-# Locate the 39 video files (LiquidGlass is iOS-only)
+# Locate the 43 video files (LiquidGlass is iOS-only)
 ANDROID_RUNS='android.*.release'
 IOS_TEXTFIELD=$(newest_recording ios.sim.release "Text Field")
+IOS_SEARCHFIELD=$(newest_recording ios.sim.release "Search Field")
 IOS_DATEPICKER=$(newest_recording ios.sim.release "Date Picker")
 IOS_SELECTIONMENU=$(newest_recording ios.sim.release "Selection Menu")
 IOS_CONTEXTMENU=$(newest_recording ios.sim.release "Context Menu")
 IOS_ACTIONSHEET=$(newest_recording ios.sim.release "Action Sheet")
+IOS_POPOVER=$(newest_recording ios.sim.release "Popover")
 IOS_DIALOG=$(newest_recording ios.sim.release "Dialog")
 IOS_CHIP=$(newest_flow ios.sim.release "Chip group selection")
 IOS_SWITCH=$(newest_recording ios.sim.release "Switch")
@@ -113,10 +118,12 @@ IOS_PROGRESSINDICATOR=$(newest_recording ios.sim.release "Progress Indicator")
 IOS_LIQUIDGLASS=$(newest_recording ios.sim.release "Liquid Glass")
 IOS_THEME=$(newest_recording ios.sim.release "Theme")
 ANDROID_TEXTFIELD=$(newest_recording "$ANDROID_RUNS" "Text Field")
+ANDROID_SEARCHFIELD=$(newest_recording "$ANDROID_RUNS" "Search Field")
 ANDROID_DATEPICKER=$(newest_recording "$ANDROID_RUNS" "Date Picker")
 ANDROID_SELECTIONMENU=$(newest_recording "$ANDROID_RUNS" "Selection Menu")
 ANDROID_CONTEXTMENU=$(newest_recording "$ANDROID_RUNS" "Context Menu")
 ANDROID_ACTIONSHEET=$(newest_recording "$ANDROID_RUNS" "Action Sheet")
+ANDROID_POPOVER=$(newest_recording "$ANDROID_RUNS" "Popover")
 ANDROID_DIALOG=$(newest_recording "$ANDROID_RUNS" "Dialog")
 ANDROID_CHIP=$(newest_flow "$ANDROID_RUNS" "Chip group selection")
 ANDROID_SWITCH=$(newest_recording "$ANDROID_RUNS" "Switch")
@@ -134,14 +141,14 @@ ANDROID_THEME=$(newest_recording "$ANDROID_RUNS" "Theme")
 
 # Verify all files exist (LiquidGlass is iOS-only, no Android video). With
 # GIFS set, convert_to_gif checks just the recordings it converts.
-[ -n "$GIFS" ] || for f in "$IOS_TEXTFIELD" "$IOS_DATEPICKER" "$IOS_SELECTIONMENU" "$IOS_CONTEXTMENU" "$IOS_ACTIONSHEET" "$IOS_DIALOG" "$IOS_CHIP" "$IOS_SWITCH" "$IOS_CHECKBOX" "$IOS_RADIOGROUP" "$IOS_SEGMENTEDCONTROL" "$IOS_TABBAR" "$IOS_NAVIGATIONRAIL" "$IOS_BUTTON" "$IOS_FAB" "$IOS_FLOATINGTOOLBAR" "$IOS_GLASSDISCLOSURE" "$IOS_PROGRESSINDICATOR" "$IOS_LIQUIDGLASS" "$IOS_THEME" "$ANDROID_TEXTFIELD" "$ANDROID_DATEPICKER" "$ANDROID_SELECTIONMENU" "$ANDROID_CONTEXTMENU" "$ANDROID_ACTIONSHEET" "$ANDROID_DIALOG" "$ANDROID_CHIP" "$ANDROID_SWITCH" "$ANDROID_CHECKBOX" "$ANDROID_RADIOGROUP" "$ANDROID_SEGMENTEDCONTROL" "$ANDROID_TABBAR" "$ANDROID_NAVIGATIONRAIL" "$ANDROID_BUTTON" "$ANDROID_FAB" "$ANDROID_FLOATINGTOOLBAR" "$ANDROID_GLASSDISCLOSURE" "$ANDROID_PROGRESSINDICATOR" "$ANDROID_THEME"; do
+[ -n "$GIFS" ] || for f in "$IOS_TEXTFIELD" "$IOS_SEARCHFIELD" "$IOS_DATEPICKER" "$IOS_SELECTIONMENU" "$IOS_CONTEXTMENU" "$IOS_ACTIONSHEET" "$IOS_POPOVER" "$IOS_DIALOG" "$IOS_CHIP" "$IOS_SWITCH" "$IOS_CHECKBOX" "$IOS_RADIOGROUP" "$IOS_SEGMENTEDCONTROL" "$IOS_TABBAR" "$IOS_NAVIGATIONRAIL" "$IOS_BUTTON" "$IOS_FAB" "$IOS_FLOATINGTOOLBAR" "$IOS_GLASSDISCLOSURE" "$IOS_PROGRESSINDICATOR" "$IOS_LIQUIDGLASS" "$IOS_THEME" "$ANDROID_TEXTFIELD" "$ANDROID_SEARCHFIELD" "$ANDROID_DATEPICKER" "$ANDROID_SELECTIONMENU" "$ANDROID_CONTEXTMENU" "$ANDROID_ACTIONSHEET" "$ANDROID_POPOVER" "$ANDROID_DIALOG" "$ANDROID_CHIP" "$ANDROID_SWITCH" "$ANDROID_CHECKBOX" "$ANDROID_RADIOGROUP" "$ANDROID_SEGMENTEDCONTROL" "$ANDROID_TABBAR" "$ANDROID_NAVIGATIONRAIL" "$ANDROID_BUTTON" "$ANDROID_FAB" "$ANDROID_FLOATINGTOOLBAR" "$ANDROID_GLASSDISCLOSURE" "$ANDROID_PROGRESSINDICATOR" "$ANDROID_THEME"; do
     if [ -z "$f" ] || [ ! -f "$f" ]; then
         echo "Error: No recording found for one of the flows (run its Detox test first)"
         exit 1
     fi
 done
 
-[ -n "$GIFS" ] || echo "All 39 videos found!"
+[ -n "$GIFS" ] || echo "All 43 videos found!"
 
 # GIFs still over GIF_MAX_MB at GIF_MIN_FPS (see convert_to_gif)
 OVER_BUDGET=()
@@ -298,13 +305,19 @@ dialog_trim() {
     echo "${trim:-3}"
 }
 
-# Convert all 39 videos to GIFs (LiquidGlass is iOS-only)
+# Convert all 43 videos to GIFs (LiquidGlass is iOS-only)
 convert_to_gif "$IOS_TEXTFIELD" "$ASSETS_DIR/ios-textfield.gif" "$(navigation_trim "$IOS_TEXTFIELD")"
 convert_to_gif "$ANDROID_TEXTFIELD" "$ASSETS_DIR/android-textfield.gif" "$(navigation_trim "$ANDROID_TEXTFIELD" "$ANDROID_NAV_WINDOW" "$ANDROID_NAV_FROM")" "" "$ANDROID_PAUSE_CAP"
+convert_to_gif "$IOS_SEARCHFIELD" "$ASSETS_DIR/ios-searchfield.gif" "$(navigation_trim "$IOS_SEARCHFIELD")"
+# The Android Search Field and Popover flows: navigation_trim lands on a step
+# after the switch to the demo (2026-12: the demo showed 7.0 s in; pass
+# TRIM_ANDROID_SEARCHFIELD=7.4 TRIM_ANDROID_POPOVER=7.4)
+convert_to_gif "$ANDROID_SEARCHFIELD" "$ASSETS_DIR/android-searchfield.gif" "$(navigation_trim "$ANDROID_SEARCHFIELD" "$ANDROID_NAV_WINDOW" "$ANDROID_NAV_FROM")" "" "$ANDROID_PAUSE_CAP"
 convert_to_gif "$IOS_DATEPICKER" "$ASSETS_DIR/ios-datepicker.gif" ""
 convert_to_gif "$IOS_SELECTIONMENU" "$ASSETS_DIR/ios-selectionmenu.gif" "$(navigation_trim "$IOS_SELECTIONMENU")"
 convert_to_gif "$IOS_CONTEXTMENU" "$ASSETS_DIR/ios-contextmenu.gif" "$(navigation_trim "$IOS_CONTEXTMENU")"
 convert_to_gif "$IOS_ACTIONSHEET" "$ASSETS_DIR/ios-actionsheet.gif" "$(navigation_trim "$IOS_ACTIONSHEET")"
+convert_to_gif "$IOS_POPOVER" "$ASSETS_DIR/ios-popover.gif" "$(navigation_trim "$IOS_POPOVER")"
 convert_to_gif "$IOS_DIALOG" "$ASSETS_DIR/ios-dialog.gif" "$(navigation_trim "$IOS_DIALOG")"
 convert_to_gif "$IOS_CHIP" "$ASSETS_DIR/ios-chip.gif" "$(navigation_trim "$IOS_CHIP")"
 convert_to_gif "$IOS_SWITCH" "$ASSETS_DIR/ios-switch.gif" "$(navigation_trim "$IOS_SWITCH")"
@@ -325,6 +338,7 @@ convert_to_gif "$ANDROID_DATEPICKER" "$ASSETS_DIR/android-datepicker.gif" "$(nav
 convert_to_gif "$ANDROID_SELECTIONMENU" "$ASSETS_DIR/android-selectionmenu.gif" "$(navigation_trim "$ANDROID_SELECTIONMENU" "$ANDROID_NAV_WINDOW" "$ANDROID_NAV_FROM")" "" "$ANDROID_PAUSE_CAP"
 convert_to_gif "$ANDROID_CONTEXTMENU" "$ASSETS_DIR/android-contextmenu.gif" "$(navigation_trim "$ANDROID_CONTEXTMENU" "$ANDROID_NAV_WINDOW" "$ANDROID_NAV_FROM")" "" "$ANDROID_PAUSE_CAP"
 convert_to_gif "$ANDROID_ACTIONSHEET" "$ASSETS_DIR/android-actionsheet.gif" "$(dialog_trim "$ANDROID_ACTIONSHEET")" "" "$ANDROID_PAUSE_CAP"
+convert_to_gif "$ANDROID_POPOVER" "$ASSETS_DIR/android-popover.gif" "$(navigation_trim "$ANDROID_POPOVER" "$ANDROID_NAV_WINDOW" "$ANDROID_NAV_FROM")" "" "$ANDROID_PAUSE_CAP"
 convert_to_gif "$ANDROID_DIALOG" "$ASSETS_DIR/android-dialog.gif" "$(dialog_trim "$ANDROID_DIALOG" 1.3 0.15)" "" "$ANDROID_PAUSE_CAP"
 convert_to_gif "$ANDROID_CHIP" "$ASSETS_DIR/android-chip.gif" "$(navigation_trim "$ANDROID_CHIP" "$ANDROID_NAV_WINDOW" "$ANDROID_NAV_FROM")" "" "$ANDROID_PAUSE_CAP"
 convert_to_gif "$ANDROID_SWITCH" "$ASSETS_DIR/android-switch.gif" "$(navigation_trim "$ANDROID_SWITCH" "$ANDROID_NAV_WINDOW" "$ANDROID_NAV_FROM")" "" "$ANDROID_PAUSE_CAP"
