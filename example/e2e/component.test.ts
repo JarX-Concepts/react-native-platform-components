@@ -1898,17 +1898,24 @@ describe('Platform Components Example', () => {
     await waitForPopoverToClose();
     await expectText('popover-last-event', 'done');
     await expectText('popover-dismiss-count', '1');
+  });
+
+  // Split from the flow above, which ran at the 120 s limit on CI: each
+  // iOS tap inside a popover and outside it can go through XCUITest
+  it('should test Popover in compact width and closed by the app', async () => {
+    await selectDemo('Popover');
+    await expect(element(by.id('popover-open'))).toBeVisible();
 
     // Kept a popover in compact width too (adaptiveStyle 'popover'): still
     // a popover pointing at the bell, and the same taps work
     await element(by.id('popover-keep-switch')).tap();
     await openPopover();
     await tapPopoverElement(element(by.id('popover-item-review')));
-    await expectText('popover-panel-unread', typed ? '3 unread' : '4 unread');
+    await expectText('popover-panel-unread', '5 unread');
     await tapOutsidePopover();
     await waitForPopoverToClose();
     await expectText('popover-last-event', 'dismiss');
-    await expectText('popover-dismiss-count', '2');
+    await expectText('popover-dismiss-count', '1');
     await element(by.id('popover-keep-switch')).tap();
 
     // The app closes the open popover (visible = false), then unmounts it:
@@ -1927,7 +1934,7 @@ describe('Platform Components Example', () => {
     await tapPopoverElement(element(by.id('popover-done')));
     await waitForPopoverToClose();
     await expectText('popover-last-event', 'done');
-    await expectText('popover-dismiss-count', '2');
+    await expectText('popover-dismiss-count', '1');
   });
 
   it('should test Dialog functionality', async () => {
