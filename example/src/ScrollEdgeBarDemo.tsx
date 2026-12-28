@@ -38,6 +38,14 @@ const FEED = [
   '#EF476F',
 ];
 
+// Tabs that share one header: the inactive tab is display: 'none', so its
+// views leave the window, and switching re-inserts the tab's scroll view in
+// the commit that hands the header its id (#320)
+const TABS = [
+  { label: 'Inbox', value: 'inbox', id: 'scroll-edge-tab-inbox' },
+  { label: 'Archive', value: 'archive', id: 'scroll-edge-tab-archive' },
+];
+
 const HEADER_HEIGHT = 56;
 const FOOTER_HEIGHT = 68;
 
@@ -46,6 +54,8 @@ export function ScrollEdgeBarDemo(): React.JSX.Element {
   const [effectStyle, setEffectStyle] = useState('');
   const [hideAtRest, setHideAtRest] = useState(true);
   const [lastAction, setLastAction] = useState<string | null>(null);
+  const [tab, setTab] = useState(TABS[0]!.value);
+  const activeTab = TABS.find((t) => t.value === tab) ?? TABS[0]!;
   const style = (effectStyle || undefined) as
     ScrollEdgeBarEffectStyle | undefined;
   // Without the effect, the app keeps a fallback of its own
@@ -147,6 +157,60 @@ export function ScrollEdgeBarDemo(): React.JSX.Element {
           />
         </View>
       </Section>
+      <Section title="Shared header over tabs">
+        <View style={styles.canvas}>
+          {TABS.map((t, tabIndex) => (
+            <ScrollView
+              key={t.value}
+              nativeID={t.id}
+              testID={t.id}
+              style={[
+                StyleSheet.absoluteFill,
+                t.value !== tab && styles.hidden,
+              ]}
+              contentContainerStyle={styles.feed}
+            >
+              {FEED.map((color, index) => (
+                <View
+                  key={color}
+                  style={[
+                    styles.feedRow,
+                    {
+                      backgroundColor:
+                        FEED[(index + tabIndex * 5) % FEED.length],
+                    },
+                  ]}
+                >
+                  <Text style={styles.feedText}>
+                    {t.label} {index + 1}
+                  </Text>
+                </View>
+              ))}
+            </ScrollView>
+          ))}
+
+          <ScrollEdgeBar
+            testID="scroll-edge-tab-header"
+            scrollViewNativeID={activeTab.id}
+            edge="top"
+            effectStyle={style}
+            style={[styles.header, fallback]}
+          >
+            <Text style={[styles.title, { color: colors.text }]}>
+              {activeTab.label}
+            </Text>
+          </ScrollEdgeBar>
+        </View>
+        <Divider />
+        <View style={styles.groupRow}>
+          <SegmentedControl
+            testID="scroll-edge-tab-picker"
+            segments={TABS}
+            selectedValue={tab}
+            onSelect={(value) => setTab(value)}
+          />
+        </View>
+      </Section>
     </>
   );
 }
@@ -199,6 +263,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 12,
     paddingHorizontal: 16,
+  },
+  hidden: {
+    display: 'none',
   },
   groupRow: {
     paddingVertical: 8,

@@ -8,6 +8,7 @@
 #import "PCScrollEdgeBar.h"
 
 #import <React/RCTFabricComponentsPlugins.h>
+#import <React/RCTMountingTransactionObserving.h>
 
 #import <react/renderer/components/PlatformComponentsViewSpec/ComponentDescriptors.h>
 #import <react/renderer/components/PlatformComponentsViewSpec/Props.h>
@@ -19,6 +20,9 @@
 #endif
 
 using namespace facebook::react;
+
+@interface PCScrollEdgeBar () <RCTMountingTransactionObserving>
+@end
 
 static NSString *PCScrollEdgeBarString(const std::string &value) {
   return value.empty() ? @"" : [NSString stringWithUTF8String:value.c_str()];
@@ -75,6 +79,14 @@ static NSString *PCScrollEdgeBarString(const std::string &value) {
 - (void)didMoveToWindow {
   [super didMoveToWindow];
   [_controller hostDidMoveToWindow];
+}
+
+// A scroll view mounted in the same transaction as the bar's new id is in the
+// window once the transaction has mounted; the controller looks again then
+// if a lookup failed (#320).
+- (void)mountingTransactionDidMount:(const MountingTransaction &)transaction
+               withSurfaceTelemetry:(const SurfaceTelemetry &)surfaceTelemetry {
+  [_controller hostTransactionDidMount];
 }
 
 - (void)prepareForRecycle {
