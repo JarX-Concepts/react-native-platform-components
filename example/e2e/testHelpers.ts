@@ -340,7 +340,19 @@ export const selectDemo = async (label: string) => {
           0.4
         );
       } else {
-        await element(by.text('Tab Bar')).atIndex(0).swipe('up', 'slow', 0.5);
+        // A fifth of the screen moves the menu about seven rows: a longer
+        // swipe flung it past the rows just below its first screen (Chip).
+        // It swipes by a row that is shown at each step; a row whose text
+        // is also the shown demo's title can match that title behind the
+        // menu, so another row is tried then
+        for (const row of ['Dialog', 'Button', 'Glass Disclosure']) {
+          try {
+            await element(by.text(row)).atIndex(0).swipe('up', 'slow', 0.2);
+            break;
+          } catch {
+            // the next row
+          }
+        }
       }
       await pause(500);
     }
