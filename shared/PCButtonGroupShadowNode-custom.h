@@ -9,6 +9,9 @@
 
 #include "PCButtonGroupState-custom.h"
 
+#include <react/utils/ContextContainer.h>
+#include <memory>
+
 namespace facebook::react {
 
 extern const char PCButtonGroupComponentName[];
@@ -18,7 +21,9 @@ extern const char PCButtonGroupComponentName[];
  *
  * - Native measures the actual group and updates state with frameSize
  * - measureContent() returns the size from state for proper Yoga layout
- * - Falls back to platform-specific defaults if state hasn't been set yet
+ * - Before that state arrives, Android measures the group synchronously with
+ *   its view manager (see PCNativeMeasure.h), so its first frame is at its
+ *   own size; otherwise it falls back to platform-specific defaults
  */
 class MeasuringPCButtonGroupShadowNode final : public ConcreteViewShadowNode<
                                           PCButtonGroupComponentName,
@@ -50,6 +55,14 @@ class MeasuringPCButtonGroupShadowNode final : public ConcreteViewShadowNode<
   Size measureContent(
       const LayoutContext& layoutContext,
       const LayoutConstraints& layoutConstraints) const override;
+
+  /** Set by the component descriptor on every node it creates or clones. */
+  void setContextContainer(std::shared_ptr<const ContextContainer> contextContainer) {
+    contextContainer_ = std::move(contextContainer);
+  }
+
+ private:
+  std::shared_ptr<const ContextContainer> contextContainer_;
 };
 
 } // namespace facebook::react
