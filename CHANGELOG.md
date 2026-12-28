@@ -1,5 +1,23 @@
 # Changelog
 
+# [1.24.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.23.1...v1.24.0) (2026-12-28)
+
+### Bug Fixes
+
+* **android:** line up ButtonGroup buttons by their tops ([0a7a3ce](https://github.com/JarX-Concepts/react-native-platform-components/commit/0a7a3ce3b8cc25c720b08f3fe3cfa8d33d2f4016))
+* **button-group:** measure the Android group before its first frame ([6c2e695](https://github.com/JarX-Concepts/react-native-platform-components/commit/6c2e695221fdd21d1acaed9d9f7fa9678d0fed91)), closes [#317](https://github.com/JarX-Concepts/react-native-platform-components/issues/317) [#317](https://github.com/JarX-Concepts/react-native-platform-components/issues/317)
+* **button-group:** wrap squeezed labels between words ([847b8c0](https://github.com/JarX-Concepts/react-native-platform-components/commit/847b8c0354df0260d3039d77e0cbac48f3ef858c)), closes [#310](https://github.com/JarX-Concepts/react-native-platform-components/issues/310)
+* **datepicker:** system OK and Cancel on Android, web labels as props ([2266553](https://github.com/JarX-Concepts/react-native-platform-components/commit/2266553c17b8dfccba40508ce0ecedee053d1e5f)), closes [#299](https://github.com/JarX-Concepts/react-native-platform-components/issues/299)
+* **ios:** lay native views out in React Native's layout direction ([4e3afe0](https://github.com/JarX-Concepts/react-native-platform-components/commit/4e3afe0ef8cb422924423e2d20d66a37f149f7d3))
+* **selectionmenu:** show no English "Select" on an empty iOS field ([4a72825](https://github.com/JarX-Concepts/react-native-platform-components/commit/4a72825fbdc1c78fd6a188b8f7eb017955c18a83)), closes [#299](https://github.com/JarX-Concepts/react-native-platform-components/issues/299)
+
+### Features
+
+* add Popover component ([067b32c](https://github.com/JarX-Concepts/react-native-platform-components/commit/067b32cefa3324f4660a8619759d04e0442f7fb6)), closes [#309](https://github.com/JarX-Concepts/react-native-platform-components/issues/309)
+* add SearchField component ([12f7a9f](https://github.com/JarX-Concepts/react-native-platform-components/commit/12f7a9f8234f1184173b650dc14cd8083be9090d)), closes [#308](https://github.com/JarX-Concepts/react-native-platform-components/issues/308)
+* **dialog:** accessibilityLabel for the web dialog, and document untranslated defaults ([571f495](https://github.com/JarX-Concepts/react-native-platform-components/commit/571f495ec7e0df6f9bf3284ae50e8135579f5a74)), closes [#299](https://github.com/JarX-Concepts/react-native-platform-components/issues/299)
+* **textfield:** translatable password toggle and web clear button labels ([2cfcc10](https://github.com/JarX-Concepts/react-native-platform-components/commit/2cfcc100168b102c2f80e7c1039693635294001d)), closes [#299](https://github.com/JarX-Concepts/react-native-platform-components/issues/299)
+
 ## [1.23.1](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.23.0...v1.23.1) (2026-12-26)
 
 ### Bug Fixes
