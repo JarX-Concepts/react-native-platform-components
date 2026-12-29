@@ -90,9 +90,12 @@ The full CI workflow still exists and runs on demand on any branch. Start it
 ## Running Detox next to other agents
 
 - Give each agent its own simulator or emulator, and run one Detox run per
-  device at a time. Pin the device with
-  `DETOX_DEVICE_NAME="iPhone 17 Pro Max,iOS 26.2"` or
-  `DETOX_DEVICE_NAME=emulator-<port>`.
+  device at a time. Pin an iOS simulator with
+  `DETOX_DEVICE_NAME="iPhone 17 Pro Max,iOS 26.2"`. For Android, start the
+  emulator yourself on a free port
+  (`emulator -avd Pixel_9_API_35 -port <port>`) and run the suite against it
+  with `DETOX_CONFIGURATION=android.att.release DETOX_DEVICE_NAME=emulator-<port>`.
+  `android.emu.release` accepts only an AVD name there.
 - Stop only the processes you started, by PID. Never `pkill` Jest,
   simulators, emulators or Xcode, and never run `gradlew --stop`.
 - Delete your build output and worktrees when you finish:
