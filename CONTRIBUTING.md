@@ -194,8 +194,8 @@ Pre-commit hooks (via [lefthook](https://github.com/evilmartians/lefthook)) lint
 
 - Keep PRs focused on a single change
 - Ensure `yarn typecheck`, `yarn lint` and `yarn test` pass
-- Add tests when possible; run the relevant Detox flow for native changes
-- CI on a pull request runs the iOS flows on iOS 26.5 only; `main` also runs them on iOS 27.2. For a change that is specific to iOS 27, run everything on your branch with `gh workflow run ci.yml --ref <branch>`
+- Add tests when possible
+- CI on a pull request runs only lint, types, unit tests and the package build. Run the full Detox suites on iOS and Android locally before a merge: [AGENTS.md](AGENTS.md) lists every step. The full CI workflow (native builds, both e2e suites, iOS 27.2) runs on demand: `gh workflow run ci.yml --ref <branch>`
 - For API or architectural changes, open an issue first to discuss
 
 > **First time contributing?** See [How to Contribute to an Open Source Project on GitHub](https://app.egghead.io/playlists/how-to-contribute-to-an-open-source-project-on-github).
