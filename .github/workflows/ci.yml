@@ -12,14 +12,11 @@ on:
   # A run of everything on any branch: gh workflow run ci.yml --ref <branch>
   workflow_dispatch:
 
-# Pull requests run a lighter set than main. macOS runners are the
-# bottleneck: the free plan runs five macOS jobs at once across the whole
-# organization, and running everything takes eleven, so a few open pull
-# requests queued for hours. A pull request runs the iOS e2e flows on one
-# iOS version and the iOS builds that catch the most; main, a manual run and
-# the merge queue run everything (the jobs whose `if` names the event). A
-# pull request also skips the jobs of a platform it can't affect (the
-# `changes` job), so an Android-only change doesn't wait for a macOS runner.
+# Pushes and pull requests run only the quick Linux checks: lint, types,
+# unit tests and the package build. The native builds and the Detox suites
+# run on a developer machine before a merge into main (see AGENTS.md): on
+# GitHub's free plan the macOS jobs queued for hours. They still run here on
+# demand, on any branch: gh workflow run ci.yml --ref <branch>
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -28,48 +25,6 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # Which platforms a pull request can affect, from the files it changes. A
-  # pull request that only changes Android code skips the iOS jobs, one that
-  # only changes iOS code skips the Android jobs, and one that only changes
-  # docs skips both. Anything else (the JS, the example app, the e2e flows,
-  # packages, CI) runs both. Main, a manual run and the merge queue run
-  # everything, so main still checks each platform after every merge.
-  changes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      ios: ${{ steps.filter.outputs.ios }}
-      android: ${{ steps.filter.outputs.android }}
-    steps:
-      - name: Classify the changed files
-        id: filter
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          both() { echo "ios=true" >> "$GITHUB_OUTPUT"; echo "android=true" >> "$GITHUB_OUTPUT"; exit 0; }
-          [ "$EVENT" = pull_request ] || both
-          # Without the file list, run everything rather than skip a platform
-          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
-            --jq '.[] | .filename, (.previous_filename // empty)') || both
-          [ -n "$files" ] || both
-          ios=false
-          android=false
-          while IFS= read -r f; do
-            case "$f" in
-              docs/* | *.md) ;;
-              android/* | example/android/*) android=true ;;
-              ios/* | example/ios/* | *.podspec) ios=true ;;
-              *) ios=true; android=true ;;
-            esac
-          done <<< "$files"
-          echo "ios=$ios" >> "$GITHUB_OUTPUT"
-          echo "android=$android" >> "$GITHUB_OUTPUT"
-          echo "Changed files:"; echo "$files"
-          echo "Runs iOS jobs: $ios; Android jobs: $android"
-
   lint:
     runs-on: ubuntu-latest
 
@@ -131,8 +86,7 @@ jobs:
         run: yarn docs build
 
   test-android:
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -306,15 +260,12 @@ jobs:
   # below, which reuse these steps): UIKit keeps an app built with an older
   # SDK on that SDK's behavior, so only an iOS 27 SDK build shows iOS 27's.
   #
-  # Pull requests run iOS 26.5 only. There the flows check the most: Detox
-  # can't see under iOS 27's glass (detoxSeesUnderGlass in
-  # example/e2e/testHelpers.ts), so on iOS 27 popover elements are only
-  # checked to exist and are tapped through XCUITest, and the flows run with
-  # four times the timeouts. iOS 27.2 runs on main; build-expo-ios still
-  # builds the library with Xcode 27 on every pull request.
+  # iOS 26.5 checks the most: Detox can't see under iOS 27's glass
+  # (detoxSeesUnderGlass in example/e2e/testHelpers.ts), so on iOS 27 popover
+  # elements are only checked to exist and are tapped through XCUITest, and
+  # the flows run with four times the timeouts.
   build-ios-e2e:
-    needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 60
 
@@ -387,7 +338,7 @@ jobs:
           retention-days: 1
 
   build-ios27-e2e:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: xcode-27
     timeout-minutes: 60
 
@@ -494,7 +445,7 @@ jobs:
   test-ios27:
     name: test-ios27 (${{ matrix.shard }})
     needs: build-ios27-e2e
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: xcode-27
     timeout-minutes: 60
 
@@ -524,13 +475,9 @@ jobs:
   # iOS builds the declared floor (SDK 54). Android goes one release lower than
   # we promise (SDK 52 / RN 0.76), which keeps the native code portable: the
   # declared floor follows the supported React Native and Expo versions.
-  #
-  # build-floor-ios runs on main only: build-legacy-xcode-ios builds the same
-  # app on every pull request, with an older Xcode.
   build-floor-android:
     name: build-floor-android (Expo SDK 52 / RN 0.76, below the declared floor)
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     env:
@@ -580,7 +527,7 @@ jobs:
 
   build-floor-ios:
     name: build-floor-ios (Expo SDK 54 / RN 0.81)
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
 
     env:
@@ -627,8 +574,7 @@ jobs:
   # declared floor with an Xcode that has no iOS 26 SDK.
   build-legacy-xcode-ios:
     name: build-legacy-xcode-ios (Xcode 16.4, no iOS 26 SDK)
-    needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
 
     env:
@@ -675,8 +621,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
   build-expo-android:
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
@@ -723,8 +668,7 @@ jobs:
   # Xcode 27.1, as on EAS's sdk-58 build image (Expo SDK 58 targets iOS 27).
   # The bare example still builds with Xcode 26 in build-ios-e2e.
   build-expo-ios:
-    needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: xcode-27
 
     env:
