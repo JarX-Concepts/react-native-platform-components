@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.1](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.24.0...v1.24.1) (2026-12-29)
+
+### Bug Fixes
+
+* **progress-indicator:** import PCLayoutDirection.h in framework builds too ([12b3f03](https://github.com/JarX-Concepts/react-native-platform-components/commit/12b3f034577da2c3810ea2bf1cb9b22d43016d1d)), closes [#else](https://github.com/JarX-Concepts/react-native-platform-components/issues/else) [#endif](https://github.com/JarX-Concepts/react-native-platform-components/issues/endif) [#321](https://github.com/JarX-Concepts/react-native-platform-components/issues/321)
+* **scroll-edge-bar:** link a scroll view mounted in the same commit as the id ([8a8429f](https://github.com/JarX-Concepts/react-native-platform-components/commit/8a8429f1864c8bcecd4984048c12e97523f84a76)), closes [#320](https://github.com/JarX-Concepts/react-native-platform-components/issues/320)
+
 # [1.24.0](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.23.1...v1.24.0) (2026-12-28)
 
 ### Bug Fixes
