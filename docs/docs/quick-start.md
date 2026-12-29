@@ -1,6 +1,6 @@
 ---
 title: "Quick Start"
-description: "Copy-paste examples for every component: TextField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass."
+description: "Copy-paste examples for every component: TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator, ScrollEdgeBar and LiquidGlass."
 ---
 
 ### TextField
@@ -47,6 +47,28 @@ export function SignUpForm() {
         android={{ variant: 'filled' }}
       />
     </View>
+  );
+}
+```
+
+---
+
+### SearchField
+
+```tsx
+import { useState } from 'react';
+import { SearchField } from 'react-native-platform-components';
+
+export function Example() {
+  const [query, setQuery] = useState('');
+
+  return (
+    <SearchField
+      placeholder="Search transactions"
+      value={query}
+      onChangeText={setQuery}
+      onSubmitEditing={(e) => console.log('Search', e.nativeEvent.text)}
+    />
   );
 }
 ```
@@ -885,6 +907,53 @@ export function Example({ uploaded, total, step }: { uploaded: number; total: nu
 
       {/* Android: the Expressive wavy bar */}
       <ProgressIndicator progress={0.6} android={{ wavy: true }} />
+    </View>
+  );
+}
+```
+
+---
+
+### ScrollEdgeBar
+
+```tsx
+import { ScrollView, Text, View } from 'react-native';
+import {
+  Button,
+  ScrollEdgeBar,
+  scrollEdgeEffectSupported,
+} from 'react-native-platform-components';
+
+export function Example() {
+  return (
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        nativeID="inbox"
+        contentContainerStyle={{ paddingTop: 56, paddingBottom: 68 }}
+      >
+        {/* rows */}
+      </ScrollView>
+
+      {/* iOS 26 blurs the content scrolling under the header and footer */}
+      <ScrollEdgeBar
+        scrollViewNativeID="inbox"
+        edge="top"
+        hideAtRest
+        style={[
+          { position: 'absolute', top: 0, left: 0, right: 0, height: 56 },
+          !scrollEdgeEffectSupported && { backgroundColor: 'white' },
+        ]}
+      >
+        <Text>Inbox</Text>
+      </ScrollEdgeBar>
+
+      <ScrollEdgeBar
+        scrollViewNativeID="inbox"
+        edge="bottom"
+        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 68 }}
+      >
+        <Button label="Reply" variant="prominentGlass" onPress={() => {}} />
+      </ScrollEdgeBar>
     </View>
   );
 }

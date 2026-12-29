@@ -2,10 +2,10 @@
 title: "Overview"
 sidebar_label: "Overview"
 slug: /
-description: "Native TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass for React Native, native on iOS and Android. Material 3 Expressive on Android."
+description: "Liquid Glass on iOS, Material 3 Expressive on Android: 25 native UI components for React Native (TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, TabBar, Button, Chip, Switch and more), the real platform widgets behind one typed API."
 ---
 
-Native **TextField**, **SearchField**, **DatePicker**, **ContextMenu**, **ActionSheet**, **Popover**, **Dialog**, **SelectionMenu**, **SegmentedControl**, **TabBar**, **NavigationRail**, **Button**, **ButtonGroup**, **Chip**, **Switch**, **Checkbox**, **RadioGroup**, **RadioButton**, **FloatingActionButton**, **FloatingToolbar**, **FormSection**, **GlassDisclosure**, **ProgressIndicator** and **LiquidGlass** for React Native. Every component is the real platform widget on both iOS and Android (UIKit on iOS, Material 3 Expressive on Android), behind one typed, declarative API. No JavaScript re-implementations.
+**Liquid Glass on iOS. Material 3 Expressive on Android.** 25 native UI components for React Native: text and search fields, date pickers, menus, action sheets, popovers, dialogs, tabs, buttons, chips, toggles, forms, progress indicators and Liquid Glass. Each one is the real platform widget (UIKit on iOS, Material Components on Android) behind one typed, declarative API. No JavaScript re-implementations.
 
 <p align="center">
   <picture>
@@ -39,6 +39,14 @@ import { SegmentedControl } from 'react-native-platform-components';
 
 That renders `UISegmentedControl` on iOS and Material 3 segmented buttons (`MaterialButtonToggleGroup`) on Android. The library needs the New Architecture: React Native 0.81+, or Expo SDK 54+ with a dev client (not Expo Go). See [Installation](/installation).
 
+## Why native widgets
+
+- **The platform's behavior, not an imitation.** VoiceOver and TalkBack, Dynamic Type and font scaling, dark mode, right-to-left layouts, haptics and keyboard handling come from the OS.
+- **Current with every OS release.** iOS 26 Liquid Glass and Material 3 Expressive come from UIKit and Material Components, so your app follows the platform when it changes.
+- **One package, one API shape.** Platform-only props go under `ios={{ }}` and `android={{ }}`. It comes with Fabric and Codegen bindings, TypeScript types and an Expo config plugin: one install instead of four or five packages with their own conventions and upgrade cadences.
+- **Tested on both platforms.** Every component has Detox end-to-end flows on an iOS simulator and an Android emulator, and the package ships a Jest mock for your own tests ([Testing](/guides/testing)).
+- **Web too.** Built-in fallbacks under react-native-web, or connect your own web components ([Web](/guides/web)).
+
 ## Components
 
 | Component | iOS | Android | Instead of |
@@ -67,9 +75,17 @@ That renders `UISegmentedControl` on iOS and Material 3 segmented buttons (`Mate
 | [**GlassDisclosure**](/components/glassdisclosure) | One Liquid Glass shape that morphs from a pill into a panel of React content on iOS 26; a card before | A card in Material 3 surface colors that fades and scales in | A hand-built overlay and animation |
 | [**ProgressIndicator**](/components/progressindicator) | `UIProgressView` and `UIActivityIndicatorView`; a ring for determinate circular progress | Material 3 linear and circular indicators, the Expressive wavy shape and `LoadingIndicator`; segmented step bars | `ActivityIndicator` (the old Android spinner) and bars drawn with `Animated` |
 | [**LiquidGlass**](/components/liquidglass) | `UIGlassEffect` on iOS 26+; `LiquidGlassContainer` merges and morphs it (`UIGlassContainerEffect`) | A fallback `View` | `@callstack/liquid-glass`, `expo-glass-effect` |
+| [**ScrollEdgeBar**](/components/scrolledgebar) | The iOS 26 scroll edge effect under your own header or footer (`UIScrollEdgeElementContainerInteraction`) | A plain `View` | A JS gradient (no blur) |
 
-One package and one API shape: platform-only props go under `ios={{ }}` and `android={{ }}`, with Fabric + Codegen typed bindings, an Expo config plugin and TypeScript, instead of four or five packages with their own conventions, install steps and upgrade cadences.
+**Missing a component?** Suggest it in [Ideas](https://github.com/JarX-Concepts/react-native-platform-components/discussions/categories/ideas), with the native APIs it would use on iOS and Android.
 
-**Have a component request?** If there's a native UI component you'd like to see added, [open an issue](https://github.com/JarX-Concepts/react-native-platform-components/issues/new) describing the component and its native APIs on iOS and Android.
+**Shipping it in an app?** Post it in [Show and tell](https://github.com/JarX-Concepts/react-native-platform-components/discussions/categories/show-and-tell) so others can see it in production.
 
-**Using it in a shipped app?** Open a PR to list it here.
+## Community
+
+- **Questions:** ask in [Q&A](https://github.com/JarX-Concepts/react-native-platform-components/discussions/categories/q-a).
+- **Bugs:** [open an issue](https://github.com/JarX-Concepts/react-native-platform-components/issues/new/choose).
+- **Contributing:** see the [contributing guide](https://github.com/JarX-Concepts/react-native-platform-components/blob/main/CONTRIBUTING.md), and the [good first issues](https://github.com/JarX-Concepts/react-native-platform-components/issues?q=is%3Aopen+label%3A%22good+first+issue%22) to start with.
+- **Releases:** the [changelog](https://github.com/JarX-Concepts/react-native-platform-components/blob/main/CHANGELOG.md), or watch the repository for releases.
+
+If the library saves you time, a [star on GitHub](https://github.com/JarX-Concepts/react-native-platform-components) helps other developers find it.
