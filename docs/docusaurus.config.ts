@@ -7,7 +7,7 @@ const repo = 'https://github.com/JarX-Concepts/react-native-platform-components'
 const config: Config = {
   title: 'react-native-platform-components',
   tagline:
-    'Native TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass for React Native. Native on Android too.',
+    'Liquid Glass on iOS. Material 3 Expressive on Android. 25 native UI components for React Native, the real platform widgets behind one typed API.',
   url: 'https://jarx-concepts.github.io',
   baseUrl: '/react-native-platform-components/',
   organizationName: 'JarX-Concepts',
@@ -50,7 +50,13 @@ const config: Config = {
   ],
   themeConfig: {
     image: 'img/social-card.png',
+    announcementBar: {
+      id: 'star-on-github',
+      content: `If react-native-platform-components helps you, give it a <a target="_blank" rel="noopener noreferrer" href="${repo}">star on GitHub</a>.`,
+      isCloseable: true,
+    },
     metadata: [
+      { name: 'twitter:card', content: 'summary_large_image' },
       {
         name: 'keywords',
         content:
@@ -62,6 +68,8 @@ const config: Config = {
       title: 'react-native-platform-components',
       items: [
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
+        { href: `${repo}/blob/main/CHANGELOG.md`, label: 'Changelog', position: 'right' },
+        { href: `${repo}/discussions`, label: 'Discussions', position: 'right' },
         { href: 'https://www.npmjs.com/package/react-native-platform-components', label: 'npm', position: 'right' },
         { href: repo, label: 'GitHub', position: 'right' },
       ],
@@ -75,6 +83,18 @@ const config: Config = {
             { label: 'Installation', to: '/installation' },
             { label: 'Quick Start', to: '/quick-start' },
             { label: 'Android Theme Configuration', to: '/guides/android-theme' },
+            { label: 'Theming and Colors', to: '/guides/theming' },
+            { label: 'Testing', to: '/guides/testing' },
+            { label: 'Troubleshooting', to: '/guides/troubleshooting' },
+          ],
+        },
+        {
+          title: 'Community',
+          items: [
+            { label: 'Q&A', href: `${repo}/discussions/categories/q-a` },
+            { label: 'Ideas', href: `${repo}/discussions/categories/ideas` },
+            { label: 'Show and tell', href: `${repo}/discussions/categories/show-and-tell` },
+            { label: 'Good first issues', href: `${repo}/issues?q=is%3Aopen+label%3A%22good+first+issue%22` },
           ],
         },
         {
@@ -83,6 +103,8 @@ const config: Config = {
             { label: 'GitHub', href: repo },
             { label: 'npm', href: 'https://www.npmjs.com/package/react-native-platform-components' },
             { label: 'Issues', href: `${repo}/issues` },
+            { label: 'Changelog', href: `${repo}/blob/main/CHANGELOG.md` },
+            { label: 'llms.txt', href: 'pathname:///llms.txt' },
             { label: 'Contributing', href: `${repo}/blob/main/CONTRIBUTING.md` },
           ],
         },
