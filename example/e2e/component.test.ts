@@ -820,8 +820,10 @@ const cleanStatusBar = async () => {
       'am broadcast -a com.android.systemui.demo -e command enter',
       'am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941',
       'am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false',
-      'am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4',
-      'am broadcast -a com.android.systemui.demo -e command network -e mobile show -e datatype none -e level 4',
+      // Full Wi-Fi without the "no internet" mark, and no mobile meter: the
+      // emulator's SIM otherwise shows an empty "3G" meter
+      'am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e fully true',
+      'am broadcast -a com.android.systemui.demo -e command network -e mobile hide',
       'am broadcast -a com.android.systemui.demo -e command notifications -e visible false',
     ]) {
       execSync(`"${adb}" -s ${device.id} shell ${command}`);

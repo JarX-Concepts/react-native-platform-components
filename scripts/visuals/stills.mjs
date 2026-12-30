@@ -7,7 +7,8 @@
 // Needs ffmpeg and Google Chrome (or CHROME=/path/to/chromium). Run the Detox
 // flows first (see scripts/generate-readme-gifs.sh), then:
 //   node scripts/visuals/stills.mjs
-// KEEP_PNG=1 also keeps the full-size PNG next to each WebP.
+// KEEP_PNG=1 also keeps the full-size PNG next to each WebP. ONLY=social
+// builds just the social card.
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -233,67 +234,109 @@ function heroHtml(themeName) {
 <body><div class="grid">${rowsHtml}</div></body></html>`;
 }
 
+// The social card (Open Graph image, GitHub's social preview): the pitch and
+// every component's name on the left, a full iPhone and Android screen in
+// drawn phone frames on the right. SOCIAL_SCREENS names the recording and
+// the moment of each phone's screen.
+const SOCIAL_SCREENS = {
+  ios: { flow: 'Liquid Glass functionality', time: 12.0, label: 'iOS 26', sub: 'UIKit · Liquid Glass' },
+  android: { flow: 'Theme functionality', time: 12.5, label: 'Android 15', sub: 'Material 3 Expressive' },
+};
+
+// All 25, in the order the docs list them
+const COMPONENT_NAMES = [
+  'TextField', 'SearchField', 'DatePicker', 'ContextMenu', 'ActionSheet', 'Popover', 'Dialog',
+  'SelectionMenu', 'SegmentedControl', 'TabBar', 'NavigationRail', 'Button', 'ButtonGroup', 'Chip',
+  'Switch', 'Checkbox', 'RadioGroup', 'RadioButton', 'FloatingActionButton', 'FloatingToolbar',
+  'FormSection', 'GlassDisclosure', 'ProgressIndicator', 'ScrollEdgeBar', 'LiquidGlass',
+];
+
 function socialHtml() {
-  const t = THEMES.light;
-  const shots = [
-    ['datepicker', 'android'],
-    ['contextmenu', 'ios'],
-    ['segmentedcontrol', 'android'],
-    ['tabbar', 'ios'],
-  ].map(([key, platform]) => {
-    // A component can frame its card tile differently from its hero tile
-    // (the hero's TabBar tile is a wide strip; the card's tiles are wider
-    // than tall), and fit it whole (`fit: 'contain'`) on its `bg`
-    const c = byKey[key];
-    const shot = c.social?.[platform] ?? c.still[platform];
-    const img = c.social?.[platform]
-      ? frame(`${key}-social`, platform, shot, flowOf(c))
-      : tileImage({ key, platform });
-    return { img, key, platform, shot };
-  });
-  const tiles = shots
-    .map(
-      (s) => `
-      <figure class="tile">
-        <figcaption><span>${byKey[s.key].name}</span><span class="chip">${platformLabel(s.platform)}</span></figcaption>
-        <div class="shot" style="background:${s.shot.bg ?? (s.platform === 'ios' ? t.iosBg : t.androidBg)}"><img src="${fileUrl(s.img)}" alt=""${s.shot.fit ? ` style="object-fit:${s.shot.fit};object-position:center"` : ''} /></div>
-      </figure>`
-    )
-    .join('');
+  const screen = (platform) => {
+    const { flow, time } = SOCIAL_SCREENS[platform];
+    const input = newestRecording(platform, flow);
+    if (!input) throw new Error(`No ${platform} recording for "${flow}" under example/artifacts`);
+    const out = path.join(work, `social-${platform}.png`);
+    extractFrame({ input, time, crop: {}, out });
+    return out;
+  };
+  const phone = (platform) => {
+    const s = SOCIAL_SCREENS[platform];
+    return `
+    <div class="device ${platform}">
+      <div class="phone"><div class="screen"><img src="${fileUrl(screen(platform))}" alt="" /></div><div class="camera"></div></div>
+      <div class="caption"><b>${s.label}</b><span>${s.sub}</span></div>
+    </div>`;
+  };
+  const chips = COMPONENT_NAMES.map((n) => `<span>${n}</span>`).join('');
   return `<!doctype html>
 <html><head><meta charset="utf-8"><style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; width: 1280px; height: 640px; background: ${t.bg}; }
-  body { font-family: ${FONT_STACK}; color: ${t.text}; -webkit-font-smoothing: antialiased;
-         display: flex; padding: 48px 56px; gap: 40px; }
-  .copy { width: 470px; display: flex; flex-direction: column; justify-content: center; }
-  h1 { font-size: 40px; line-height: 1.04; margin: 0 0 18px; letter-spacing: -0.03em; font-weight: 700; }
-  h1 .ios { color: #0b4fa8; }
-  h1 .android { color: #1b5e20; }
-  h1 small { display: block; font-size: 18px; font-weight: 500; color: ${t.muted}; letter-spacing: 0; margin-bottom: 10px; }
-  p { font-size: 18px; line-height: 1.42; color: #424a53; margin: 0 0 22px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tag { font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: #ffffff;
-         border: 1px solid ${t.border}; color: #24292f; }
-  .tag.ios { background: #eaf3ff; border-color: #c4dbff; color: #0b4fa8; }
-  .tag.android { background: #eef7ee; border-color: #c8e6c9; color: #1b5e20; }
-  .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
-  .tile { margin: 0; border-radius: 14px; border: 1px solid ${t.border}; background: #fff; overflow: hidden;
-          display: flex; flex-direction: column; min-height: 0; }
-  figcaption { height: 30px; padding: 0 10px 0 12px; display: flex; align-items: center; justify-content: space-between;
-               font-size: 12.5px; font-weight: 600; }
-  .chip { font-size: 10px; font-weight: 600; color: ${t.chipText};
-          background: ${t.chip}; border-radius: 999px; padding: 2px 8px; }
-  .shot { flex: 1; min-height: 0; position: relative; }
-  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: ${FONT_STACK}; color: #f5f7fa; -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(620px 420px at 78% 18%, rgba(64, 140, 255, 0.34), transparent 70%),
+      radial-gradient(560px 420px at 96% 92%, rgba(52, 199, 120, 0.30), transparent 70%),
+      radial-gradient(700px 500px at 0% 100%, rgba(98, 76, 255, 0.16), transparent 70%),
+      linear-gradient(160deg, #0d1220 0%, #090c14 100%);
+    position: relative;
+  }
+  body::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 22px 22px; mask-image: linear-gradient(90deg, rgba(0,0,0,0.9), transparent 60%); }
+  .copy { position: absolute; left: 64px; top: 58px; width: 612px; z-index: 1; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 600 15px/1 ui-monospace, "SF Mono", Menlo, monospace;
+             color: #aab4c3; letter-spacing: 0.01em; }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: #34c778; box-shadow: 0 0 12px #34c778; }
+  h1 { margin: 20px 0 0; font-size: 58px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
+  h1 .glass { background: linear-gradient(92deg, #7cc4ff 0%, #4f8dff 55%, #a78bfa 100%);
+              -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 .m3 { background: linear-gradient(92deg, #5ee69a 0%, #2fc47a 50%, #b9f26b 100%);
+           -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 .dim { color: #f5f7fa; }
+  .lede { margin: 22px 0 0; font-size: 21px; line-height: 1.38; color: #c3cbd6; font-weight: 500; letter-spacing: -0.005em; }
+  .lede b { color: #ffffff; font-weight: 700; }
+  .chips { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { font-size: 12.5px; font-weight: 600; color: #dbe2ea; padding: 5px 10px; border-radius: 999px;
+                background: rgba(255,255,255,0.065); border: 1px solid rgba(255,255,255,0.11); letter-spacing: -0.005em; }
+  .install { margin-top: 24px; display: inline-flex; align-items: center; gap: 12px; padding: 11px 16px;
+             border-radius: 12px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12);
+             font: 600 15px/1 ui-monospace, "SF Mono", Menlo, monospace; color: #e8edf3; }
+  .install em { font-style: normal; color: #6b7686; }
+  .install .tags { font-family: ${FONT_STACK}; font-size: 13px; color: #8f9aaa; font-weight: 600; padding-left: 12px;
+                   border-left: 1px solid rgba(255,255,255,0.14); }
+  .devices { position: absolute; right: 54px; top: 0; bottom: 0; width: 520px; }
+  .device { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .device.ios { left: 0; top: 52px; z-index: 2; }
+  .device.android { right: 0; top: 30px; z-index: 1; }
+  .phone { position: relative; background: #05070b; padding: 7px;
+           box-shadow: 0 0 0 1.5px #3a4150, 0 0 0 4px #161a22, 0 30px 70px rgba(0,0,0,0.55), 0 8px 24px rgba(0,0,0,0.4); }
+  .ios .phone { width: 246px; height: 532px; border-radius: 46px; }
+  .android .phone { width: 242px; height: 542px; border-radius: 36px; }
+  .screen { width: 100%; height: 100%; overflow: hidden; position: relative; background: #000; }
+  .ios .screen { border-radius: 39px; }
+  .android .screen { border-radius: 29px; }
+  .screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .ios .camera { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); width: 74px; height: 21px;
+                 border-radius: 12px; background: #000; }
+  .android .camera { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); width: 11px; height: 11px;
+                     border-radius: 50%; background: #000; box-shadow: 0 0 0 2px rgba(255,255,255,0.06); }
+  .caption { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .caption b { font-size: 15px; font-weight: 700; color: #fff; }
+  .caption span { font-size: 12.5px; font-weight: 600; }
+  .ios .caption span { color: #8fc2ff; }
+  .android .caption span { color: #7fe3a8; }
 </style></head>
 <body>
   <div class="copy">
-    <h1><small>react-native-platform-components</small><span class="ios">Liquid Glass</span> on iOS.<br><span class="android">Material 3 Expressive</span> on Android.</h1>
-    <p>TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass. The real native widgets behind one typed API.</p>
-    <div class="tags"><span class="tag ios">iOS · UIKit</span><span class="tag android">Android · Material 3 Expressive</span><span class="tag">TypeScript</span><span class="tag">Expo</span></div>
+    <div class="eyebrow"><i></i>react-native-platform-components</div>
+    <h1><span class="glass">Liquid Glass</span> on iOS.<br><span class="m3">Material 3 Expressive</span><br>on Android.</h1>
+    <p class="lede"><b>25 native UI components</b> for React Native. The real platform widgets, behind one typed API.</p>
+    <div class="chips">${chips}</div>
+    <div class="install"><span><em>$</em> npm i react-native-platform-components</span><span class="tags">Expo · TypeScript · Fabric</span></div>
   </div>
-  <div class="grid">${tiles}</div>
+  <div class="devices">${phone('ios')}${phone('android')}</div>
 </body></html>`;
 }
 
@@ -302,7 +345,8 @@ function toWebp(png, out, quality = 90) {
 }
 
 console.log('=== README stills ===');
-for (const themeName of ['light', 'dark']) {
+// ONLY=social builds just the social card (its recordings are all it needs)
+for (const themeName of process.env.ONLY === 'social' ? [] : ['light', 'dark']) {
   const png = path.join(work, `hero-${themeName}.png`);
   const height = PAD * 2 + ROWS.reduce((s, r) => s + r.height, 0) + GAP * (ROWS.length - 1);
   renderHtml({ html: heroHtml(themeName), width: HERO_WIDTH, height, scale: 2, out: png, workDir: work });
@@ -318,7 +362,14 @@ for (const themeName of ['light', 'dark']) {
   const imgDir = path.join(DOCS_STATIC_DIR, 'img');
   fs.mkdirSync(imgDir, { recursive: true });
   const out = path.join(imgDir, 'social-card.png');
-  fs.copyFileSync(png, out);
+  // 256 colors with error diffusion: about a third of Chrome's PNG, with no
+  // visible loss on the screens or banding in the background, and well under
+  // GitHub's 1 MB limit for a repository's social preview
+  ffmpeg([
+    '-i', png,
+    '-vf', 'split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a',
+    out,
+  ]);
   console.log(`  ${path.relative(process.cwd(), out)} (${fmtBytes(fs.statSync(out).size)})`);
 }
 
