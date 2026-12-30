@@ -31,6 +31,7 @@ import { PopoverDemo } from './PopoverDemo';
 import { ProgressIndicatorDemo } from './ProgressIndicatorDemo';
 import { ScrollEdgeBarDemo } from './ScrollEdgeBarDemo';
 import { SearchFieldDemo } from './SearchFieldDemo';
+import { SHOWCASE_BRAND, ShowcaseDemo } from './ShowcaseDemo';
 import { RadioButtonDemo } from './RadioButtonDemo';
 import { SelectionMenuDemo } from './SelectionMenuDemo';
 import { SegmentedControlDemo } from './SegmentedControlDemo';
@@ -71,6 +72,7 @@ type DemoKey =
   | 'scrollEdgeBar'
   | 'longLabels'
   | 'nativeRegressions'
+  | 'showcase'
   | 'theme';
 
 const COMPONENT_DEMOS = [
@@ -121,18 +123,28 @@ export default function App(): React.ReactElement {
       // Translated labels in fixed-width components
       { label: 'Long Labels', data: 'longLabels' },
       { label: 'Native Regressions', data: 'nativeRegressions' },
+      // A staged screen for the README visuals and the social card
+      { label: 'Showcase', data: 'showcase' },
     ],
     []
   );
 
   // The native theme is app-wide, so it lives here rather than in ThemeDemo.
   useNativeTheme(
-    brand === 'default' ? null : { colors: { primary: BRAND_COLORS[brand] } }
+    demo === 'showcase'
+      ? { colors: { primary: SHOWCASE_BRAND } }
+      : brand === 'default'
+        ? null
+        : { colors: { primary: BRAND_COLORS[brand] } }
   );
 
   useEffect(() => {
     Appearance.setColorScheme(appearance === 'system' ? 'auto' : appearance);
   }, [appearance]);
+
+  if (demo === 'showcase') {
+    return <ShowcaseDemo onExit={() => setDemo('datePicker')} />;
+  }
 
   return (
     <Screen title="Platform Components" subtitle="Demo">

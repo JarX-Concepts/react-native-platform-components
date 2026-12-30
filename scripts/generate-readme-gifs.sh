@@ -64,6 +64,9 @@ echo ""
 if [ -z "$SKIP_E2E" ]; then
     # A fixed clock, full battery and signal in the recordings' status bars
     export E2E_CLEAN_STATUS_BAR=1
+    # Also capture the Showcase screen for the social card
+    # (e2e/showcase.test.ts, skipped otherwise)
+    export E2E_SHOWCASE=1
 
     echo "Step 1: Running iOS e2e tests..."
     yarn test:e2e:ios

@@ -4,6 +4,9 @@
 //   assets/hero-light.webp, assets/hero-dark.webp   overview grid (README hero)
 //   docs/static/img/social-card.png                 Open Graph / social preview
 //
+// The social card uses the Showcase screenshots instead (e2e/showcase.test.ts,
+// which runs with E2E_SHOWCASE=1).
+//
 // Needs ffmpeg and Google Chrome (or CHROME=/path/to/chromium). Run the Detox
 // flows first (see scripts/generate-readme-gifs.sh), then:
 //   node scripts/visuals/stills.mjs
@@ -20,6 +23,7 @@ import {
   fileUrl,
   fmtBytes,
   makeTempDir,
+  newestArtifact,
   newestRecording,
   renderHtml,
 } from './lib.mjs';
@@ -234,109 +238,80 @@ function heroHtml(themeName) {
 <body><div class="grid">${rowsHtml}</div></body></html>`;
 }
 
-// The social card (Open Graph image, GitHub's social preview): the pitch and
-// every component's name on the left, a full iPhone and Android screen in
-// drawn phone frames on the right. SOCIAL_SCREENS names the recording and
-// the moment of each phone's screen.
-const SOCIAL_SCREENS = {
-  ios: { flow: 'Liquid Glass functionality', time: 12.0, label: 'iOS 26', sub: 'UIKit · Liquid Glass' },
-  android: { flow: 'Theme functionality', time: 12.5, label: 'Android 15', sub: 'Material 3 Expressive' },
-};
+// The social card (Open Graph image, GitHub's social preview): the pitch on
+// the left, and on the right an iPhone and an Android phone, slightly
+// angled, showing the example app's Showcase screen (ShowcaseDemo.tsx),
+// light mode. The screens are the screenshots e2e/showcase.test.ts takes
+// (E2E_SHOWCASE=1). Layout notes: LinkedIn crops 1.91:1 (about 30px off
+// each side), clients round the corners, and X overlays the bottom left,
+// so the phones keep about 40px from every edge and the bottom left stays
+// empty.
+const SHOWCASE_TEST = 'Showcase captures the showcase screen';
 
-// All 25, in the order the docs list them
-const COMPONENT_NAMES = [
-  'TextField', 'SearchField', 'DatePicker', 'ContextMenu', 'ActionSheet', 'Popover', 'Dialog',
-  'SelectionMenu', 'SegmentedControl', 'TabBar', 'NavigationRail', 'Button', 'ButtonGroup', 'Chip',
-  'Switch', 'Checkbox', 'RadioGroup', 'RadioButton', 'FloatingActionButton', 'FloatingToolbar',
-  'FormSection', 'GlassDisclosure', 'ProgressIndicator', 'ScrollEdgeBar', 'LiquidGlass',
-];
+function showcaseShot(platform) {
+  const file = newestArtifact(platform, SHOWCASE_TEST, 'showcase-light.png');
+  if (!file) {
+    throw new Error(
+      `No ${platform} showcase screenshot under example/artifacts: run e2e/showcase.test.ts with E2E_SHOWCASE=1`
+    );
+  }
+  return file;
+}
+
+// A phone frame of the given width around a full screenshot
+function socialPhone({ img, platform, width, style }) {
+  const ios = platform === 'ios';
+  const aspect = ios ? 2868 / 1320 : 2424 / 1080;
+  const pad = Math.round(width * 0.03);
+  const screenW = width - pad * 2;
+  const screenH = Math.round(screenW * aspect);
+  const radius = ios ? width * 0.19 : width * 0.15;
+  const camera = ios
+    ? `top:${pad + screenW * 0.035}px;width:${screenW * 0.3}px;height:${screenW * 0.088}px;border-radius:999px`
+    : `top:${pad + screenW * 0.04}px;width:${screenW * 0.045}px;height:${screenW * 0.045}px;border-radius:50%`;
+  return `
+    <div class="phone" style="width:${width}px;height:${screenH + pad * 2}px;padding:${pad}px;border-radius:${radius}px;${style}">
+      <div class="screen" style="border-radius:${radius - pad}px"><img src="${fileUrl(img)}" alt="" /></div>
+      <div class="camera" style="${camera}"></div>
+    </div>`;
+}
 
 function socialHtml() {
-  const screen = (platform) => {
-    const { flow, time } = SOCIAL_SCREENS[platform];
-    const input = newestRecording(platform, flow);
-    if (!input) throw new Error(`No ${platform} recording for "${flow}" under example/artifacts`);
-    const out = path.join(work, `social-${platform}.png`);
-    extractFrame({ input, time, crop: {}, out });
-    return out;
-  };
-  const phone = (platform) => {
-    const s = SOCIAL_SCREENS[platform];
-    return `
-    <div class="device ${platform}">
-      <div class="phone"><div class="screen"><img src="${fileUrl(screen(platform))}" alt="" /></div><div class="camera"></div></div>
-      <div class="caption"><b>${s.label}</b><span>${s.sub}</span></div>
-    </div>`;
-  };
-  const chips = COMPONENT_NAMES.map((n) => `<span>${n}</span>`).join('');
+  const mono = 'ui-monospace, "SF Mono", Menlo, monospace';
   return `<!doctype html>
 <html><head><meta charset="utf-8"><style>
   * { box-sizing: border-box; }
   html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
   body {
-    font-family: ${FONT_STACK}; color: #f5f7fa; -webkit-font-smoothing: antialiased;
+    font-family: ${FONT_STACK}; color: #fff; -webkit-font-smoothing: antialiased; position: relative;
     background:
-      radial-gradient(620px 420px at 78% 18%, rgba(64, 140, 255, 0.34), transparent 70%),
-      radial-gradient(560px 420px at 96% 92%, rgba(52, 199, 120, 0.30), transparent 70%),
-      radial-gradient(700px 500px at 0% 100%, rgba(98, 76, 255, 0.16), transparent 70%),
-      linear-gradient(160deg, #0d1220 0%, #090c14 100%);
-    position: relative;
+      radial-gradient(520px 520px at 76% 52%, rgba(242, 162, 122, 0.17), transparent 70%),
+      radial-gradient(600px 500px at -5% 20%, rgba(90, 140, 255, 0.12), transparent 70%),
+      #0B0D14;
   }
-  body::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-    background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
-    background-size: 22px 22px; mask-image: linear-gradient(90deg, rgba(0,0,0,0.9), transparent 60%); }
-  .copy { position: absolute; left: 64px; top: 58px; width: 612px; z-index: 1; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 600 15px/1 ui-monospace, "SF Mono", Menlo, monospace;
-             color: #aab4c3; letter-spacing: 0.01em; }
-  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: #34c778; box-shadow: 0 0 12px #34c778; }
-  h1 { margin: 20px 0 0; font-size: 58px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
-  h1 .glass { background: linear-gradient(92deg, #7cc4ff 0%, #4f8dff 55%, #a78bfa 100%);
-              -webkit-background-clip: text; background-clip: text; color: transparent; }
-  h1 .m3 { background: linear-gradient(92deg, #5ee69a 0%, #2fc47a 50%, #b9f26b 100%);
-           -webkit-background-clip: text; background-clip: text; color: transparent; }
-  h1 .dim { color: #f5f7fa; }
-  .lede { margin: 22px 0 0; font-size: 21px; line-height: 1.38; color: #c3cbd6; font-weight: 500; letter-spacing: -0.005em; }
-  .lede b { color: #ffffff; font-weight: 700; }
-  .chips { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips span { font-size: 12.5px; font-weight: 600; color: #dbe2ea; padding: 5px 10px; border-radius: 999px;
-                background: rgba(255,255,255,0.065); border: 1px solid rgba(255,255,255,0.11); letter-spacing: -0.005em; }
-  .install { margin-top: 24px; display: inline-flex; align-items: center; gap: 12px; padding: 11px 16px;
-             border-radius: 12px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12);
-             font: 600 15px/1 ui-monospace, "SF Mono", Menlo, monospace; color: #e8edf3; }
-  .install em { font-style: normal; color: #6b7686; }
-  .install .tags { font-family: ${FONT_STACK}; font-size: 13px; color: #8f9aaa; font-weight: 600; padding-left: 12px;
-                   border-left: 1px solid rgba(255,255,255,0.14); }
-  .devices { position: absolute; right: 54px; top: 0; bottom: 0; width: 520px; }
-  .device { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .device.ios { left: 0; top: 52px; z-index: 2; }
-  .device.android { right: 0; top: 30px; z-index: 1; }
-  .phone { position: relative; background: #05070b; padding: 7px;
-           box-shadow: 0 0 0 1.5px #3a4150, 0 0 0 4px #161a22, 0 30px 70px rgba(0,0,0,0.55), 0 8px 24px rgba(0,0,0,0.4); }
-  .ios .phone { width: 246px; height: 532px; border-radius: 46px; }
-  .android .phone { width: 242px; height: 542px; border-radius: 36px; }
-  .screen { width: 100%; height: 100%; overflow: hidden; position: relative; background: #000; }
-  .ios .screen { border-radius: 39px; }
-  .android .screen { border-radius: 29px; }
-  .screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-  .ios .camera { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); width: 74px; height: 21px;
-                 border-radius: 12px; background: #000; }
-  .android .camera { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); width: 11px; height: 11px;
-                     border-radius: 50%; background: #000; box-shadow: 0 0 0 2px rgba(255,255,255,0.06); }
-  .caption { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .caption b { font-size: 15px; font-weight: 700; color: #fff; }
-  .caption span { font-size: 12.5px; font-weight: 600; }
-  .ios .caption span { color: #8fc2ff; }
-  .android .caption span { color: #7fe3a8; }
+  .copy { position: absolute; left: 72px; top: 92px; width: 540px; }
+  .eyebrow { font: 600 20px/1 ${mono}; color: #9AA1AC; }
+  h1 { margin: 22px 0 0; font-size: 72px; line-height: 0.95; letter-spacing: -0.045em; font-weight: 800; }
+  .sub { margin: 28px 0 0; font-size: 30px; line-height: 1.25; font-weight: 600; color: #e7ebf0; letter-spacing: -0.01em; }
+  .glass { color: #7CC0FF; }
+  .m3 { color: #FFB59A; }
+  .meta { margin: 24px 0 0; font-size: 22px; line-height: 1.2; font-weight: 600; color: #B4BAC4; }
+  .phone { position: absolute; background: #0a0c10;
+           box-shadow: 0 0 0 1.5px #3a4150, 0 0 0 4px #15181f, 0 40px 90px rgba(0,0,0,0.45), 0 12px 28px rgba(0,0,0,0.3); }
+  .phone.front { box-shadow: 0 0 0 1.5px #3a4150, 0 0 0 4px #15181f, 0 16px 48px rgba(0,0,0,0.55), 0 40px 90px rgba(0,0,0,0.45); }
+  .screen { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  .screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .camera { position: absolute; left: 50%; transform: translateX(-50%); background: #000; }
 </style></head>
 <body>
   <div class="copy">
-    <div class="eyebrow"><i></i>react-native-platform-components</div>
-    <h1><span class="glass">Liquid Glass</span> on iOS.<br><span class="m3">Material 3 Expressive</span><br>on Android.</h1>
-    <p class="lede"><b>25 native UI components</b> for React Native. The real platform widgets, behind one typed API.</p>
-    <div class="chips">${chips}</div>
-    <div class="install"><span><em>$</em> npm i react-native-platform-components</span><span class="tags">Expo · TypeScript · Fabric</span></div>
+    <div class="eyebrow">react-native-platform-components</div>
+    <h1>Real native UI<br>for React Native.</h1>
+    <p class="sub"><b class="glass">Liquid Glass</b> on iOS.<br><b class="m3">Material 3 Expressive</b> on Android.</p>
+    <p class="meta">25 components · TypeScript · New Architecture<br>Works with Expo and bare React Native</p>
   </div>
-  <div class="devices">${phone('ios')}${phone('android')}</div>
+  ${socialPhone({ img: showcaseShot('android'), platform: 'android', width: 254, style: 'left:906px;top:34px;z-index:1;transform:rotate(4deg)' })}
+  ${socialPhone({ img: showcaseShot('ios'), platform: 'ios', width: 263, style: 'left:676px;top:26px;z-index:2;transform:rotate(-4deg)' }).replace('class="phone"', 'class="phone front"')}
 </body></html>`;
 }
 
@@ -345,7 +320,7 @@ function toWebp(png, out, quality = 90) {
 }
 
 console.log('=== README stills ===');
-// ONLY=social builds just the social card (its recordings are all it needs)
+// ONLY=social builds just the social card (the showcase screenshots are all it needs)
 for (const themeName of process.env.ONLY === 'social' ? [] : ['light', 'dark']) {
   const png = path.join(work, `hero-${themeName}.png`);
   const height = PAD * 2 + ROWS.reduce((s, r) => s + r.height, 0) + GAP * (ROWS.length - 1);

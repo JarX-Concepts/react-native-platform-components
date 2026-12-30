@@ -71,15 +71,23 @@ export function probe(file) {
  * "should test" (see flowOf in shots.mjs).
  */
 export function newestRecording(platform, flow) {
+  return newestArtifact(platform, `Platform Components Example should test ${flow}`, 'test.mp4');
+}
+
+/**
+ * The newest artifact `file` that Detox saved for the passing test
+ * `testName` (its describe and test names) on `platform`, or null.
+ */
+export function newestArtifact(platform, testName, file) {
   const prefixes = CONFIG_PREFIXES[platform];
-  const wanted = `✓ Platform Components Example should test ${flow}`;
+  const wanted = `✓ ${testName}`;
   if (!fs.existsSync(ARTIFACTS_DIR)) return null;
   const candidates = [];
   for (const runDir of fs.readdirSync(ARTIFACTS_DIR)) {
     if (!prefixes.some((prefix) => runDir.startsWith(`${prefix}.`))) continue;
-    const file = path.join(ARTIFACTS_DIR, runDir, wanted, 'test.mp4');
-    if (fs.existsSync(file)) {
-      candidates.push({ file, mtime: fs.statSync(file).mtimeMs });
+    const found = path.join(ARTIFACTS_DIR, runDir, wanted, file);
+    if (fs.existsSync(found)) {
+      candidates.push({ file: found, mtime: fs.statSync(found).mtimeMs });
     }
   }
   candidates.sort((a, b) => b.mtime - a.mtime);

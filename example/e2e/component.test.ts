@@ -1,6 +1,7 @@
 import { execSync } from 'child_process';
 import { expect } from 'detox';
 import {
+  cleanStatusBar,
   detoxSeesUnderGlass,
   expectDisabled,
   expectPopoverElement,
@@ -807,39 +808,6 @@ const tapTextThroughAdb = (text: string) => {
   const x = Math.round((left + right) / 2);
   const y = Math.round((top + bottom) / 2);
   execSync(`${adb} shell input tap ${x} ${y}`);
-};
-
-// A fixed clock, full battery and signal, no notification icons: the status
-// bars of recordings made for the README (E2E_CLEAN_STATUS_BAR=1, set by
-// scripts/generate-readme-gifs.sh) then match across flows and platforms.
-const cleanStatusBar = async () => {
-  if (isAndroid()) {
-    const adb = adbPath();
-    for (const command of [
-      'settings put global sysui_demo_allowed 1',
-      'am broadcast -a com.android.systemui.demo -e command enter',
-      'am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941',
-      'am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false',
-      // Full Wi-Fi without the "no internet" mark, and no mobile meter: the
-      // emulator's SIM otherwise shows an empty "3G" meter
-      'am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e fully true',
-      'am broadcast -a com.android.systemui.demo -e command network -e mobile hide',
-      'am broadcast -a com.android.systemui.demo -e command notifications -e visible false',
-    ]) {
-      execSync(`"${adb}" -s ${device.id} shell ${command}`);
-    }
-  } else {
-    await device.setStatusBar({
-      time: '9:41',
-      dataNetwork: 'wifi',
-      wifiMode: 'active',
-      wifiBars: '3',
-      cellularMode: 'active',
-      cellularBars: '4',
-      batteryState: 'charged',
-      batteryLevel: '100',
-    });
-  }
 };
 
 // Text Field demo: a drag from near the top of the list, which also puts
