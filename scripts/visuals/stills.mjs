@@ -2,12 +2,17 @@
 // Builds the README's static visuals from the newest Detox recordings:
 //
 //   assets/hero-light.webp, assets/hero-dark.webp   overview grid (README hero)
+//   assets/banner-light.webp, assets/banner-dark.webp  README banner
 //   docs/static/img/social-card.png                 Open Graph / social preview
+//
+// The banner and the social card use the Showcase screenshots instead (e2e/showcase.test.ts,
+// which runs with E2E_SHOWCASE=1).
 //
 // Needs ffmpeg and Google Chrome (or CHROME=/path/to/chromium). Run the Detox
 // flows first (see scripts/generate-readme-gifs.sh), then:
 //   node scripts/visuals/stills.mjs
-// KEEP_PNG=1 also keeps the full-size PNG next to each WebP.
+// KEEP_PNG=1 also keeps the full-size PNG next to each WebP. ONLY=social
+// builds just the banner and the social card.
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -19,6 +24,7 @@ import {
   fileUrl,
   fmtBytes,
   makeTempDir,
+  newestArtifact,
   newestRecording,
   renderHtml,
 } from './lib.mjs';
@@ -233,67 +239,113 @@ function heroHtml(themeName) {
 <body><div class="grid">${rowsHtml}</div></body></html>`;
 }
 
-function socialHtml() {
-  const t = THEMES.light;
-  const shots = [
-    ['datepicker', 'android'],
-    ['contextmenu', 'ios'],
-    ['segmentedcontrol', 'android'],
-    ['tabbar', 'ios'],
-  ].map(([key, platform]) => {
-    // A component can frame its card tile differently from its hero tile
-    // (the hero's TabBar tile is a wide strip; the card's tiles are wider
-    // than tall), and fit it whole (`fit: 'contain'`) on its `bg`
-    const c = byKey[key];
-    const shot = c.social?.[platform] ?? c.still[platform];
-    const img = c.social?.[platform]
-      ? frame(`${key}-social`, platform, shot, flowOf(c))
-      : tileImage({ key, platform });
-    return { img, key, platform, shot };
-  });
-  const tiles = shots
-    .map(
-      (s) => `
-      <figure class="tile">
-        <figcaption><span>${byKey[s.key].name}</span><span class="chip">${platformLabel(s.platform)}</span></figcaption>
-        <div class="shot" style="background:${s.shot.bg ?? (s.platform === 'ios' ? t.iosBg : t.androidBg)}"><img src="${fileUrl(s.img)}" alt=""${s.shot.fit ? ` style="object-fit:${s.shot.fit};object-position:center"` : ''} /></div>
-      </figure>`
-    )
-    .join('');
+// The social card (Open Graph image, GitHub's social preview): the pitch on
+// the left, and on the right an iPhone and an Android phone, slightly
+// angled, showing the example app's Showcase screen (ShowcaseDemo.tsx),
+// light mode. The screens are the screenshots e2e/showcase.test.ts takes
+// (E2E_SHOWCASE=1). Layout notes: LinkedIn crops 1.91:1 (about 30px off
+// each side), clients round the corners, and X overlays the bottom left,
+// so the phones keep about 40px from every edge and the bottom left stays
+// empty.
+const SHOWCASE_TEST = 'Showcase captures the showcase screen';
+
+function showcaseShot(platform, mode = 'light') {
+  const file = newestArtifact(platform, SHOWCASE_TEST, `showcase-${mode}.png`);
+  if (!file) {
+    throw new Error(
+      `No ${platform} showcase screenshot under example/artifacts: run e2e/showcase.test.ts with E2E_SHOWCASE=1`
+    );
+  }
+  return file;
+}
+
+// A phone frame of the given width around a full screenshot
+function socialPhone({ img, platform, width, style, front = false }) {
+  const ios = platform === 'ios';
+  const aspect = ios ? 2868 / 1320 : 2424 / 1080;
+  const pad = Math.round(width * 0.03);
+  const screenW = width - pad * 2;
+  const screenH = Math.round(screenW * aspect);
+  const radius = ios ? width * 0.19 : width * 0.15;
+  const camera = ios
+    ? `top:${pad + screenW * 0.035}px;width:${screenW * 0.3}px;height:${screenW * 0.088}px;border-radius:999px`
+    : `top:${pad + screenW * 0.04}px;width:${screenW * 0.045}px;height:${screenW * 0.045}px;border-radius:50%`;
+  return `
+    <div class="phone${front ? ' front' : ''}" style="width:${width}px;height:${screenH + pad * 2}px;padding:${pad}px;border-radius:${radius}px;${style}">
+      <div class="screen" style="border-radius:${radius - pad}px"><img src="${fileUrl(img)}" alt="" /></div>
+      <div class="camera" style="${camera}"></div>
+    </div>`;
+}
+
+const PHONE_CSS = `
+  .phone { position: absolute; background: #0a0c10;
+           box-shadow: 0 0 0 1.5px #3a4150, 0 0 0 4px #15181f, 0 40px 90px rgba(0,0,0,0.45), 0 12px 28px rgba(0,0,0,0.3); }
+  .phone.front { box-shadow: 0 0 0 1.5px #3a4150, 0 0 0 4px #15181f, 0 16px 48px rgba(0,0,0,0.55), 0 40px 90px rgba(0,0,0,0.45); }
+  .screen { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  .screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .camera { position: absolute; left: 50%; transform: translateX(-50%); background: #000; }`;
+
+// The README banner, with no text (the README says it): the Showcase screen
+// on both platforms in light and dark mode, fanned out, on a page that
+// matches GitHub's light or dark theme
+const BANNER_WIDTH = 1280;
+const BANNER_HEIGHT = 520;
+const BANNER_BACKGROUNDS = {
+  dark: `radial-gradient(560px 360px at 50% 70%, rgba(242, 162, 122, 0.20), transparent 70%),
+    radial-gradient(520px 380px at 12% 10%, rgba(90, 140, 255, 0.14), transparent 70%),
+    radial-gradient(520px 380px at 90% 20%, rgba(150, 120, 220, 0.12), transparent 70%), #0B0D14`,
+  light: `radial-gradient(560px 360px at 50% 75%, rgba(232, 120, 80, 0.16), transparent 70%),
+    radial-gradient(520px 380px at 10% 10%, rgba(90, 140, 255, 0.12), transparent 70%),
+    radial-gradient(520px 380px at 92% 20%, rgba(150, 120, 220, 0.10), transparent 70%), #F3F1F4`,
+};
+
+function bannerHtml(themeName) {
   return `<!doctype html>
 <html><head><meta charset="utf-8"><style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; width: 1280px; height: 640px; background: ${t.bg}; }
-  body { font-family: ${FONT_STACK}; color: ${t.text}; -webkit-font-smoothing: antialiased;
-         display: flex; padding: 48px 56px; gap: 40px; }
-  .copy { width: 470px; display: flex; flex-direction: column; justify-content: center; }
-  h1 { font-size: 40px; line-height: 1.04; margin: 0 0 18px; letter-spacing: -0.03em; font-weight: 700; }
-  h1 .ios { color: #0b4fa8; }
-  h1 .android { color: #1b5e20; }
-  h1 small { display: block; font-size: 18px; font-weight: 500; color: ${t.muted}; letter-spacing: 0; margin-bottom: 10px; }
-  p { font-size: 18px; line-height: 1.42; color: #424a53; margin: 0 0 22px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tag { font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: #ffffff;
-         border: 1px solid ${t.border}; color: #24292f; }
-  .tag.ios { background: #eaf3ff; border-color: #c4dbff; color: #0b4fa8; }
-  .tag.android { background: #eef7ee; border-color: #c8e6c9; color: #1b5e20; }
-  .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
-  .tile { margin: 0; border-radius: 14px; border: 1px solid ${t.border}; background: #fff; overflow: hidden;
-          display: flex; flex-direction: column; min-height: 0; }
-  figcaption { height: 30px; padding: 0 10px 0 12px; display: flex; align-items: center; justify-content: space-between;
-               font-size: 12.5px; font-weight: 600; }
-  .chip { font-size: 10px; font-weight: 600; color: ${t.chipText};
-          background: ${t.chip}; border-radius: 999px; padding: 2px 8px; }
-  .shot { flex: 1; min-height: 0; position: relative; }
-  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  html, body { margin: 0; width: ${BANNER_WIDTH}px; height: ${BANNER_HEIGHT}px; overflow: hidden; }
+  body { position: relative; background: ${BANNER_BACKGROUNDS[themeName]}; }
+  ${PHONE_CSS}
+</style></head>
+<body>
+  ${socialPhone({ img: showcaseShot('android', 'dark'), platform: 'android', width: 200, style: 'left:238px;top:46px;z-index:1;transform:rotate(-9deg)' })}
+  ${socialPhone({ img: showcaseShot('ios', 'dark'), platform: 'ios', width: 206, style: 'left:842px;top:44px;z-index:1;transform:rotate(9deg)' })}
+  ${socialPhone({ img: showcaseShot('ios'), platform: 'ios', width: 218, style: 'left:424px;top:20px;z-index:2;transform:rotate(-3deg)', front: true })}
+  ${socialPhone({ img: showcaseShot('android'), platform: 'android', width: 212, style: 'left:640px;top:20px;z-index:2;transform:rotate(3deg)', front: true })}
+</body></html>`;
+}
+
+function socialHtml() {
+  const mono = 'ui-monospace, "SF Mono", Menlo, monospace';
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: ${FONT_STACK}; color: #fff; -webkit-font-smoothing: antialiased; position: relative;
+    background:
+      radial-gradient(520px 520px at 76% 52%, rgba(242, 162, 122, 0.17), transparent 70%),
+      radial-gradient(600px 500px at -5% 20%, rgba(90, 140, 255, 0.12), transparent 70%),
+      #0B0D14;
+  }
+  .copy { position: absolute; left: 72px; top: 92px; width: 540px; }
+  .eyebrow { font: 600 20px/1 ${mono}; color: #9AA1AC; }
+  h1 { margin: 22px 0 0; font-size: 72px; line-height: 0.95; letter-spacing: -0.045em; font-weight: 800; }
+  .sub { margin: 28px 0 0; font-size: 30px; line-height: 1.25; font-weight: 600; color: #e7ebf0; letter-spacing: -0.01em; }
+  .glass { color: #7CC0FF; }
+  .m3 { color: #FFB59A; }
+  .meta { margin: 24px 0 0; font-size: 22px; line-height: 1.2; font-weight: 600; color: #B4BAC4; }
+  ${PHONE_CSS}
 </style></head>
 <body>
   <div class="copy">
-    <h1><small>react-native-platform-components</small><span class="ios">Liquid Glass</span> on iOS.<br><span class="android">Material 3 Expressive</span> on Android.</h1>
-    <p>TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator and LiquidGlass. The real native widgets behind one typed API.</p>
-    <div class="tags"><span class="tag ios">iOS · UIKit</span><span class="tag android">Android · Material 3 Expressive</span><span class="tag">TypeScript</span><span class="tag">Expo</span></div>
+    <div class="eyebrow">react-native-platform-components</div>
+    <h1>Real native UI<br>for React Native.</h1>
+    <p class="sub"><b class="glass">Liquid Glass</b> on iOS.<br><b class="m3">Material 3 Expressive</b> on Android.</p>
+    <p class="meta">25 components · TypeScript · New Architecture<br>Works with Expo and bare React Native</p>
   </div>
-  <div class="grid">${tiles}</div>
+  ${socialPhone({ img: showcaseShot('android'), platform: 'android', width: 254, style: 'left:906px;top:34px;z-index:1;transform:rotate(4deg)' })}
+  ${socialPhone({ img: showcaseShot('ios'), platform: 'ios', width: 263, style: 'left:676px;top:26px;z-index:2;transform:rotate(-4deg)', front: true })}
 </body></html>`;
 }
 
@@ -302,7 +354,9 @@ function toWebp(png, out, quality = 90) {
 }
 
 console.log('=== README stills ===');
-for (const themeName of ['light', 'dark']) {
+// ONLY=social builds just the banner and the social card (the showcase
+// screenshots are all they need)
+for (const themeName of process.env.ONLY === 'social' ? [] : ['light', 'dark']) {
   const png = path.join(work, `hero-${themeName}.png`);
   const height = PAD * 2 + ROWS.reduce((s, r) => s + r.height, 0) + GAP * (ROWS.length - 1);
   renderHtml({ html: heroHtml(themeName), width: HERO_WIDTH, height, scale: 2, out: png, workDir: work });
@@ -312,13 +366,28 @@ for (const themeName of ['light', 'dark']) {
   console.log(`  ${path.relative(process.cwd(), webp)} (${fmtBytes(fs.statSync(webp).size)}, ${HERO_WIDTH * 2}x${height * 2})`);
 }
 
+for (const themeName of ['light', 'dark']) {
+  const png = path.join(work, `banner-${themeName}.png`);
+  renderHtml({ html: bannerHtml(themeName), width: BANNER_WIDTH, height: BANNER_HEIGHT, scale: 2, out: png, workDir: work });
+  const webp = path.join(ASSETS_DIR, `banner-${themeName}.webp`);
+  toWebp(png, webp);
+  console.log(`  ${path.relative(process.cwd(), webp)} (${fmtBytes(fs.statSync(webp).size)})`);
+}
+
 {
   const png = path.join(work, 'social-card.png');
   renderHtml({ html: socialHtml(), width: 1280, height: 640, scale: 1.5, out: png, workDir: work });
   const imgDir = path.join(DOCS_STATIC_DIR, 'img');
   fs.mkdirSync(imgDir, { recursive: true });
   const out = path.join(imgDir, 'social-card.png');
-  fs.copyFileSync(png, out);
+  // 256 colors with error diffusion: about a third of Chrome's PNG, with no
+  // visible loss on the screens or banding in the background, and well under
+  // GitHub's 1 MB limit for a repository's social preview
+  ffmpeg([
+    '-i', png,
+    '-vf', 'split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a',
+    out,
+  ]);
   console.log(`  ${path.relative(process.cwd(), out)} (${fmtBytes(fs.statSync(out).size)})`);
 }
 

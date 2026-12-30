@@ -230,7 +230,7 @@ const decodeXml = (value: string) =>
     .replace(/&amp;/g, '&');
 
 /** The SDK's adb, as Detox finds it (CI doesn't put adb on the PATH). */
-const adbPath = () => {
+export const adbPath = () => {
   const sdk = process.env.ANDROID_SDK_ROOT ?? process.env.ANDROID_HOME;
   const adb = sdk ? join(sdk, 'platform-tools', 'adb') : '';
   return adb && existsSync(adb) ? adb : 'adb';
@@ -430,5 +430,38 @@ export const ensureModalMode = async (enabled: boolean) => {
     } catch {
       // Already disabled.
     }
+  }
+};
+
+// A fixed clock, full battery and signal, no notification icons: the status
+// bars of recordings made for the README (E2E_CLEAN_STATUS_BAR=1, set by
+// scripts/generate-readme-gifs.sh) then match across flows and platforms.
+export const cleanStatusBar = async () => {
+  if (isAndroid()) {
+    const adb = adbPath();
+    for (const command of [
+      'settings put global sysui_demo_allowed 1',
+      'am broadcast -a com.android.systemui.demo -e command enter',
+      'am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941',
+      'am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false',
+      // Full Wi-Fi without the "no internet" mark, and no mobile meter: the
+      // emulator's SIM otherwise shows an empty "3G" meter
+      'am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e fully true',
+      'am broadcast -a com.android.systemui.demo -e command network -e mobile hide',
+      'am broadcast -a com.android.systemui.demo -e command notifications -e visible false',
+    ]) {
+      execFileSync(adb, ['-s', device.id, 'shell', command]);
+    }
+  } else {
+    await device.setStatusBar({
+      time: '9:41',
+      dataNetwork: 'wifi',
+      wifiMode: 'active',
+      wifiBars: '3',
+      cellularMode: 'active',
+      cellularBars: '4',
+      batteryState: 'charged',
+      batteryLevel: '100',
+    });
   }
 };

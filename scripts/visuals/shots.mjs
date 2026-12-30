@@ -6,7 +6,8 @@
 // the recording. The flows navigate from the Date Picker demo first, so most
 // times sit after the first few seconds.
 //
-// Stills feed the hero grid and the social card; clips feed the showreel.
+// Stills feed the hero grid; clips feed the showreel. (The social card uses
+// the Showcase screenshots, see stills.mjs.)
 
 export const COMPONENTS = [
   {
@@ -57,10 +58,6 @@ export const COMPONENTS = [
       // text input mode with a custom title and buttons on Android.
       ios: { time: 9.2, crop: { x: 0.145, y: 0.553, w: 0.71, h: 0.392 }, bg: '#e3e7e9' },
       android: { time: 10.5, crop: { x: 0.04, y: 0.35, w: 0.92, h: 0.32 }, bg: '#9ea3a2' },
-    },
-    // The social card's tile is wider than tall: the dialog fitted whole
-    social: {
-      android: { time: 10.5, crop: { x: 0.04, y: 0.35, w: 0.92, h: 0.32 }, bg: '#9ea3a2', fit: 'contain' },
     },
     clip: {
       ios: { start: 8.0, crop: { x: 0.03, y: 0.36, w: 0.94, h: 0.6 } },
@@ -125,10 +122,6 @@ export const COMPONENTS = [
     still: {
       ios: { time: 28.0, crop: { x: 0.03, y: 0.485, w: 0.94, h: 0.165 } },
       android: { time: 22.3, crop: { x: 0.03, y: 0.655, w: 0.94, h: 0.175 } },
-    },
-    // The social card's tile is squarer: the rows around the bar too
-    social: {
-      ios: { time: 28.0, crop: { x: 0.03, y: 0.41, w: 0.94, h: 0.32 } },
     },
     clip: {
       ios: { start: 6.0, crop: { x: 0.03, y: 0.13, w: 0.94, h: 0.36 } },
@@ -288,10 +281,6 @@ export const COMPONENTS = [
       // tiles, a little taller than wide
       ios: { time: 12.3, crop: { x: 0.28, y: 0.37, w: 0.7, h: 0.4 } },
       android: { time: 10.25, crop: { x: 0.3, y: 0.31, w: 0.66, h: 0.36 } },
-    },
-    // The social card's tile is wider than tall: the whole row too
-    social: {
-      ios: { time: 12.3, crop: { x: 0.03, y: 0.4, w: 0.94, h: 0.32 } },
     },
     clip: {
       ios: { start: 6.2, crop: { x: 0.03, y: 0.22, w: 0.97, h: 0.48 } },

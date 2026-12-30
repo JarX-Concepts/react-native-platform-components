@@ -1,5 +1,12 @@
 # react-native-platform-components
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/banner-dark.webp" />
+    <img src="https://cdn.jsdelivr.net/gh/JarX-Concepts/react-native-platform-components@main/assets/banner-light.webp" alt="The same travel screen built with LiquidGlass, ChipGroup, SegmentedControl, Switch, Checkbox, Button and TabBar on iOS and Android, in light and dark mode" />
+  </picture>
+</p>
+
 [![npm version](https://img.shields.io/npm/v/react-native-platform-components.svg)](https://www.npmjs.com/package/react-native-platform-components)
 [![npm downloads](https://img.shields.io/npm/dm/react-native-platform-components.svg)](https://www.npmjs.com/package/react-native-platform-components)
 [![CI](https://github.com/JarX-Concepts/react-native-platform-components/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/JarX-Concepts/react-native-platform-components/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
