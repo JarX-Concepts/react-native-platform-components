@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Animated,
+  DynamicColorIOS,
   Platform,
   ScrollView,
   StyleSheet,
@@ -42,6 +43,7 @@ const CASES = [
   { label: 'Test IDs', value: 'ids' },
   { label: 'Glass fade', value: 'fade' },
   { label: 'Loading', value: 'loading' },
+  { label: 'Glass tint', value: 'glass-tint' },
   { label: 'Size', value: 'size' },
   { label: 'Recycle', value: 'recycle' },
   { label: 'Labels', value: 'labels' },
@@ -797,6 +799,96 @@ function LoadingCase() {
   );
 }
 
+const GLASS_TINT_VARIANTS = [
+  'glass',
+  'clearGlass',
+  'prominentGlass',
+  'prominentClearGlass',
+] as const;
+// Magenta in light mode, green in dark mode
+const DYNAMIC_TINT =
+  Platform.OS === 'ios'
+    ? DynamicColorIOS({ light: '#FF00FF', dark: '#00FF00' })
+    : '#FF00FF';
+const GLASS_TINT_COLORS = { magenta: '#FF00FF', white: '#FFFFFF' } as const;
+
+/**
+ * Glass picks a light or dark look from what is behind it, so each variant
+ * is over a light and a dark panel (#333).
+ */
+function GlassTintCase() {
+  const [disabled, setDisabled] = useState(false);
+  return (
+    <Section title="Glass buttons with a tintColor">
+      <View style={styles.content}>
+        <PillButton
+          testID="regression-tint-toggle"
+          label={disabled ? 'Enable' : 'Disable'}
+          onPress={() => setDisabled((value) => !value)}
+        />
+      </View>
+      {(['light', 'dark'] as const).map((panel) => (
+        <View
+          key={panel}
+          style={[
+            styles.content,
+            panel === 'light' ? styles.tintPanelLight : styles.tintPanelDark,
+          ]}
+        >
+          {(['magenta', 'white'] as const).map((color) => (
+            <View key={color} style={styles.loadingRow}>
+              {GLASS_TINT_VARIANTS.map((variant) => (
+                <Button
+                  key={variant}
+                  testID={`regression-tint-${panel}-${color}-${variant}-icon`}
+                  accessibilityLabel="Save"
+                  icon={{ ios: 'heart.fill', android: 'favorite' }}
+                  variant={variant}
+                  tintColor={GLASS_TINT_COLORS[color]}
+                  disabled={disabled}
+                />
+              ))}
+              {GLASS_TINT_VARIANTS.map((variant) => (
+                <Button
+                  key={`${variant}-label`}
+                  testID={`regression-tint-${panel}-${color}-${variant}-label`}
+                  label="Save"
+                  icon={{ ios: 'heart.fill', android: 'favorite' }}
+                  variant={variant}
+                  tintColor={GLASS_TINT_COLORS[color]}
+                  disabled={disabled}
+                />
+              ))}
+            </View>
+          ))}
+          <Button
+            testID={`regression-tint-${panel}-dynamic`}
+            label="Save"
+            icon={{ ios: 'heart.fill', android: 'favorite' }}
+            variant="glass"
+            tintColor={DYNAMIC_TINT}
+            disabled={disabled}
+          />
+          <ButtonGroup
+            testID={`regression-tint-${panel}-group`}
+            variant="glass"
+            tintColor="#FF00FF"
+            disabled={disabled}
+            buttons={[
+              { label: 'Day', value: 'day' },
+              {
+                value: 'like',
+                accessibilityLabel: 'Like',
+                icon: { ios: 'heart.fill', android: 'favorite' },
+              },
+            ]}
+          />
+        </View>
+      ))}
+    </Section>
+  );
+}
+
 function GlassFadeCase() {
   const [shown, setShown] = useState(true);
   const [mountKey, setMountKey] = useState(0);
@@ -1344,6 +1436,7 @@ export function NativeRegressionDemo() {
         </>
       )}
       {activeCase === 'dropdown' && <LongDropdownCase />}
+      {activeCase === 'glass-tint' && <GlassTintCase />}
       {activeCase === 'menu-unmount' && <MenuLifecycleCase />}
       {activeCase === 'images' && <ImageCases />}
       {activeCase === 'disabled' && <DisabledStatesCase />}
@@ -1379,6 +1472,8 @@ const styles = StyleSheet.create({
   fadeContainer: { flexDirection: 'row', gap: 4 },
   fadeToolbar: { alignSelf: 'auto' },
   hidden: { display: 'none' },
+  tintPanelLight: { backgroundColor: '#DDEBF7', gap: 10 },
+  tintPanelDark: { backgroundColor: '#20303C', gap: 10 },
   loadingPanel: { backgroundColor: '#7F8C99' },
   loadingRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   fadeGlassText: { fontSize: 15, color: '#000' },

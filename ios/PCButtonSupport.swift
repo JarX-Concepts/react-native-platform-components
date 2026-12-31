@@ -100,6 +100,15 @@ enum PCButtonSupport {
         }
     }
 
+    /// Whether an icon needs its color drawn in: plain glass colors the title
+    /// with `baseForegroundColor` but draws a template image black or white,
+    /// for what is behind the glass, whatever the color or
+    /// `imageColorTransformer` (iOS 26 and 27, #333). Callers ask for it with
+    /// `drawsIconColor`, not while disabled: UIKit grays the template image.
+    static func colorsGlassIcon(_ variant: String) -> Bool {
+        variant == "glass" && isGlass(variant)
+    }
+
     /// The variant a toggle button shows. UIKit gives most configurations a
     /// selected look of their own (tinted becomes filled; bordered, plain,
     /// gray and glass become tinted), but none for the prominent styles and
@@ -180,7 +189,8 @@ enum PCButtonSupport {
         cornerRadius: CGFloat? = nil,
         maxFontSizeMultiplier: CGFloat = 0,
         traits: UITraitCollection? = nil,
-        wrapsTitle: Bool = true
+        wrapsTitle: Bool = true,
+        drawsIconColor: Bool = false
     ) -> UIButton.Configuration {
         var config = configuration(variant: variant, selected: selected)
         config.title = label.isEmpty ? nil : label
@@ -203,6 +213,9 @@ enum PCButtonSupport {
         }
         if let foregroundColor {
             config.baseForegroundColor = foregroundColor
+            if drawsIconColor, !selected, colorsGlassIcon(variant), let image, image.renderingMode != .alwaysOriginal {
+                config.image = image.withTintColor(foregroundColor, renderingMode: .alwaysOriginal)
+            }
         }
         var titleFont = font.map { font in
             traits.map { scaledFont(font, maxFontSizeMultiplier: maxFontSizeMultiplier, traits: $0) } ?? font

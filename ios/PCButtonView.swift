@@ -221,10 +221,12 @@ public final class PCButtonView: UIView {
         button.scalesLargeContentImage = true
         addInteraction(UILargeContentViewerInteraction())
         // Rebuild the configuration when isEnabled flips (custom disabled
-        // colors) or a toggle's isSelected does (see toggleVariant)
+        // colors, a glass icon's color) or a toggle's isSelected does (see
+        // toggleVariant)
         button.configurationUpdateHandler = { [weak self] button in
             guard let self else { return }
-            let enabledChanged = self.hasDisabledColors && self.configuredEnabled != button.isEnabled
+            let enabledChanged = (self.hasDisabledColors || self.foregroundColor != nil)
+                && self.configuredEnabled != button.isEnabled
             let selectedChanged = self.isToggle && self.configuredSelected != button.isSelected
             guard enabledChanged || selectedChanged else { return }
             button.configuration = self.makeConfiguration()
@@ -409,7 +411,8 @@ public final class PCButtonView: UIView {
             imagePlacement: imagePlacement,
             cornerRadius: cornerRadius >= 0 ? cornerRadius : nil,
             maxFontSizeMultiplier: maxFontSizeMultiplier,
-            traits: traitCollection
+            traits: traitCollection,
+            drawsIconColor: configuredEnabled
         )
         if !configuredEnabled {
             applyDisabledColors(to: &config)

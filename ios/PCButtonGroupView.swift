@@ -70,7 +70,13 @@ public final class PCButtonGroupView: UIView {
 
     /// "enabled" | "disabled"
     public var interactivity: String = "enabled" {
-        didSet { updateEnabled() }
+        didSet {
+            // A glass icon's color is drawn into its image while enabled
+            if oldValue != interactivity, foregroundColor != nil, PCButtonSupport.colorsGlassIcon(variant) {
+                applyConfigurations()
+            }
+            updateEnabled()
+        }
     }
 
     /// Container color; nil keeps the configuration's color
@@ -324,7 +330,8 @@ public final class PCButtonGroupView: UIView {
                 // Squeezed buttons wrap their titles between words, or
                 // truncate them when not even the words fit; with overflow
                 // "menu" the buttons that don't fit fold into the menu instead
-                wrapsTitle: squeezes && !truncatedTitles.contains(index)
+                wrapsTitle: squeezes && !truncatedTitles.contains(index),
+                drawsIconColor: interactivity != "disabled" && !item.disabled
             )
             button.accessibilityLabel = item.spokenLabel.isEmpty ? nil : item.spokenLabel
             // An icon button (an icon and no label) shows its icon, enlarged,
@@ -368,7 +375,8 @@ public final class PCButtonGroupView: UIView {
             foregroundColor: foregroundColor,
             font: labelFont,
             maxFontSizeMultiplier: maxFontSizeMultiplier,
-            traits: traitCollection
+            traits: traitCollection,
+            drawsIconColor: interactivity != "disabled"
         )
         button.showsLargeContentViewer = true
         button.scalesLargeContentImage = true
