@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.5](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.24.4...v1.24.5) (2026-12-31)
+
+### Bug Fixes
+
+* **button:** draw a glass icon in the tintColor on iOS ([354c787](https://github.com/JarX-Concepts/react-native-platform-components/commit/354c7876bcde6425d958383f9e843e497ab37245)), closes [#333](https://github.com/JarX-Concepts/react-native-platform-components/issues/333)
+* **selection-menu:** close an open Android menu when its view unmounts ([0323864](https://github.com/JarX-Concepts/react-native-platform-components/commit/03238646369431f473cc03b1724db61e147cef0a))
+
 ## [1.24.4](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.24.3...v1.24.4) (2026-12-31)
 
 ## [1.24.3](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.24.2...v1.24.3) (2026-12-31)
