@@ -1,6 +1,6 @@
 {
   "name": "react-native-platform-components",
-  "version": "1.24.3",
+  "version": "1.24.4",
   "description": "Liquid Glass on iOS, Material 3 Expressive on Android: 25 native UI components for React Native, the real platform widgets behind one typed API. TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator, ScrollEdgeBar and LiquidGlass. Fabric, TypeScript, Expo config plugin, web adapters.",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
