@@ -36,6 +36,7 @@ const CASES = [
   { label: 'Text', value: 'text' },
   { label: 'Options', value: 'options' },
   { label: 'Dropdown', value: 'dropdown' },
+  { label: 'Menu unmount', value: 'menu-unmount' },
   { label: 'Images', value: 'images' },
   { label: 'Disabled', value: 'disabled' },
   { label: 'Test IDs', value: 'ids' },
@@ -382,6 +383,53 @@ function ImageCases() {
       />
       {menu ? <MenuImageRequestCase /> : <ImageRequestCase />}
     </>
+  );
+}
+
+function MenuLifecycleCase() {
+  const [mounted, setMounted] = useState<'modal' | 'embedded'>();
+
+  useEffect(() => {
+    if (!mounted) return undefined;
+    // An open menu blocks the page, so a timer removes its host while it is
+    // still open. The menu must go with it.
+    const timer = setTimeout(() => setMounted(undefined), 8000);
+    return () => clearTimeout(timer);
+  }, [mounted]);
+
+  return (
+    <Section title="Selection menu unmounted while open">
+      <View style={styles.content}>
+        <PillButton
+          testID="regression-mount-modal-menu"
+          label="Mount open modal menu"
+          disabled={mounted !== undefined}
+          onPress={() => setMounted('modal')}
+        />
+        <PillButton
+          testID="regression-mount-embedded-menu"
+          label="Mount embedded menu"
+          disabled={mounted !== undefined}
+          onPress={() => setMounted('embedded')}
+        />
+        <Status id="regression-menu-state">
+          {mounted ? 'mounted' : 'unmounted'}
+        </Status>
+        {mounted && (
+          <SelectionMenu
+            testID="regression-unmount-menu"
+            presentation={mounted}
+            visible={mounted === 'modal' ? true : undefined}
+            options={[
+              { label: 'Unmount one', data: 'one' },
+              { label: 'Unmount two', data: 'two' },
+            ]}
+            selected="one"
+            android={{ material: 'm3' }}
+          />
+        )}
+      </View>
+    </Section>
   );
 }
 
@@ -1296,6 +1344,7 @@ export function NativeRegressionDemo() {
         </>
       )}
       {activeCase === 'dropdown' && <LongDropdownCase />}
+      {activeCase === 'menu-unmount' && <MenuLifecycleCase />}
       {activeCase === 'images' && <ImageCases />}
       {activeCase === 'disabled' && <DisabledStatesCase />}
       {activeCase === 'ids' && <TestIDsCase />}

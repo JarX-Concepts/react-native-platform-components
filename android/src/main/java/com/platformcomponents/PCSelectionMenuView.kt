@@ -1652,6 +1652,10 @@ class PCSelectionMenuView(context: Context) : FrameLayout(context), ReactScrollV
 
   override fun onDetachedFromWindow() {
     detachInlineDropdownOverlay()
+    // The modal menu is a window of its own, so it would outlive this view.
+    // Closing it asks to close (onRequestClose), like a tap outside: a view
+    // only taken off screen would otherwise keep `visible` with no menu.
+    if (headlessMenuShowing) headlessMenu?.dismiss()
     PCNativeTheme.removeListener(nativeThemeListener)
     super.onDetachedFromWindow()
   }

@@ -212,6 +212,24 @@ describe('Native regression cases', () => {
 
   // The Material exposed dropdown's list is a modal popup, which Espresso
   // searches as it does the Spinner's (#233)
+  it('closes an open menu when its host unmounts', async () => {
+    await selectCase('menu-unmount');
+    const option = element(by.text('Unmount two'));
+
+    for (const mode of ['modal', 'embedded']) {
+      await element(by.id(`regression-mount-${mode}-menu`)).tap();
+      if (mode === 'embedded') {
+        await element(by.id('regression-unmount-menu')).tap();
+      }
+      await waitFor(option).toBeVisible().withTimeout(5000);
+
+      // The fixture removes the menu eight seconds after it mounted, without
+      // first closing it.
+      await waitFor(option).not.toExist().withTimeout(15000);
+      await expectText('regression-menu-state', 'unmounted');
+    }
+  });
+
   it('picks from and dismisses the Material dropdown of an embedded menu', async () => {
     if (!isAndroid()) {
       return;
