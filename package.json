@@ -366,6 +366,9 @@
     "version": "0.55.1"
   },
   "resolutions": {
-    "serialize-javascript": "^7.1.4"
+    "serialize-javascript": "^7.1.4",
+    "@docusaurus/core/tinypool": "^2.1.2",
+    "sockjs/uuid": "^11.1.1",
+    "sockjs/websocket-driver": "^0.8.3"
   }
 }
