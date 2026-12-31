@@ -379,3 +379,7 @@ await element(by.id('source-files-pdf')).tap();
 - **`{ type: 'image', source }`**: an image asset (`require('./bell.png')`) or a `{ uri }`. Both platforms load it with the library's image loader. It's drawn as a template (in the menu's text color) unless `tinted: false`. On Android it sits in the 24dp icon box of the menu, scaled down if larger.
 
 `imageColor` tints any of them. Android shows the icons with `PopupMenu.setForceShowIcon`.
+
+### Corners on Android
+
+The menu has Material 3's standard 4dp corners. To round them, set `popupMenuBackground` in your app theme: see [Menu and popover corners](/guides/android-theme#menu-and-popover-corners).

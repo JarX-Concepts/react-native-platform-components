@@ -70,6 +70,41 @@ Material 3 supplies a complete default color scheme. To use your own, override t
 
 > **Tip:** Use Google's [Material Theme Builder](https://m3.material.io/theme-builder) to generate a complete color scheme, and define the colors in `res/values/colors.xml`.
 
+### Menu and popover corners
+
+`ContextMenu` and `Button` menus are the platform's `PopupMenu`, and an anchored `Popover` uses the same surface. Both have Material 3's standard 4dp corners. To round them, set these items in your Material 3 app theme:
+
+```xml
+<!-- res/values/styles.xml -->
+<resources>
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- ContextMenu and Button menus -->
+        <item name="popupMenuBackground">@drawable/rounded_menu</item>
+        <!-- Popover -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/RoundedExtraSmall</item>
+    </style>
+
+    <style name="RoundedExtraSmall" parent="ShapeAppearance.Material3.Corner.ExtraSmall">
+        <item name="cornerSize">16dp</item>
+    </style>
+</resources>
+```
+
+```xml
+<!-- res/drawable/rounded_menu.xml -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?attr/colorSurfaceContainer" />
+    <corners android:radius="16dp" />
+    <padding android:top="8dp" android:bottom="8dp" />
+</shape>
+```
+
+- `popupMenuBackground` replaces the whole menu background, so the drawable sets the color and the vertical padding too. `?attr/colorSurfaceContainer` is Material's menu color, in light and dark mode.
+- `shapeAppearanceCornerExtraSmall` is a theme-wide shape: it also rounds other components that use it, such as `TextField` and the M3 `SelectionMenu` field.
+- Neither item changes the list that the M3 `SelectionMenu` opens.
+
+In an Expo app, make these changes from your own config plugin, so `npx expo prebuild` keeps them.
+
 ### Mode Selection Guide
 
 Choose the mode that matches your app's theme:
