@@ -704,6 +704,60 @@ describe('Native regression cases', () => {
     }
   });
 
+  it('draws a glass icon in the tintColor', async () => {
+    // #333: plain glass drew the icon black or white, for what is behind it,
+    // next to a label in the tintColor. The demo's tint is magenta, over a
+    // light and a dark panel. The dynamic one is green in dark mode, and on
+    // iOS 26 on glass that went dark for the panel behind it too: either
+    // way, its icon and label must be the same color.
+    if (isAndroid()) return;
+    await selectCase('glass-tint');
+    type Frame = { x: number; y: number; width: number; height: number };
+    const frameOf = async (id: string) =>
+      ((await element(by.id(id)).getAttributes()) as { frame: Frame }).frame;
+    const pointsWide = (await frameOf('demo-scroll')).width;
+    // The heart is about 2000 px and the label 800, so 1500 needs the icon
+    const ids = ['light', 'dark'].flatMap((panel) =>
+      [
+        'magenta-glass-icon',
+        'magenta-glass-label',
+        'magenta-clearGlass-icon',
+        'group',
+        'dynamic',
+      ].map((name) => `regression-tint-${panel}-${name}`)
+    );
+    const frames: Frame[] = [];
+    for (const id of ids) frames.push(await frameOf(id));
+    const tinted = async (name: string) => {
+      const image = await readScreenshot(await device.takeScreenshot(name));
+      const count = (color: [number, number, number], index: number) =>
+        colorShare(image, color, 60, frames[index], pointsWide).count;
+      return ids.filter((id, index) => {
+        const magenta = count([255, 0, 255], index);
+        return id.endsWith('dynamic')
+          ? Math.max(magenta, count([0, 255, 0], index)) > 2400
+          : magenta > 1500;
+      });
+    };
+    try {
+      for (const mode of ['light', 'dark'] as const) {
+        setAppearance(mode);
+        await pause(1500);
+        jestExpect(await tinted(`glass-tint-${mode}`)).toEqual(ids);
+      }
+    } finally {
+      resetAppearance();
+    }
+
+    // Disabled, the icons go gray with their labels, and come back
+    await element(by.id('regression-tint-toggle')).tap();
+    await pause(1500);
+    jestExpect(await tinted('glass-tint-disabled')).toEqual([]);
+    await element(by.id('regression-tint-toggle')).tap();
+    await pause(1500);
+    jestExpect(await tinted('glass-tint-enabled')).toEqual(ids);
+  });
+
   it('fills a disabled button with disabledColor', async () => {
     // A disabled glass button ignored disabledColor: UIKit grays the glass
     // tint and skips the background color transformer that filled buttons
