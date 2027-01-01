@@ -84,7 +84,7 @@ Leave the content's background transparent: the popover's own surface shows thro
 `permittedArrowDirections` names the sides the popover may take by the direction its arrow points, as UIKit does: `'up'` puts it below the anchor, `'down'` above, `'left'` to its right and `'right'` to its left.
 
 - **iOS**: UIKit picks among the permitted directions, the side with the most room first. The popover follows the anchor when the layout changes and when the device rotates.
-- **Android**: the popup has no arrow. It goes on the first permitted side where it fits, in the order up, down, left, right (below, then above, by default), else on the permitted side with the most room. Below and above, its start edge lines up with the anchor's, as a Material menu's does, and it stays 8dp from the screen's edges. It follows the anchor on layout changes and rotation.
+- **Android**: the popup has no arrow. It goes on the first permitted side where it fits, in the order up, down, left, right (below, then above, by default), else on the permitted side with the most room. Below and above, its start edge lines up with the anchor's, as a Material menu's does, and it stays 8dp from the screen's edges. It follows the anchor on layout changes and rotation. Its corners are Material's standard 4dp; your app theme can [round them](/guides/android-theme#menu-and-popover-corners).
 - **Web**: the same order as Android, with an arrow.
 
 ### Phones
