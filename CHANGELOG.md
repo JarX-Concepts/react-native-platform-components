@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.24.6](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.24.5...v1.24.6) (2027-01-01)
+
+### Bug Fixes
+
+* **popover:** let taps reach the anchor when maxHeight isn't set ([a6d556d](https://github.com/JarX-Concepts/react-native-platform-components/commit/a6d556db244aaefb6c0a6e7a699254f075aed855))
+
 ## [1.24.5](https://github.com/JarX-Concepts/react-native-platform-components/compare/v1.24.4...v1.24.5) (2026-12-31)
 
 ### Bug Fixes

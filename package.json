@@ -1,6 +1,6 @@
 {
   "name": "react-native-platform-components",
-  "version": "1.24.5",
+  "version": "1.24.6",
   "description": "Real native UI components for React Native: UIKit on iOS, Material on Android, one typed API. 25 components: TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, SelectionMenu, SegmentedControl, TabBar, NavigationRail, Button, ButtonGroup, Chip, Switch, Checkbox, RadioGroup, RadioButton, FloatingActionButton, FloatingToolbar, FormSection, GlassDisclosure, ProgressIndicator, ScrollEdgeBar and LiquidGlass. Supports Liquid Glass and Material 3 Expressive. Fabric, TypeScript, Expo config plugin, web adapters.",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
