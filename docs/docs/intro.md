@@ -2,10 +2,10 @@
 title: "Overview"
 sidebar_label: "Overview"
 slug: /
-description: "Liquid Glass on iOS, Material 3 Expressive on Android: 25 native UI components for React Native (TextField, SearchField, DatePicker, ContextMenu, ActionSheet, Popover, Dialog, TabBar, Button, Chip, Switch and more), the real platform widgets behind one typed API."
+description: "Real native UI components for React Native: text fields, date pickers, menus, dialogs, tabs, buttons and more. UIKit on iOS, Material on Android, one typed API. Supports Liquid Glass and Material 3 Expressive."
 ---
 
-**Liquid Glass on iOS. Material 3 Expressive on Android.** 25 native UI components for React Native: text and search fields, date pickers, menus, action sheets, popovers, dialogs, tabs, buttons, chips, toggles, forms, progress indicators and Liquid Glass. Each one is the real platform widget (UIKit on iOS, Material Components on Android) behind one typed, declarative API. No JavaScript re-implementations.
+**Real native UI components for React Native.** 25 components, from text fields and date pickers to menus, dialogs, tabs and forms. Each one is built on the platform's own UI toolkit (UIKit on iOS, Material Components on Android) behind one typed, declarative API. No JavaScript re-implementations. Your app looks and behaves like the OS it runs on, including Liquid Glass on iOS 26 and Material 3 Expressive on Android.
 
 <p align="center">
   <picture>
@@ -46,6 +46,14 @@ That renders `UISegmentedControl` on iOS and Material 3 segmented buttons (`Mate
 - **One package, one API shape.** Platform-only props go under `ios={{ }}` and `android={{ }}`. It comes with Fabric and Codegen bindings, TypeScript types and an Expo config plugin: one install instead of four or five packages with their own conventions and upgrade cadences.
 - **Tested on both platforms.** Every component has Detox end-to-end flows on an iOS simulator and an Android emulator, and the package ships a Jest mock for your own tests ([Testing](/guides/testing)).
 - **Web too.** Built-in fallbacks under react-native-web, or connect your own web components ([Web](/guides/web)).
+
+## Works before iOS 26 too
+
+Liquid Glass and Material 3 Expressive are part of what the platforms offer, not a requirement:
+
+- **iOS 26 and later:** tab bars, switches, menus and other system controls take the Liquid Glass look when you build with Xcode 26. [Button](/components/button#liquid-glass) has glass variants, and [LiquidGlass](/components/liquidglass) puts the effect on your own views.
+- **iOS 15.1 to 18:** the same components use that version's standard UIKit look. Glass buttons become the closest regular style, and `LiquidGlass` is a plain view.
+- **Android 7.0 and later:** Material Components is bundled, so Material 3 doesn't depend on the OS version. [Button](/components/button), [ButtonGroup](/components/buttongroup) and [SegmentedControl](/components/segmentedcontrol) use the Expressive styles by default; `android={{ material: 'm3' }}` gives the classic ones.
 
 ## Components
 

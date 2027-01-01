@@ -7,7 +7,7 @@ const repo = 'https://github.com/JarX-Concepts/react-native-platform-components'
 const config: Config = {
   title: 'react-native-platform-components',
   tagline:
-    'Liquid Glass on iOS. Material 3 Expressive on Android. 25 native UI components for React Native, the real platform widgets behind one typed API.',
+    'Real native UI components for React Native: text fields, date pickers, menus, dialogs, tabs and more. UIKit on iOS, Material on Android, one typed API.',
   url: 'https://jarx-concepts.github.io',
   baseUrl: '/react-native-platform-components/',
   organizationName: 'JarX-Concepts',

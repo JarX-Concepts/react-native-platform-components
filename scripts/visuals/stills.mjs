@@ -332,8 +332,8 @@ function socialHtml() {
   .eyebrow { font: 600 20px/1 ${mono}; color: #9AA1AC; }
   h1 { margin: 22px 0 0; font-size: 72px; line-height: 0.95; letter-spacing: -0.045em; font-weight: 800; }
   .sub { margin: 28px 0 0; font-size: 30px; line-height: 1.25; font-weight: 600; color: #e7ebf0; letter-spacing: -0.01em; }
-  .glass { color: #7CC0FF; }
-  .m3 { color: #FFB59A; }
+  .ios { color: #7CC0FF; }
+  .android { color: #FFB59A; }
   .meta { margin: 24px 0 0; font-size: 22px; line-height: 1.2; font-weight: 600; color: #B4BAC4; }
   ${PHONE_CSS}
 </style></head>
@@ -341,7 +341,7 @@ function socialHtml() {
   <div class="copy">
     <div class="eyebrow">react-native-platform-components</div>
     <h1>Real native UI<br>for React Native.</h1>
-    <p class="sub"><b class="glass">Liquid Glass</b> on iOS.<br><b class="m3">Material 3 Expressive</b> on Android.</p>
+    <p class="sub">Text fields, pickers, menus, dialogs,<br>tabs and more, on <b class="ios">iOS</b> and <b class="android">Android</b>.</p>
     <p class="meta">25 components · TypeScript · New Architecture<br>Works with Expo and bare React Native</p>
   </div>
   ${socialPhone({ img: showcaseShot('android'), platform: 'android', width: 254, style: 'left:906px;top:34px;z-index:1;transform:rotate(4deg)' })}
