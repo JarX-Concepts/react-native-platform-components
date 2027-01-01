@@ -63,7 +63,9 @@ describe('Popover', () => {
     const props = lastNativeProps();
     expect(props.visible).toBe('open');
     expect(props.preferredWidth).toBe(340);
-    expect(props.maxHeight).toBe(480);
+    // The content's cap only: as a prop of the native view, Yoga takes it as
+    // the style and caps the anchor's height too
+    expect(props).not.toHaveProperty('maxHeight');
     // UIKit's order, whatever the order given
     expect(props.permittedArrowDirections).toBe('up,down');
     expect(props.adaptiveStyle).toBe('popover');
@@ -81,7 +83,7 @@ describe('Popover', () => {
     expect(props.permittedArrowDirections).toBe('');
     expect(props.adaptiveStyle).toBe('sheet');
     expect(props.preferredWidth).toBe(0);
-    expect(props.maxHeight).toBe(0);
+    expect(props).not.toHaveProperty('maxHeight');
     const host = tree.root.findByType('PCPopoverContent' as never);
     expect(host.props.style).toEqual([
       expect.objectContaining({ position: 'absolute' }),

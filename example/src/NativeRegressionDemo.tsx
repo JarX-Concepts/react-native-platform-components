@@ -28,6 +28,7 @@ import {
   TextField,
   type PlatformIcon,
   type TextFieldSelection,
+  Popover,
 } from 'react-native-platform-components';
 import { ChipTabs, PillButton, Section, useDemoColors } from './DemoUI';
 
@@ -38,6 +39,7 @@ const CASES = [
   { label: 'Options', value: 'options' },
   { label: 'Dropdown', value: 'dropdown' },
   { label: 'Menu unmount', value: 'menu-unmount' },
+  { label: 'Popover anchor', value: 'popover-anchor' },
   { label: 'Images', value: 'images' },
   { label: 'Disabled', value: 'disabled' },
   { label: 'Test IDs', value: 'ids' },
@@ -1438,6 +1440,7 @@ export function NativeRegressionDemo() {
       {activeCase === 'dropdown' && <LongDropdownCase />}
       {activeCase === 'glass-tint' && <GlassTintCase />}
       {activeCase === 'menu-unmount' && <MenuLifecycleCase />}
+      {activeCase === 'popover-anchor' && <PopoverAnchorCase />}
       {activeCase === 'images' && <ImageCases />}
       {activeCase === 'disabled' && <DisabledStatesCase />}
       {activeCase === 'ids' && <TestIDsCase />}
@@ -1449,6 +1452,33 @@ export function NativeRegressionDemo() {
       {activeCase === 'rtl' && <RightToLeftCase />}
       {activeCase === 'stepper' && <StepperCase />}
     </>
+  );
+}
+
+// Without maxHeight, the anchor's wrapper was 0 high: the button drew, but no
+// tap reached it
+function PopoverAnchorCase(): React.JSX.Element {
+  const [open, setOpen] = useState(false);
+  return (
+    <Section title="Popover without maxHeight">
+      <View style={styles.content}>
+        <Popover
+          visible={open}
+          onDismiss={() => setOpen(false)}
+          content={
+            <Text testID="regression-popover-content" style={styles.content}>
+              Popover content
+            </Text>
+          }
+        >
+          <Button
+            testID="regression-popover-open"
+            label="Open popover"
+            onPress={() => setOpen(true)}
+          />
+        </Popover>
+      </View>
+    </Section>
   );
 }
 

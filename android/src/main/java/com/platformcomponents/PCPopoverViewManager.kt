@@ -53,9 +53,6 @@ class PCPopoverViewManager :
     view.preferredWidth = value
   }
 
-  // JS caps the content's height itself
-  override fun setMaxHeight(view: PCPopoverView, value: Double) {}
-
   // Comma-separated "up" | "down" | "left" | "right"; "" = any
   override fun setPermittedArrowDirections(view: PCPopoverView, value: String?) {
     view.permittedArrowDirections = value ?: ""

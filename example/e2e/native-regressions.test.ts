@@ -230,6 +230,14 @@ describe('Native regression cases', () => {
     }
   });
 
+  it('opens a popover without maxHeight from its anchor', async () => {
+    await selectCase('popover-anchor');
+    await element(by.id('regression-popover-open')).tap();
+    await waitFor(element(by.id('regression-popover-content')))
+      .toExist()
+      .withTimeout(6000);
+  });
+
   it('picks from and dismisses the Material dropdown of an embedded menu', async () => {
     if (!isAndroid()) {
       return;

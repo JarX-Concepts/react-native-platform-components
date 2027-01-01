@@ -165,7 +165,6 @@ export function Popover(props: PopoverProps): React.ReactElement {
     <NativePopover
       visible={visible ? 'open' : 'closed'}
       preferredWidth={preferredWidth ?? 0}
-      maxHeight={maxHeight ?? 0}
       permittedArrowDirections={permittedDirections(
         permittedArrowDirections
       ).join(',')}

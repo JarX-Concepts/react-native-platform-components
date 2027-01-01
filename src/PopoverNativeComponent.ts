@@ -27,9 +27,6 @@ export interface PopoverNativeProps extends ViewProps {
   /** Width the content asks for, in points / dp; 0 = the default */
   preferredWidth?: Double;
 
-  /** Most height the content takes, in points / dp; 0 = no cap */
-  maxHeight?: Double;
-
   /**
    * Comma-separated arrow directions the popover may use:
    * 'up' | 'down' | 'left' | 'right'; '' = any
